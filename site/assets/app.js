@@ -875,12 +875,134 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
     addEventListener('online', offline); addEventListener('offline', offline); offline();
   }
 
+
+  /* ---------------- quiz ---------------- */
+  function initQuiz() {
+    const card = $('#qz-card'), form = $('#qz-setup'), scoreEl = $('#qz-score'), keysEl = $('#qz-keys');
+    const KEY = 'rl:quiz';
+    const db = store.get(KEY, { turn: 0, st: {}, opts: null });
+    const save = () => store.set(KEY, db);
+    const sess = (() => { try { return JSON.parse(sessionStorage.getItem('rl:quiz:sess')) || {}; } catch { return {}; } })();
+    sess.right ??= 0; sess.missed ??= 0;
+    const saveSess = () => { try { sessionStorage.setItem('rl:quiz:sess', JSON.stringify(sess)); } catch {} };
+    let items = [], byK = new Map(), cur = null, phase = 'ask', hintOpen = false;
+
+    if (db.opts) {
+      $$('input[name="unit"]', form).forEach((i) => { i.checked = db.opts.units.includes(+i.value); });
+      $$('input[name="type"]', form).forEach((i) => { i.checked = db.opts.types.includes(i.value); });
+    }
+    const opts = () => ({ units: $$('input[name="unit"]:checked', form).map((i) => +i.value), types: $$('input[name="type"]:checked', form).map((i) => i.value) });
+    const pool = () => { const o = opts(); return items.filter((x) => o.units.includes(x.u) && o.types.includes(x.type)); };
+
+    function pick(exclude) {
+      const p = pool().filter((x) => x.k !== exclude);
+      if (!p.length) return null;
+      const t = db.turn;
+      const due = p.filter((x) => db.st[x.k] && db.st[x.k].m && db.st[x.k].due <= t).sort((a, b) => db.st[a.k].due - db.st[b.k].due);
+      if (due.length) return due[0];
+      const fresh = p.filter((x) => !db.st[x.k]);
+      if (fresh.length) return fresh[Math.floor(Math.random() * fresh.length)];
+      const min = Math.min(...p.map((x) => db.st[x.k].due));
+      const soon = p.filter((x) => db.st[x.k].due <= min + 3);
+      return soon[Math.floor(Math.random() * soon.length)];
+    }
+    function mark(ok) {
+      const s = db.st[cur.k] || { n: 0, r: 0, m: 0, streak: 0, due: 0 };
+      db.turn++;
+      s.n++;
+      if (ok) { s.r++; s.streak++; s.m = 0; s.due = db.turn + 20 * 2 ** Math.min(s.streak, 5); sess.right++; }
+      else { s.m = 1; s.streak = 0; s.misses = (s.misses || 0) + 1; s.due = db.turn + 3 + Math.floor(Math.random() * 3); sess.missed++; }
+      db.st[cur.k] = s; save(); saveSess(); score();
+    }
+    function score() {
+      const p = pool();
+      const seen = p.filter((x) => db.st[x.k]).length;
+      const miss = {};
+      for (const x of items) { const s = db.st[x.k]; if (s && s.m) miss[x.u] = (miss[x.u] || 0) + 1; }
+      const worst = Object.entries(miss).sort((a, b) => b[1] - a[1])[0];
+      scoreEl.innerHTML = '<span><b>' + sess.right + '</b> right · <b>' + sess.missed + '</b> missed this session</span><span>' + seen + ' of ' + p.length + ' seen</span>' +
+        (worst ? '<span class="qz-worst" style="--line:' + LINE[worst[0]] + '">To revisit: <b>Unit ' + worst[0] + '</b> (' + worst[1] + ' missed)</span>' : '');
+    }
+    function formulasFor(u) {
+      return items.filter((x) => x.type === 'f' && x.u === u).map((x) => '<li><span class="qz-fname"><span class="pill">' + esc(x.no) + '</span>' + esc(x.name) + '</span>' + x.a + '</li>').join('');
+    }
+    function keys() {
+      keysEl.innerHTML = phase === 'ask'
+        ? (cur && cur.type === 'q' ? '<kbd>H</kbd> formulas · ' : '') + '<kbd>K</kbd> I know it · <kbd>D</kbd> don\'t know'
+        : phase === 'check' ? '<kbd>Y</kbd> I had it · <kbd>M</kbd> I missed something' : '<kbd>N</kbd> next question';
+    }
+    function render(anim) {
+      if (!cur) { card.innerHTML = '<p class="qz-empty">Pick at least one unit and one kind of question above.</p>'; keysEl.innerHTML = ''; return; }
+      const head = '<div class="qz-head" style="--line:' + LINE[cur.u] + '"><span class="bullet" style="--line:' + LINE[cur.u] + '">' + cur.u + '</span><span>Unit ' + cur.u + (cur.type === 'f' ? ' · Formula' : '') + '</span></div>';
+      const q = cur.type === 'f'
+        ? '<div class="q qz-fq"><span class="meta">Write the formula</span><span class="wording"><span class="pill">' + esc(cur.no) + '</span> ' + esc(cur.name) + '</span></div>'
+        : cur.q;
+      const hint = cur.type === 'q' && phase === 'ask'
+        ? '<details class="qz-hint"' + (hintOpen ? ' open' : '') + '><summary>Need a hint? See Unit ' + cur.u + '\'s formulas</summary><ul class="qz-flist">' + formulasFor(cur.u) + '</ul></details>' : '';
+      const shown = phase !== 'ask';
+      const ans = shown ? '<div class="qz-ans"><p class="qz-ans-label">' + (cur.type === 'f' ? 'The formula' : 'The guide\'s answer') + (cur.from ? ' <span>· ' + esc(cur.from) + '</span>' : '') + '</p>' + cur.a + '</div>' : '';
+      const review = phase === 'missed'
+        ? '<div class="qz-review" style="--line:' + LINE[cur.u] + '"><p>Read this part again, then come back. It will ask you again in a few questions.</p><a class="btn btn-primary" href="' + esc(cur.go) + '">Go to Unit ' + cur.u + ' · ' + esc(cur.station) + ' ' + ICON_NEXT + '</a></div>' : '';
+      const act = phase === 'ask'
+        ? '<button class="btn btn-know" type="button" data-qz="know">I know it, check me</button><button class="btn btn-again" type="button" data-qz="dunno">I don\'t know</button>'
+        : phase === 'check'
+          ? '<p class="qz-ask">Did your answer match?</p><button class="btn btn-know" type="button" data-qz="yes">Yes, I had it</button><button class="btn btn-again" type="button" data-qz="no">No, I missed something</button>'
+          : '<button class="btn btn-know" type="button" data-qz="next">Next question ' + ICON_NEXT + '</button>';
+      card.innerHTML = '<div class="qz-inner' + (anim && !reduced ? ' in' : '') + '" style="--line:' + LINE[cur.u] + ';--line-ink:' + LINE[cur.u] + '">' + head + q + hint + ans + review + '<div class="qz-actions">' + act + '</div></div>';
+      keys();
+      try { sessionStorage.setItem('rl:quiz:cur', JSON.stringify({ k: cur.k, phase })); } catch {}
+    }
+    function next() {
+      cur = pick(cur && cur.k); phase = 'ask'; hintOpen = false; render(true);
+      const top = card.getBoundingClientRect().top;
+      if (top < 0 || top > innerHeight * 0.6) card.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    }
+    function act(a) {
+      if (!cur) return;
+      if (a === 'hint' && phase === 'ask' && cur.type === 'q') { const d = $('.qz-hint', card); if (d) { d.open = !d.open; hintOpen = d.open; if (d.open) d.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); } return; }
+      if (a === 'know' && phase === 'ask') { phase = 'check'; render(false); $('.qz-ans', card).scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }); return; }
+      if (a === 'dunno' && phase === 'ask') { mark(false); phase = 'missed'; render(false); $('.qz-ans', card).scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }); return; }
+      if (a === 'yes' && phase === 'check') { mark(true); toast('Nice. Next one'); next(); return; }
+      if (a === 'no' && phase === 'check') { mark(false); phase = 'missed'; render(false); $('.qz-review', card).scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); return; }
+      if (a === 'next' && phase === 'missed') next();
+    }
+    card.addEventListener('click', (e) => { const b = e.target.closest('[data-qz]'); if (b) act(b.dataset.qz); });
+    card.addEventListener('toggle', (e) => { if (e.target.classList.contains('qz-hint')) hintOpen = e.target.open; }, true);
+    document.addEventListener('keydown', (e) => {
+      if (isTyping(e) || e.metaKey || e.ctrlKey || e.altKey || $('dialog[open]')) return;
+      const m = { h: 'hint', k: 'know', d: 'dunno', y: 'yes', m: 'no', n: 'next' }[e.key.toLowerCase()];
+      if (m) { e.preventDefault(); act(m); }
+    });
+    form.addEventListener('change', () => {
+      db.opts = opts(); save(); score();
+      const p = pool();
+      if (!cur || !p.includes(cur)) { cur = pick(); phase = 'ask'; hintOpen = false; render(true); }
+      else if (!p.length) { cur = null; render(); }
+    });
+    $('#qz-reset').addEventListener('click', () => {
+      if (!confirm('Forget which questions you got right or missed?')) return;
+      db.turn = 0; db.st = {}; save(); sess.right = 0; sess.missed = 0; saveSess(); score(); toast('Quiz history cleared');
+    });
+
+    fetch('/quiz/items.json?v=' + (document.querySelector('script[src*="app.js"]')?.src.split('v=')[1] || ''))
+      .then((r) => r.json())
+      .then((data) => {
+        items = data; byK = new Map(items.map((x) => [x.k, x]));
+        let back = null; try { back = JSON.parse(sessionStorage.getItem('rl:quiz:cur')); } catch {}
+        if (back && byK.has(back.k) && pool().includes(byK.get(back.k))) { cur = byK.get(back.k); phase = back.phase; }
+        else cur = pick();
+        score(); render(true);
+      })
+      .catch(() => { card.innerHTML = '<p class="qz-empty">Could not load the questions. Open this page once while online and it will work offline after that.</p>'; });
+  }
+
   /* ---------------- boot ---------------- */
   const page = document.body.className;
   if (/page-unit/.test(page)) initUnit();
   else if (/page-home/.test(page)) initHome();
   else if (/page-revise/.test(page)) initRevise();
   else if (/page-story/.test(page)) initStory();
+  else if (/page-quiz/.test(page)) initQuiz();
   if ($('.vchip')) initVideos();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

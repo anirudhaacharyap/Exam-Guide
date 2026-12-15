@@ -28,4 +28,36 @@ for (const f of fs.readdirSync('source').filter((f) => /^unit-\d+\.html$/.test(f
     console.log(`  ✗ content differs near: …${a.slice(Math.max(0, i - 60), i + 60)}…\n    built: …${b.slice(Math.max(0, i - 60), i + 60)}…`);
   } else console.log('  ✓ every character of content is intact');
 }
+// Quiz: every question and answer matches its guide word for word, and every "Go to" link opens a real section.
+if (fs.existsSync('public/quiz/items.json')) {
+  const items = JSON.parse(fs.readFileSync('public/quiz/items.json', 'utf8'));
+  const src = {}, pages = {};
+  for (const n of [...new Set(items.map((x) => x.u))]) { src[n] = load(fs.readFileSync(`source/unit-${n}.html`, 'utf8')); pages[n] = fs.readFileSync(`public/unit-${n}/index.html`, 'utf8'); }
+  const want = {};
+  for (const n in src) {
+    const $ = src[n];
+    want[n] = { q: [], f: [] };
+    $('main .q').each((_, q) => {
+      const rest = $(q).nextAll().not('.dup');
+      if (!rest.length || rest.text().replace(/\s+/g, ' ').trim().length <= 20) return;
+      want[n].q.push(strip($(q).text()) + '|' + strip(rest.text()));
+    });
+  }
+  let bad = 0, dead = 0;
+  const qs = {};
+  for (const x of items) {
+    const id = x.go.split('#')[1];
+    if (!pages[x.u].includes(`id="${id}"`)) { dead++; console.log(`  ✗ quiz link goes nowhere: ${x.go}`); }
+    if (x.type !== 'q') continue;
+    (qs[x.u] ||= []).push(strip(load(x.q).text()) + '|' + strip(load(x.a).text()));
+  }
+  for (const n in want) {
+    const a = want[n].q, b = qs[n] || [];
+    if (a.length !== b.length) { bad++; console.log(`  ✗ Unit ${n}: ${a.length} questions in the guide, ${b.length} in the quiz`); continue; }
+    a.forEach((t, i) => { if (t !== b[i]) { bad++; console.log(`  ✗ Unit ${n} quiz question ${i + 1} differs from the guide`); } });
+  }
+  const f = items.filter((x) => x.type === 'f').length;
+  console.log(`Quiz: ${items.length - f} questions + ${f} formulas`);
+  if (bad || dead) failed = true; else console.log('  ✓ every question and answer matches its guide, and every "Go to" link opens its section');
+}
 process.exit(failed ? 1 : 0);

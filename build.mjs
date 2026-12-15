@@ -283,6 +283,83 @@ function parseUnit(file) {
   return { num, unitTitle, courseLine: h1Parts[0], stops, docs, stats, katexCss, cards, $ };
 }
 
+// ---------- quiz ----------
+// Every question in a guide that has its answer after it, plus every formula card. Text and markup stay as written;
+// only in-page links are pointed at the unit's page, and site controls (zoom buttons, video cards) are left out.
+function quizItems(u) {
+  const { $, num } = u;
+  const items = [];
+  const stationOf = (id) => u.stops.find((s) => s.html.includes(` id="${id}"`));
+  const fix = (html) => {
+    const w = load(`<div id="__w">${html}</div>`, null, false);
+    w('.fig-zoom, .vids').remove();
+    w('a[href^="#"]').each((_, a) => { const h = w(a).attr('href'); if (h.length > 1) w(a).attr('href', `/unit-${num}/${h}`); });
+    return w('#__w').html().trim();
+  };
+  const where = (el) => {
+    let e = $(el);
+    while (e.length && !e.attr('id')) e = e.parent();
+    let id = e.attr('id');
+    let st = id && stationOf(id);
+    if (!st) { const h = $(el).closest('.card, div').prevAll('[id]').first(); id = h.attr('id'); st = id && stationOf(id); }
+    return { id, st };
+  };
+  $('main .q').each((i, q) => {
+    const rest = $(q).nextAll().not('.dup');
+    if (!rest.length || squash(rest.text()).length <= 20) return; // a repeat that points to another answer
+    const box = $(q).parent();
+    const { id, st } = where(box);
+    if (!st) { console.warn(`  ! quiz: no station for a question in unit ${num}`); return; }
+    const title = box.children('h3, h4').first();
+    const kind = squash($(q).find('.meta').text() || $(q).children().first().text());
+    items.push({
+      k: `u${num}q${items.length}`, u: num, type: 'q',
+      src: kind.replace(/\s*·.*/, ''),
+      q: fix($.html(q)),
+      a: fix(rest.map((_, r) => $.html(r)).get().join('\n')),
+      from: title.length ? squash(title.text()) : '',
+      go: `/unit-${num}/#${id === st.id ? st.id : id}`, station: st.title,
+    });
+  });
+  for (const c of u.cards) {
+    const st = stationOf(c.id);
+    items.push({
+      k: `u${num}${c.id}`, u: num, type: 'f', src: 'Formula', no: c.no, name: c.name,
+      a: fix(`<div class="fb-formula">${c.formula}</div>${c.shortcut ? `<p class="fb-short"><b>Shortcut</b> ${c.shortcut}</p>` : ''}`),
+      go: `/unit-${num}/#${c.id}`, station: st ? st.title : '',
+    });
+  }
+  return items;
+}
+
+function quizPage(units, counts) {
+  const katex = [...new Set(units.map((u) => `/assets/${u.katexFile}`))];
+  const chips = units.map((u) => `<label class="qz-chip" style="--line:${LINES[u.num].color}"><input type="checkbox" name="unit" value="${u.num}" checked>${bullet(u.num)}<span>${counts[u.num].q} questions · ${counts[u.num].f} formulas</span></label>`).join('');
+  return `${head({ title: `Quiz · RL ${COURSE.code}`, desc: 'Random questions and formulas from all five units. Miss one and it takes you to the section to read.', css: katex })}
+<body class="page-quiz" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
+<a class="skip" href="#main">Skip to content</a>
+${topbar({})}
+<main id="main" class="reader quiz" tabindex="-1">
+<header class="rev-mast qz-mast"><h1>Quiz</h1><p>One question at a time, picked at random from the units you choose. Answer it in your head or on paper first. Miss one and it comes back a few questions later, with a link to the section to read.</p></header>
+<form class="qz-setup" id="qz-setup" aria-label="What to ask">
+  <fieldset><legend>Units</legend><div class="qz-chips">${chips}</div></fieldset>
+  <fieldset><legend>Ask</legend><div class="qz-chips">
+    <label class="qz-chip"><input type="checkbox" name="type" value="q" checked><span>Exam questions and numericals</span></label>
+    <label class="qz-chip"><input type="checkbox" name="type" value="f" checked><span>Formulas</span></label>
+  </div></fieldset>
+</form>
+<div class="qz-score" id="qz-score" aria-live="polite"></div>
+<section class="qz-card" id="qz-card" aria-live="polite"><p class="qz-loading">Loading questions…</p></section>
+<p class="qz-keys" id="qz-keys"><kbd>H</kbd> formulas · <kbd>K</kbd> I know it · <kbd>D</kbd> don't know · <kbd>N</kbd> next</p>
+<button class="qz-reset" id="qz-reset" type="button">Reset quiz history</button>
+</main>
+<footer class="page-foot">${MADE}</footer>
+${SEARCH_DIALOG}
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>`;
+}
+
 // ---------- templates ----------
 function head({ title, css = [], desc = '', unit }) {
   return `<!DOCTYPE html>
@@ -417,6 +494,12 @@ function landingPage(units) {
   <a class="line-link" href="/practice/">
     <div class="line-id"><span class="bullet">P</span><div><span class="line-name">Practice line</span><span class="line-sub">Scenario, numerical and "pick the method" practice from every unit</span></div></div>
     <div class="route express-route" aria-hidden="true">${pracStops}</div>
+  </a>
+</li>`);
+  rows.push(`<li class="line-row service quiz-row" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3">
+  <a class="line-link" href="/quiz/">
+    <div class="line-id"><span class="bullet">Q</span><div><span class="line-name">Quiz</span><span class="line-sub">Random questions and formulas from every unit · miss one and it shows you where to read</span></div></div>
+    <div class="route express-route" aria-hidden="true">${expressStops}</div>
   </a>
 </li>`);
   rows.push(`<li class="line-row service" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3">
@@ -609,6 +692,11 @@ function main() {
   write('revise/index.html', revisePage(units));
   write('story/index.html', storyPage(units));
   write('practice/index.html', practicePage(units));
+  const quiz = units.flatMap(quizItems);
+  const counts = Object.fromEntries(units.map((u) => [u.num, { q: quiz.filter((x) => x.u === u.num && x.type === 'q').length, f: quiz.filter((x) => x.u === u.num && x.type === 'f').length }]));
+  write('quiz/index.html', quizPage(units, counts));
+  write('quiz/items.json', JSON.stringify(quiz));
+  console.log(`Quiz: ${quiz.filter((x) => x.type === 'q').length} questions, ${quiz.filter((x) => x.type === 'f').length} formulas`);
   write('search-index.json', JSON.stringify({
     units: units.map((u) => ({ n: u.num, t: u.unitTitle, s: Object.fromEntries(u.stops.map((s) => [s.id, s.title])) })),
     docs: units.flatMap((u) => u.docs),

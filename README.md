@@ -1,0 +1,44 @@
+# RL Lines: Reinforcement Learning (22AM72) study guide
+
+A static study site built from the unit study-guide HTML files. Each unit is a metro line, and each section is a station: one page at a time, a hidden route index on the left edge, and a "Next stop" panel at the end of every station. Clearing every station on a line punches your ticket.
+
+## Add a unit
+
+1. Save the unit's HTML file as `source/unit-N.html` (for example `source/unit-2.html`).
+2. Run `npm run build`, then `npm run verify`. The verifier confirms every character, formula, diagram and table of the source made it into the site.
+3. Commit and push. Vercel rebuilds automatically.
+
+The landing page, search, flashcards and night-before page all pick up the new unit by themselves.
+
+## Run locally
+
+```bash
+npm install
+npm run dev        # builds, then serves on http://localhost:4173
+```
+
+## Deploy on Vercel
+
+1. Push this folder to a GitHub repository.
+2. On vercel.com, choose **Add New → Project** and import the repository. `vercel.json` already sets the build (`npm run build`) and the output folder (`public`), so no settings need changing.
+3. Deploy. Every later push redeploys.
+
+## What's where
+
+| Path | What it is |
+|---|---|
+| `source/` | The original study guides. Never edited by the build. |
+| `build.mjs` | Splits each guide into stations and writes the site into `public/` |
+| `story.mjs` | The text of "The whole story" page (`/story/`): new writing, separate from the guides. Each stop links into a unit section by id. |
+| `site/assets/site.css` | All styling: type, spacing, colours, motion |
+| `site/assets/app.js` | Station switching, route index, next stop, progress, unit clear, formula peek, flashcards, search, copy link, countdown |
+| `site/sw.js`, `site/manifest.webmanifest` | Offline support and "install as app" |
+| `scripts/verify.mjs` | Content-integrity check |
+
+## What the build changes in your content
+
+Only two things, both on purpose: it drops the author's name and college from the Unit 1 cover line, and the leftover "Next: say …" generator line at the end. Everything else is copied as it is. Progress, checklist ticks and flashcard state live in each reader's own browser.
+
+## Keyboard
+
+`Ctrl K` or `/` to search · `←` `→` to change station · in flashcards, `Space` flips, `G` means got it, `A` means again · `Esc` closes.

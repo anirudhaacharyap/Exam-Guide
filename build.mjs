@@ -1,0 +1,556 @@
+// Builds the static site in /public from the study-guide HTML files in /source.
+// Content is copied as-is; only the old sidebar, old styles and two personal/leftover lines are dropped.
+import fs from 'node:fs';
+import katex from 'katex';
+import { STORY_INTRO, CHAPTERS, EPILOGUE } from './story.mjs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { load } from 'cheerio';
+
+const ROOT = path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1'));
+const SRC = path.join(ROOT, 'source');
+const SITE = path.join(ROOT, 'site');
+const OUT = path.join(ROOT, 'public');
+
+const COURSE = { code: '22AM72', name: 'Reinforcement Learning' };
+const EXAM = '2026-12-18T13:00:00+05:30';
+const UNIT_COUNT = 5;
+const SPLIT_WORDS = 1200; // sections longer than this split at their sub-headings
+const WPM = 200;
+
+const LINES = {
+  1: { color: '#1d5fd1', ink: '#1a53b8', tint: '#eef3fc' },
+  2: { color: '#11845b', ink: '#0e7350', tint: '#ebf6f1' },
+  3: { color: '#d08a06', ink: '#8f5a00', tint: '#fbf4e6' },
+  4: { color: '#b4236f', ink: '#9e1f61', tint: '#f9edf3' },
+  5: { color: '#6a43c9', ink: '#5b37b3', tint: '#f2eefb' },
+};
+
+// ---------- helpers ----------
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const squash = (s) => s.replace(/\s+/g, ' ').trim();
+function rmrf(p) { fs.rmSync(p, { recursive: true, force: true }); }
+function copyDir(a, b) {
+  fs.mkdirSync(b, { recursive: true });
+  for (const e of fs.readdirSync(a, { withFileTypes: true })) {
+    const s = path.join(a, e.name), d = path.join(b, e.name);
+    e.isDirectory() ? copyDir(s, d) : fs.copyFileSync(s, d);
+  }
+}
+function write(rel, data) {
+  const p = path.join(OUT, rel);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, data);
+}
+const hash = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 10);
+
+// Plain text of a fragment, without the duplicated MathML/visual KaTeX layers or SVG.
+function plainText($, el) {
+  const c = $(el).clone();
+  c.find('.katex, svg, script, style').remove();
+  return squash(c.text());
+}
+function mathlessText($, el) {
+  const c = $(el).clone();
+  c.find('.katex').replaceWith(' … ');
+  c.find('svg').remove();
+  return squash(c.text());
+}
+
+// ---------- parse one unit ----------
+function parseUnit(file) {
+  const raw = fs.readFileSync(file, 'utf8');
+  const $ = load(raw);
+  const num = Number((path.basename(file).match(/(\d+)/) || [])[1]);
+
+  // KaTeX stylesheet (the second <style>); shared across units.
+  let katexCss = '';
+  $('style').each((_, s) => { const t = $(s).html(); if (/KaTeX/.test(t.slice(0, 200))) katexCss = t; });
+
+  // Title from the hero h1: "Course · Unit N<br>Topic"
+  const h1 = $('header.hero h1').first();
+  const h1Parts = (h1.html() || '').split(/<br\s*\/?>/i).map((p) => squash(load(p).text()));
+  const unitTitle = h1Parts[1] || h1Parts[0] || `Unit ${num}`;
+
+  // Parts and short labels from the old table of contents.
+  const partOf = {}, tocTitle = {};
+  let part = 'Start';
+  $('nav.toc details').children().each((_, el) => {
+    const e = $(el);
+    if (e.hasClass('grp')) part = squash(e.text()).replace(/^Part\s+([A-Z])\s*·\s*/, 'Part $1 · ');
+    else if (el.tagName === 'a') {
+      const id = (e.attr('href') || '').replace('#', '');
+      tocTitle[id] = squash(e.text());
+      if (!e.hasClass('l2')) partOf[id] = part;
+    }
+  });
+
+  // --- Removals confirmed by the user (personal details, leftover generator prompt) ---
+  $('main p').each((_, p) => {
+    const e = $(p);
+    const h = e.html();
+    if (e.hasClass('small') && /Next:\s*say|Built for/i.test(e.text())) { e.remove(); return; }
+    if (/<b>[^<]*<\/b>\s*\([^)]*\)/.test(h) && e.closest('header.hero').length) {
+      e.html(h.replace(/\s*for\s*<b>[^<]*<\/b>\s*\([^)]*\)/, ''));
+    }
+  });
+  // Grok's one-off inline spacing on headings, badges and paragraphs (presentation only).
+  $('main').find('h1,h2,h3,h4,span.src,p').each((_, el) => { if (!$(el).closest('.katex, svg').length) $(el).removeAttr('style'); });
+
+  // --- Diagrams (markup only; every drawing and label stays as written) ---
+  // Each diagram reuses ids like "ar" for its arrowheads. Once sections become separate pages, a reference
+  // can resolve to a copy inside a hidden section and the arrowheads vanish, so give each diagram its own ids.
+  // Some diagrams also borrow an arrowhead defined in an earlier one; they get their own copy.
+  const firstDef = {};
+  $('main svg [id]').each((_, e) => { const id = $(e).attr('id'); if (!firstDef[id] && !$(e).closest('.katex').length) firstDef[id] = $.html(e); });
+  $('main svg').each((i, svg) => {
+    const s = $(svg); if (s.closest('.katex').length) return;
+    const own = new Set(s.find('[id]').map((_, e) => $(e).attr('id')).get());
+    const borrowed = [...new Set([...$.html(s).matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]))].filter((id) => !own.has(id) && firstDef[id]);
+    if (borrowed.length) s.prepend(`<defs>${borrowed.map((id) => firstDef[id]).join('')}</defs>`);
+    const ids = s.find('[id]').map((_, e) => $(e).attr('id')).get();
+    if (!ids.length) return;
+    const pre = `u${num}d${i}-`;
+    s.find('[id]').each((_, e) => $(e).attr('id', pre + $(e).attr('id')));
+    s.find('*').each((_, e) => {
+      for (const [k, v] of Object.entries(e.attribs || {})) {
+        if (!v.includes('#')) continue;
+        let nv = v;
+        for (const id of ids) nv = nv.split(`url(#${id})`).join(`url(#${pre}${id})`).replace(new RegExp(`^#${id}$`), `#${pre}${id}`);
+        if (nv !== v) $(e).attr(k, nv);
+      }
+    });
+  });
+  // Scale each diagram from its own drawing size, so label text reads at one size across the unit,
+  // and let wide diagrams use more of the page than the reading column.
+  $('main .fig').each((_, f) => {
+    const fig = $(f), svg = fig.children('svg').first();
+    const vb = (svg.attr('viewBox') || '').split(/[\s,]+/).map(Number);
+    if (vb.length === 4 && vb[2] > 0) { fig.attr('style', `--vbw:${vb[2]};--vbh:${vb[3]}`); if (vb[2] >= 760) fig.addClass('fig-wide'); }
+    const cap = fig.children('figcaption').first();
+    if (cap.length) cap.html(cap.html().replace(/^(\s*)(Figure\s+\d+)/, '$1<b class="fig-no">$2</b>'));
+    fig.append('<button class="fig-zoom" type="button" aria-label="Enlarge diagram"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6"/></svg></button>');
+  });
+
+  // --- Sections ---
+  const sections = [];
+  let cur = null;
+  const hero = [];
+  $('main').children().each((_, el) => {
+    const e = $(el);
+    if (e.is('h2.sec') || el.tagName === 'h2') {
+      const h2Text = squash(e.text());
+      cur = { id: e.attr('id') || `s${sections.length}`, title: h2Text.length <= 46 ? h2Text : (tocTitle[e.attr('id')] || h2Text), h2Text, nodes: [el] };
+      // Units 2–5 head each part with its own section ("Part E · Exam-oriented revision") that the old
+      // table of contents doesn't list, so match it to its part by letter.
+      const letter = h2Text.match(/^Part\s+([A-Z])\b/);
+      const named = letter && Object.values(partOf).find((p) => p.startsWith(`Part ${letter[1]} `));
+      cur.part = partOf[cur.id] || named || (sections.at(-1)?.part ?? 'Start');
+      sections.push(cur);
+    } else if (!cur) hero.push(el);
+    else cur.nodes.push(el);
+  });
+
+  const stops = [];
+  // Reading length counts the maths too (via its MathML text), since formulas take time to read.
+  const wordsOf = (nodes) => nodes.map((n) => { const c = $(n).clone(); c.find('.katex-html, svg').remove(); return squash(c.text()); }).join(' ').split(' ').filter(Boolean).length;
+  const headingOf = (el) => {
+    const e = $(el);
+    if (/^h[2-4]$/.test(el.tagName)) return e;
+    const h = e.children('h3, h4').first();
+    return h.length ? h : null;
+  };
+
+  for (const sec of sections) {
+    const words = wordsOf(sec.nodes);
+    const isSplit = (el, i) => i > 0 && (el.tagName === 'h3' || $(el).children('h3').length > 0);
+    const splitIdx = sec.nodes.map((el, i) => (isSplit(el, i) ? i : -1)).filter((i) => i >= 0);
+    let chunks;
+    if (words > SPLIT_WORDS && splitIdx.length >= 2) {
+      chunks = [];
+      // The preamble rides with the first chunk.
+      const starts = [0, ...splitIdx.slice(1)];
+      for (let k = 0; k < starts.length; k++) chunks.push(sec.nodes.slice(starts[k], starts[k + 1] ?? sec.nodes.length));
+    } else chunks = [sec.nodes];
+
+    chunks.forEach((nodes, k) => {
+      const lead = k === 0 ? nodes.find((n, i) => i > 0 && isSplit(n, i)) || null : nodes[0];
+      const head = lead ? headingOf(lead) : null;
+      const label = head ? squash(head.text()) : sec.title;
+      const id = k === 0 ? sec.id : ($(lead).attr('id') || (head && head.attr('id')) || `${sec.id}-${k}`);
+      const w = wordsOf(nodes);
+      let teaser = '';
+      for (const n of nodes) {
+        const ps = $(n).is('p') ? [n] : $(n).find('p').toArray();
+        const p = ps.find((x) => !$(x).hasClass('small') && !$(x).find('.katex').length && plainText($, x).length > 50);
+        if (p) { teaser = plainText($, p); break; }
+      }
+      if (teaser.length > 170) teaser = teaser.slice(0, 165).replace(/\s+\S*$/, '').replace(/[\s.,;:]+$/, '') + '…';
+      const htmlParts = (k === 0 && sec === sections[0] ? hero : []).concat(nodes).map((n) => $.html(n));
+      stops.push({
+        id, parent: sec.id, part: sec.part,
+        title: k === 0 ? sec.title : label,
+        label: chunks.length > 1 ? label : sec.title,
+        sub: chunks.length > 1, minutes: Math.max(1, Math.round(w / WPM)), words: w,
+        teaser, html: htmlParts.join('\n'), nodes: (k === 0 && sec === sections[0] ? hero : []).concat(nodes),
+      });
+    });
+  }
+
+  // Search documents: one per heading/card block inside each stop.
+  const docs = [];
+  for (const st of stops) {
+    let block = { a: null, t: st.title, x: [] };
+    const flush = () => { const x = squash(block.x.join(' ')); if (x || block.a) docs.push({ u: num, s: st.id, a: block.a, t: block.t, x }); };
+    for (const n of st.nodes) {
+      const e = $(n);
+      if (/^h[1-4]$/.test(n.tagName)) { flush(); block = { a: e.attr('id') || null, t: squash(e.text()), x: [] }; continue; }
+      const own = e.attr('id') && !/^ar\d*$/.test(e.attr('id'));
+      if (own || e.hasClass('card')) {
+        flush();
+        const h = e.find('h3, h4').first();
+        const meta = e.find('.q .meta').first();
+        docs.push({ u: num, s: st.id, a: e.attr('id') || null, t: squash((h.length ? h.text() : meta.text()) || st.title), x: plainText($, n) });
+        block = { a: null, t: st.title, x: [] };
+        continue;
+      }
+      block.x.push(plainText($, n));
+    }
+    flush();
+  }
+
+  // Stats for the completion ticket.
+  const stats = {
+    stations: stops.length,
+    formulas: $('main .card[id^="F"]').length,
+    numericals: $('main .card[id^="N"]').length,
+    pyqs: $('main .q .meta').filter((_, m) => /^PYQ/i.test($(m).text())).length,
+  };
+
+  // Flashcards from formula cards: front = number + name, back = formula + clean shortcut.
+  const cards = [];
+  $('main .card[id^="F"]').each((_, c) => {
+    const e = $(c);
+    const h = e.children('h4').first().clone();
+    const no = squash(h.find('.pill').text());
+    h.find('.pill, .src').remove();
+    const formula = e.find('.box.formula').first().clone();
+    formula.find('.tag').remove();
+    let shortcut = '';
+    e.find('.box.mn').first().find('b').each((_, b) => {
+      if (/Clean shortcut/i.test($(b).text())) {
+        let html = '', node = b.next;
+        while (node && !(node.type === 'tag' && node.name === 'br')) { html += $.html(node); node = node.next; }
+        shortcut = html.replace(/^:\s*/, '').trim();
+      }
+    });
+    cards.push({ id: e.attr('id'), no, name: squash(h.text()), formula: formula.html() || '', shortcut });
+  });
+
+  return { num, unitTitle, courseLine: h1Parts[0], stops, docs, stats, katexCss, cards, $ };
+}
+
+// ---------- templates ----------
+function head({ title, css = [], desc = '', unit }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="preload" href="/assets/fonts/BarlowSemiCondensed-normal-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/SourceSerif4-normal-400_700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts.css">
+${css.map((c) => `<link rel="stylesheet" href="${c}">`).join('\n')}
+<link rel="stylesheet" href="/assets/site.css?v=${BUILD}">
+<script src="/assets/app.js?v=${BUILD}" defer></script>
+</head>`;
+}
+
+const ICONS = {
+  search: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg>',
+  link: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1"/></svg>',
+  deck: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="11" height="12" rx="2"/><path d="M6 3h9a2 2 0 0 1 2 2v10"/></svg>',
+  map: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h5l4 8h5"/><circle cx="3" cy="6" r="1.6"/><circle cx="17" cy="14" r="1.6"/><path d="M3 14h4"/><circle cx="10" cy="10" r="1.6"/></svg>',
+  close: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>',
+  prev: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg>',
+  next: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg>',
+  flip: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 0 1 11-2M16 12a6 6 0 0 1-11 2"/><path d="M15 2v4h-4M5 18v-4h4"/></svg>',
+};
+
+function bullet(n, extra = '') {
+  return `<span class="bullet" style="--line:${LINES[n].color}" ${extra}>${n}</span>`;
+}
+
+function topbar({ unit, stopsCount }) {
+  return `<header class="topbar">
+  <a class="tb-home" href="/" aria-label="All units">${ICONS.map}<span>RL Lines</span></a>
+  ${unit ? `<div class="tb-where">${bullet(unit.num, `style="--line:${LINES[unit.num].color};view-transition-name:line-${unit.num}"`)}<div class="tb-text"><span class="tb-title">${esc(unit.unitTitle)}</span><span class="tb-meta" id="tb-meta">${stopsCount} stations</span></div></div>` : '<div class="tb-where"></div>'}
+  <div class="tb-actions">
+    ${unit ? `<button class="tb-btn" type="button" data-action="deck" aria-label="Formula flashcards" title="Formula flashcards">${ICONS.deck}<span class="tb-label">Flashcards</span></button>
+    <button class="tb-btn" type="button" data-action="copy" aria-label="Copy link to this section" title="Copy link to this section">${ICONS.link}<span class="tb-label">Copy link</span></button>` : ''}
+    <button class="tb-btn tb-search" type="button" data-action="search" aria-label="Search all units">${ICONS.search}<span class="tb-label">Search</span><kbd>Ctrl K</kbd></button>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+</header>`;
+}
+
+const SEARCH_DIALOG = `<dialog class="search" id="search" aria-label="Search">
+  <div class="search-box">
+    ${ICONS.search}
+    <input id="search-input" type="search" placeholder="Search every unit: Bellman, discount, recycling robot…" autocomplete="off" spellcheck="false" aria-controls="search-results">
+    <button class="icon-btn" type="button" data-action="close-search" aria-label="Close search">${ICONS.close}</button>
+  </div>
+  <ol class="search-results" id="search-results" role="listbox"></ol>
+  <p class="search-foot"><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close</p>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+
+// A small credit line at the foot of every page (outside the study content).
+const MADE = '<p class="made">Every line on this map was laid with <span class="heart" aria-hidden="true">♥</span><span class="visually-hidden">love</span> by Anirudha</p>';
+
+function unitPage(u, allUnits) {
+  const line = LINES[u.num];
+  const meta = u.stops.map(({ id, parent, part, title, label, sub, minutes, teaser }) => ({ id, parent, part, title, label, sub, minutes, teaser }));
+  const data = { num: u.num, title: u.unitTitle, stats: u.stats, stops: meta, cards: u.cards };
+  const articles = u.stops.map((s, i) => `<article class="stop" id="stop-${esc(s.id)}" data-stop="${esc(s.id)}"${i ? ' hidden' : ''}>
+${s.html}
+</article>`).join('\n');
+  return `${head({ title: `Unit ${u.num} · ${u.unitTitle} · RL ${COURSE.code}`, desc: `${COURSE.name} Unit ${u.num}: ${u.unitTitle}. Study guide split into stations.`, css: [`/assets/${u.katexFile}`] })}
+<body class="page-unit" style="--line:${line.color};--line-ink:${line.ink};--line-tint:${line.tint}">
+<a class="skip" href="#main">Skip to content</a>
+${topbar({ unit: u, stopsCount: u.stops.length })}
+<nav class="rail" id="rail" aria-label="Unit ${u.num} stations">
+  <button class="rail-strip" type="button" id="rail-strip" aria-expanded="false" aria-controls="rail-panel" aria-label="Show all stations"><span class="rail-track" id="rail-track"></span></button>
+  <div class="rail-panel" id="rail-panel"><div class="rail-head">${bullet(u.num)}<div><b>Unit ${u.num}</b><span id="rail-count"></span></div></div><ol class="rail-list" id="rail-list"></ol></div>
+</nav>
+<button class="mobile-index" type="button" id="mobile-index" aria-controls="rail-panel" aria-expanded="false"><span class="mi-dot"></span><span id="mobile-index-label">Stations</span></button>
+<main id="main" class="reader" tabindex="-1">
+${articles}
+<nav class="nextstop" id="nextstop" aria-label="Next station"></nav>
+</main>
+<footer class="page-foot">${MADE}</footer>
+<div class="peek" id="peek" role="dialog" aria-modal="false" hidden></div>
+<div class="deck" id="deck" role="dialog" aria-modal="true" aria-label="Formula flashcards" hidden></div>
+<div class="terminus" id="terminus" role="dialog" aria-modal="true" aria-label="Unit complete" hidden></div>
+${SEARCH_DIALOG}
+<script type="application/json" id="unit-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+</body>
+</html>`;
+}
+
+function landingPage(units) {
+  const rows = [];
+  const storyTotal = CHAPTERS.reduce((a, c) => a + c.stops.length, 0);
+  const storyDots = '<span class="route-fill"></span>' + CHAPTERS.map((c) => `<i class="st" data-ids="${c.stops.map((s) => s.id).join(' ')}" style="--line:${c.unit ? LINES[c.unit].color : '#16191f'}" title="${esc(c.title)}"></i>`).join('');
+  rows.push(`<li class="line-row service story-row" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3" data-story data-total="${storyTotal}">
+  <a class="line-link" href="/story/">
+    <div class="line-id"><span class="bullet">S</span><div><span class="line-name">The whole story <span class="start-here">Start here</span></span><span class="line-sub"><span data-done>0</span> of ${storyTotal} stops · Units 1 to 5 as one journey, about 45 min</span></div></div>
+    <div class="route story-route" aria-hidden="true">${storyDots}</div>
+  </a>
+</li>`);
+  for (let n = 1; n <= UNIT_COUNT; n++) {
+    const u = units.find((x) => x.num === n);
+    const line = LINES[n];
+    if (!u) {
+      rows.push(`<li class="line-row soon" style="--line:${line.color};--line-ink:${line.ink}">
+  <div class="line-id">${bullet(n)}<div><span class="line-name">Unit ${n}</span><span class="line-sub">Opens when this unit's guide is added</span></div></div>
+  <div class="route soon-route" aria-hidden="true"></div>
+</li>`);
+      continue;
+    }
+    // One dot per main section; the fill shows progress across every station.
+    const groups = [];
+    for (const s of u.stops) { const g = groups.at(-1); if (g && g.p === s.parent) g.ids.push(s.id); else groups.push({ p: s.parent, title: s.title, ids: [s.id] }); }
+    const stations = '<span class="route-fill"></span>' + groups.map((g) => `<i class="st" data-ids="${esc(g.ids.join(' '))}" title="${esc(g.title)}"></i>`).join('');
+    rows.push(`<li class="line-row" style="--line:${line.color};--line-ink:${line.ink};--line-tint:${line.tint}" data-unit="${n}" data-total="${u.stops.length}">
+  <a class="line-link" href="/unit-${n}/">
+    <div class="line-id">${bullet(n, `style="--line:${line.color};view-transition-name:line-${n}"`)}<div><span class="line-name">${esc(u.unitTitle)}</span><span class="line-sub"><span data-done>0</span> of ${u.stops.length} stations · ${u.stats.formulas} formulas · ${u.stats.numericals} numericals</span><span class="ticket-stamp">Cleared</span></div></div>
+    <div class="route" aria-hidden="true">${stations}</div>
+  </a>
+</li>`);
+  }
+  const decks = units.filter((u) => u.cards.length).map((u) => `<a class="deck-chip" href="/unit-${u.num}/#deck" style="--line:${LINES[u.num].color}">${bullet(u.num)}<span>${u.cards.length} cards</span></a>`).join('');
+  const expressStops = units.map((u) => `<i class="st" data-unit="${u.num}" style="--line:${LINES[u.num].color}" title="Unit ${u.num}"></i>`).join('');
+  rows.push(`<li class="line-row service" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3">
+  <a class="line-link" href="/revise/">
+    <div class="line-id"><span class="bullet">R</span><div><span class="line-name">Night-before express</span><span class="line-sub">Every unit's revision pages on one line</span></div></div>
+    <div class="route express-route" aria-hidden="true">${expressStops}</div>
+  </a>
+</li>`);
+  rows.push(`<li class="line-row service decks" style="--line:#16191f;--line-ink:#16191f">
+  <div class="line-link">
+    <div class="line-id"><span class="bullet deck-bullet">${ICONS.deck}</span><div><span class="line-name">Formula flashcards</span><span class="line-sub">Recall each formula, then flip to check</span></div></div>
+    <div class="deck-chips">${decks}</div>
+  </div>
+</li>`);
+  return `${head({ title: `${COURSE.name} (${COURSE.code}) · Study lines`, desc: 'Unit-by-unit study guide for Reinforcement Learning 22AM72: concepts, formulas, solved numericals, PYQs and revision.' })}
+<body class="page-home">
+<a class="skip" href="#main">Skip to content</a>
+${topbar({})}
+<main id="main" class="home" tabindex="-1">
+  <section class="masthead">
+    <div class="mast-title">
+      <h1>${COURSE.name}</h1>
+      <p class="mast-sub">${COURSE.code} · five units, one station at a time</p>
+    </div>
+    <div class="countdown" id="countdown" data-exam="${EXAM}" hidden>
+      <p class="cd-num" id="cd-num"></p>
+      <p class="cd-label">to the exam · Fri 18 Dec, 1:00 PM</p>
+    </div>
+  </section>
+  <a class="resume" id="resume" href="/" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 18V3h9l-2 3.5L14 10H5"/></svg><span><b>Resume</b> <span id="resume-text"></span></span></a>
+  <h2 class="visually-hidden">Units</h2>
+  <ol class="network">
+${rows.join('\n')}
+  </ol>
+  <p class="home-foot">Tips: <kbd>Ctrl K</kbd> searches everything · <kbd>←</kbd> <kbd>→</kbd> move between stations · works offline after your first visit<button class="install" id="install" type="button" hidden>Install app</button></p>
+</main>
+<footer class="page-foot">${MADE}</footer>
+${SEARCH_DIALOG}
+</body>
+</html>`;
+}
+
+function revisePage(units) {
+  const blocks = [];
+  const nav = [];
+  for (const u of units) {
+    const st = u.stops.filter((s) => /revis/i.test(s.part) && !/source/i.test(s.title));
+    if (!st.length) continue;
+    // Prefix ids so units don't collide on one page.
+    const html = st.map((s) => s.html).join('\n')
+      .replace(/\sid="([^"]+)"/g, ` id="u${u.num}-$1"`)
+      .replace(/url\(#([^)]+)\)/g, `url(#u${u.num}-$1)`)
+      .replace(/href="#([^"]+)"/g, (m, id) => (st.some((s) => s.html.includes(` id="${id}"`)) ? `href="#u${u.num}-${id}"` : `href="/unit-${u.num}/#${id}"`));
+    nav.push(`<a href="#unit-${u.num}" style="--line:${LINES[u.num].color}">${bullet(u.num)}<span>${esc(u.unitTitle)}</span></a>`);
+    blocks.push(`<section class="rev-unit" id="unit-${u.num}" style="--line:${LINES[u.num].color};--line-ink:${LINES[u.num].ink};--line-tint:${LINES[u.num].tint}" data-unit="${u.num}">
+<div class="rev-head">${bullet(u.num)}<h2>Unit ${u.num} · ${esc(u.unitTitle)}</h2><a class="rev-open" href="/unit-${u.num}/">Open the full unit</a></div>
+${html}
+</section>`);
+  }
+  const katex = [...new Set(units.map((u) => `/assets/${u.katexFile}`))];
+  return `${head({ title: `Night-before express · RL ${COURSE.code}`, desc: 'Every unit\'s revision section on one page.', css: katex })}
+<body class="page-revise" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
+<a class="skip" href="#main">Skip to content</a>
+${topbar({})}
+<main id="main" class="reader revise" tabindex="-1">
+<header class="rev-mast"><h1>Night-before express</h1><p>Part E of every unit on one line, word for word: formula sheets, definitions, repeated questions, common mistakes and the final checklists.</p><nav class="rev-nav" aria-label="Units">${nav.join('')}</nav></header>
+${blocks.join('\n')}
+</main>
+<footer class="page-foot">${MADE}</footer>
+${SEARCH_DIALOG}
+</body>
+</html>`;
+}
+
+function tex(html) {
+  return html
+    .replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => katex.renderToString(t, { displayMode: true, throwOnError: true }))
+    .replace(/\$([^$]+?)\$/g, (_, t) => katex.renderToString(t, { throwOnError: true }));
+}
+
+function storyPage(units) {
+  const total = CHAPTERS.reduce((a, c) => a + c.stops.length, 0);
+  const unitTitle = (n) => units.find((u) => u.num === n)?.unitTitle || `Unit ${n}`;
+  let k = 0;
+  const chapters = CHAPTERS.map((c) => {
+    const col = c.unit ? LINES[c.unit] : { color: '#16191f', ink: '#16191f', tint: '#eef0f3' };
+    const head = c.unit
+      ? `<div class="ch-head">${bullet(c.unit)}<div><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p></div><a class="ch-open" href="/unit-${c.unit}/">Open Unit ${c.unit}</a></div>`
+      : `<div class="ch-head"><span class="bullet">P</span><div><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p></div></div>`;
+    const stops = c.stops.map((s) => {
+      k++;
+      const go = s.go.map(([u, id, label]) => `<a class="s-go-link" href="/unit-${u}/#${id}" style="--line:${LINES[u].color}" title="Unit ${u}: ${esc(unitTitle(u))}">${bullet(u)}<span>${esc(label)}</span></a>`).join('');
+      return `<li class="sstop" id="${s.id}" data-k="${k}">
+  <h3><span class="sdot" aria-hidden="true"></span><span class="s-num">${k}</span>${esc(s.title)}</h3>
+  <div class="s-body">${tex(s.body)}</div>
+  <p class="s-key"><span class="s-key-tag">Remember</span>${tex(s.key)}</p>
+  <p class="s-go"><span class="s-go-tag">Go deeper</span>${go}</p>
+</li>`;
+    }).join('\n');
+    return `<li class="chapter" style="--line:${col.color};--line-ink:${col.ink};--line-tint:${col.tint}" data-unit="${c.unit}">
+${head}
+<ol class="ch-stops">
+${stops}
+</ol>
+</li>`;
+  }).join('\n');
+  const rows = EPILOGUE.rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${tex(c)}</td>` : `<th scope="row">${tex(c)}</th>`)).join('')}</tr>`).join('');
+  const katexCss = units[0] ? [`/assets/${units[0].katexFile}`] : [];
+  return `${head({ title: `The whole story · RL ${COURSE.code}`, desc: 'Reinforcement Learning, Units 1 to 5, told as one story with links into every unit.', css: katexCss })}
+<body class="page-story" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3">
+<a class="skip" href="#main">Skip to content</a>
+${topbar({})}
+<div class="story-progress" aria-hidden="true"><span id="story-bar"></span></div>
+<main id="main" class="reader story" tabindex="-1" data-total="${total}">
+<header class="story-mast">
+  <h1>The whole story</h1>
+  <p class="story-lead">${STORY_INTRO}</p>
+  <p class="story-meta"><span id="story-count">0</span> of ${total} stops read · about 45 minutes · your place is saved on this device</p>
+  <a class="btn btn-know story-continue" id="story-continue" href="#" hidden>Continue from <span id="story-continue-title"></span></a>
+</header>
+<ol class="story-route-list">
+${chapters}
+</ol>
+<section class="epilogue" id="epilogue">
+  <h2>${esc(EPILOGUE.title)}</h2>
+  <p>${EPILOGUE.lead}</p>
+  <div class="tw"><table><thead><tr><th scope="col">Method</th><th scope="col">Learns towards</th><th scope="col">Needs</th><th scope="col">Character</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="epi-next">Now go line by line: <a href="/unit-1/">start Unit 1</a>, or jump to the <a href="/revise/">Night-before express</a> if the exam is tomorrow.</p>
+</section>
+</main>
+<footer class="page-foot">${MADE}</footer>
+${SEARCH_DIALOG}
+</body>
+</html>`;
+}
+
+// ---------- build ----------
+let BUILD = '';
+function main() {
+  const files = fs.readdirSync(SRC).filter((f) => /^unit-\d+\.html$/i.test(f)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)));
+  const units = files.map((f) => parseUnit(path.join(SRC, f)));
+  BUILD = hash(files.map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('') + fs.readFileSync(path.join(SITE, 'assets', 'site.css'), 'utf8') + fs.readFileSync(path.join(SITE, 'assets', 'app.js'), 'utf8') + fs.readFileSync(new URL(import.meta.url), 'utf8') + fs.readFileSync(new URL('./story.mjs', import.meta.url), 'utf8'));
+
+  rmrf(OUT);
+  copyDir(SITE, OUT);
+
+  for (const u of units) {
+    const name = `katex-${hash(u.katexCss)}.css`;
+    u.katexFile = name;
+    if (!fs.existsSync(path.join(OUT, 'assets', name))) write(`assets/${name}`, u.katexCss);
+    write(`unit-${u.num}/index.html`, unitPage(u, units));
+  }
+  write('index.html', landingPage(units));
+  write('revise/index.html', revisePage(units));
+  write('story/index.html', storyPage(units));
+  write('search-index.json', JSON.stringify({
+    units: units.map((u) => ({ n: u.num, t: u.unitTitle, s: Object.fromEntries(u.stops.map((s) => [s.id, s.title])) })),
+    docs: units.flatMap((u) => u.docs),
+  }));
+  write('units.json', JSON.stringify(units.map((u) => ({ n: u.num, t: u.unitTitle, stops: u.stops.map((s) => ({ id: s.id, title: s.title })) }))));
+
+  // Service worker precache list.
+  const all = [];
+  (function walk(d, rel = '') {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const r = rel + '/' + e.name;
+      if (e.isDirectory()) walk(path.join(d, e.name), r);
+      else if (!/sw\.js$|\.png$/.test(r) || /icon-192/.test(r)) all.push(r.replace(/\/index\.html$/, '/'));
+    }
+  })(OUT);
+  const swSrc = fs.readFileSync(path.join(OUT, 'sw.js'), 'utf8')
+    .replace('__VERSION__', BUILD)
+    .replace('__PRECACHE__', JSON.stringify(all.map((p) => (/\.(css|js)$/.test(p) && /site\.css|app\.js/.test(p) ? `${p}?v=${BUILD}` : p))));
+  fs.writeFileSync(path.join(OUT, 'sw.js'), swSrc);
+
+  for (const u of units) console.log(`Unit ${u.num}: ${u.unitTitle} — ${u.stops.length} stations, ${u.docs.length} search entries, ${u.cards.length} flashcards`);
+  console.log(`Built ${units.length} unit(s) into public/ (build ${BUILD})`);
+}
+main();

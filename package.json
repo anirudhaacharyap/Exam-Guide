@@ -1,0 +1,14 @@
+{
+  "name": "rl-study-guide",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && npx --yes serve public -l 4173",
+    "verify": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "cheerio": "^1.0.0",
+    "katex": "^0.19.1"
+  }
+}

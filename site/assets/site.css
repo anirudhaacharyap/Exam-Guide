@@ -851,3 +851,4 @@ a.extra-row:hover { background: #f7f8f9; text-decoration: none; }
 .unit-word { font: 600 12.5px/1 var(--sans); color: var(--line-ink); }
 .tb-gh { text-decoration: none; }
 .tb-gh svg { fill: currentColor; stroke: none; }
+@media (max-width: 640px) { .page-unit .tb-gh { display: none; } }

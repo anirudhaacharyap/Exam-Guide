@@ -124,6 +124,12 @@ function parseUnit(file) {
   // Grok's one-off inline spacing on headings, badges and paragraphs (presentation only).
   $('main').find('h1,h2,h3,h4,span.src,p').each((_, el) => { if (!$(el).closest('.katex, svg').length) $(el).removeAttr('style'); });
 
+  // The guides link to each other by their download names (RL_Unit5_Study_Guide.html#which); point those at the site's pages.
+  $('main a[href^="RL_Unit"]').each((_, a) => {
+    const m = ($(a).attr('href') || '').match(/^RL_Unit(\d)_Study_Guide\.html(#.*)?$/);
+    if (m) $(a).attr('href', `/unit-${m[1]}/${m[2] || ''}`);
+  });
+
   // --- Diagrams (markup only; every drawing and label stays as written) ---
   // Each diagram reuses ids like "ar" for its arrowheads. Once sections become separate pages, a reference
   // can resolve to a copy inside a hidden section and the arrowheads vanish, so give each diagram its own ids.
@@ -405,6 +411,14 @@ function landingPage(units) {
   }
   const decks = units.filter((u) => u.cards.length).map((u) => `<a class="deck-chip" href="/unit-${u.num}/#deck" style="--line:${LINES[u.num].color}">${bullet(u.num)}<span>${u.cards.length} cards</span></a>`).join('');
   const expressStops = units.map((u) => `<i class="st" data-unit="${u.num}" style="--line:${LINES[u.num].color}" title="Unit ${u.num}"></i>`).join('');
+  const pracUnits = units.filter((u) => u.stops.some((s) => s.parent === 'prac'));
+  const pracStops = pracUnits.map((u) => `<i class="st" data-unit="${u.num}" style="--line:${LINES[u.num].color}" title="Unit ${u.num}"></i>`).join('');
+  if (pracUnits.length) rows.push(`<li class="line-row service" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3">
+  <a class="line-link" href="/practice/">
+    <div class="line-id"><span class="bullet">P</span><div><span class="line-name">Practice line</span><span class="line-sub">Scenario, numerical and "pick the method" practice from every unit</span></div></div>
+    <div class="route express-route" aria-hidden="true">${pracStops}</div>
+  </a>
+</li>`);
   rows.push(`<li class="line-row service" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3">
   <a class="line-link" href="/revise/">
     <div class="line-id"><span class="bullet">R</span><div><span class="line-name">Night-before express</span><span class="line-sub">Every unit's revision pages on one line</span></div></div>
@@ -531,8 +545,42 @@ ${chapters}
   <h2>${esc(EPILOGUE.title)}</h2>
   <p>${EPILOGUE.lead}</p>
   <div class="tw"><table><thead><tr><th scope="col">Method</th><th scope="col">Learns towards</th><th scope="col">Needs</th><th scope="col">Character</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="epi-next">Now go line by line: <a href="/unit-1/">start Unit 1</a>, or jump to the <a href="/revise/">Night-before express</a> if the exam is tomorrow.</p>
+  <p class="epi-next">Now go line by line: <a href="/unit-1/">start Unit 1</a>, drill scenario and numerical questions on the <a href="/practice/">Practice line</a>, or jump to the <a href="/revise/">Night-before express</a> if the exam is tomorrow.</p>
 </section>
+</main>
+<footer class="page-foot">${MADE}</footer>
+${SEARCH_DIALOG}
+</body>
+</html>`;
+}
+
+function practicePage(units) {
+  const blocks = [], nav = [];
+  for (const u of units) {
+    const st = u.stops.filter((s) => s.parent === 'prac' || s.parent === 'which');
+    if (!st.length) continue;
+    const html = st.map((s) => s.html).join('\n')
+      .replace(/\sid="([^"]+)"/g, ` id="u${u.num}-$1"`)
+      .replace(/url\(#([^)]+)\)/g, `url(#u${u.num}-$1)`)
+      .replace(/href="#([^"]+)"/g, (m, id) => (st.some((s) => s.html.includes(` id="${id}"`)) ? `href="#u${u.num}-${id}"` : `href="/unit-${u.num}/#${id}"`));
+    nav.push(`<a href="#unit-${u.num}" style="--line:${LINES[u.num].color}">${bullet(u.num)}<span>${esc(u.unitTitle)}</span></a>`);
+    blocks.push(`<section class="rev-unit" id="unit-${u.num}" style="--line:${LINES[u.num].color};--line-ink:${LINES[u.num].ink};--line-tint:${LINES[u.num].tint}" data-unit="${u.num}">
+<div class="rev-head">${bullet(u.num)}<h2>Unit ${u.num} · ${esc(u.unitTitle)}</h2><a class="rev-open" href="/unit-${u.num}/#prac">Open in the unit</a></div>
+${html}
+</section>`);
+  }
+  // A link to another unit's section that is also on this page stays on this page.
+  const page = blocks.join('\n');
+  const joined = page.replace(/href="\/unit-(\d)\/#([^"]+)"/g, (m, n, id) => (page.includes(` id="u${n}-${id}"`) ? `href="#u${n}-${id}"` : m));
+  blocks.length = 0; blocks.push(joined);
+  const katex = [...new Set(units.map((u) => `/assets/${u.katexFile}`))];
+  return `${head({ title: `Practice line · RL ${COURSE.code}`, desc: 'Every unit\'s MSE-style practice on one page: scenarios, numerical drills, symbolic templates and example banks.', css: katex })}
+<body class="page-revise page-practice" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
+<a class="skip" href="#main">Skip to content</a>
+${topbar({})}
+<main id="main" class="reader revise" tabindex="-1">
+<header class="rev-mast"><h1>Practice line</h1><p>The MSE-style practice from every unit on one line, word for word: scenario recipes, numerical and symbolic drills, "pick the method" questions and example banks. Questions can come from anywhere in the syllabus, so work through all five.</p><nav class="rev-nav" aria-label="Units">${nav.join('')}</nav></header>
+${blocks.join('\n')}
 </main>
 <footer class="page-foot">${MADE}</footer>
 ${SEARCH_DIALOG}
@@ -560,6 +608,7 @@ function main() {
   write('index.html', landingPage(units));
   write('revise/index.html', revisePage(units));
   write('story/index.html', storyPage(units));
+  write('practice/index.html', practicePage(units));
   write('search-index.json', JSON.stringify({
     units: units.map((u) => ({ n: u.num, t: u.unitTitle, s: Object.fromEntries(u.stops.map((s) => [s.id, s.title])) })),
     docs: units.flatMap((u) => u.docs),

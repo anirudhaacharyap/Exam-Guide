@@ -245,6 +245,12 @@
       $('#resume-text').textContent = `Unit ${last.u} · ${last.title}`;
       r.hidden = false;
     }
+    // Quiz row: how far you have got
+    const qz = store.get('rl:quiz', null), qRow = $('.tool-row[data-quiz]');
+    if (qz && qRow && qz.st) {
+      const all = Object.values(qz.st), seen = all.length, again = all.filter((x) => x.m).length;
+      if (seen) $('.line-sub', qRow).textContent = seen + ' answered · ' + (again ? again + ' to revisit' : 'nothing to revisit');
+    }
     // Install prompt
     let deferred;
     addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; $('#install').hidden = false; });
@@ -996,6 +1002,34 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
       .catch(() => { card.innerHTML = '<p class="qz-empty">Could not load the questions. Open this page once while online and it will work offline after that.</p>'; });
   }
 
+  /* ---------------- formula sheet ---------------- */
+  function initFormulas() {
+    $('#fs-print')?.addEventListener('click', () => print());
+    const sc = $('#fs-short');
+    if (sc) {
+      sc.checked = store.get('rl:fs:short', true);
+      const apply = () => { document.body.classList.toggle('fs-no-short', !sc.checked); store.set('rl:fs:short', sc.checked); };
+      sc.addEventListener('change', apply); apply();
+    }
+    // Each formula's natural width (in ems) decides how it fits: on screen it takes the full row if it would not
+    // fit half; on paper (two newspaper columns, ~9.5pt) it shrinks to fit its column, and a very long one spans both.
+    const PRINT_PX = 12.7, PRINT_COL = 318, FULL = 2 * PRINT_COL + 11, MIN_FIT = 0.8;
+    const mark = () => $$('.fs-card').forEach((c) => {
+      const f = $('.fb-formula', c); if (!f) return;
+      f.style.width = 'max-content'; f.style.overflow = 'visible';
+      const em = f.getBoundingClientRect().width / parseFloat(getComputedStyle(f).fontSize);
+      f.style.width = ''; f.style.overflow = '';
+      c.classList.toggle('wide', f.scrollWidth > f.clientWidth + 2);
+      const px = em * PRINT_PX;
+      const span = PRINT_COL / px < MIN_FIT;
+      c.classList.toggle('span', span);
+      c.style.setProperty('--fit', Math.max(0.5, Math.min(1, (span ? FULL : PRINT_COL) / px)).toFixed(3));
+    });
+    mark();
+    let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(mark, 150); });
+    document.fonts?.ready.then(mark);
+  }
+
   /* ---------------- boot ---------------- */
   const page = document.body.className;
   if (/page-unit/.test(page)) initUnit();
@@ -1003,6 +1037,7 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
   else if (/page-revise/.test(page)) initRevise();
   else if (/page-story/.test(page)) initStory();
   else if (/page-quiz/.test(page)) initQuiz();
+  else if (/page-formulas/.test(page)) initFormulas();
   if ($('.vchip')) initVideos();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

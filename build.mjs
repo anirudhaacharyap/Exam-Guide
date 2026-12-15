@@ -456,15 +456,15 @@ ${SEARCH_DIALOG}
 }
 
 function landingPage(units) {
-  const rows = [];
   const storyTotal = CHAPTERS.reduce((a, c) => a + c.stops.length, 0);
   const storyDots = '<span class="route-fill"></span>' + CHAPTERS.map((c) => `<i class="st" data-ids="${c.stops.map((s) => s.id).join(' ')}" style="--line:${c.unit ? LINES[c.unit].color : '#16191f'}" title="${esc(c.title)}"></i>`).join('');
-  rows.push(`<li class="line-row service story-row" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3" data-story data-total="${storyTotal}">
+  const story = `<li class="line-row service story-row" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3" data-story data-total="${storyTotal}">
   <a class="line-link" href="/story/">
     <div class="line-id"><span class="bullet">S</span><div><span class="line-name">The whole story <span class="start-here">Start here</span></span><span class="line-sub"><span data-done>0</span> of ${storyTotal} stops · Units 1 to 5 as one journey, about 45 min</span></div></div>
     <div class="route story-route" aria-hidden="true">${storyDots}</div>
   </a>
-</li>`);
+</li>`;
+  const rows = [];
   for (let n = 1; n <= UNIT_COUNT; n++) {
     const u = units.find((x) => x.num === n);
     const line = LINES[n];
@@ -486,34 +486,23 @@ function landingPage(units) {
   </a>
 </li>`);
   }
-  const decks = units.filter((u) => u.cards.length).map((u) => `<a class="deck-chip" href="/unit-${u.num}/#deck" style="--line:${LINES[u.num].color}">${bullet(u.num)}<span>${u.cards.length} cards</span></a>`).join('');
-  const expressStops = units.map((u) => `<i class="st" data-unit="${u.num}" style="--line:${LINES[u.num].color}" title="Unit ${u.num}"></i>`).join('');
-  const pracUnits = units.filter((u) => u.stops.some((s) => s.parent === 'prac'));
-  const pracStops = pracUnits.map((u) => `<i class="st" data-unit="${u.num}" style="--line:${LINES[u.num].color}" title="Unit ${u.num}"></i>`).join('');
-  if (pracUnits.length) rows.push(`<li class="line-row service" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3">
-  <a class="line-link" href="/practice/">
-    <div class="line-id"><span class="bullet">P</span><div><span class="line-name">Practice line</span><span class="line-sub">Scenario, numerical and "pick the method" practice from every unit</span></div></div>
-    <div class="route express-route" aria-hidden="true">${pracStops}</div>
-  </a>
-</li>`);
-  rows.push(`<li class="line-row service quiz-row" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3">
-  <a class="line-link" href="/quiz/">
-    <div class="line-id"><span class="bullet">Q</span><div><span class="line-name">Quiz</span><span class="line-sub">Random questions and formulas from every unit · miss one and it shows you where to read</span></div></div>
-    <div class="route express-route" aria-hidden="true">${expressStops}</div>
-  </a>
-</li>`);
-  rows.push(`<li class="line-row service" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3">
-  <a class="line-link" href="/revise/">
-    <div class="line-id"><span class="bullet">R</span><div><span class="line-name">Night-before express</span><span class="line-sub">Every unit's revision pages on one line</span></div></div>
-    <div class="route express-route" aria-hidden="true">${expressStops}</div>
-  </a>
-</li>`);
-  rows.push(`<li class="line-row service decks" style="--line:#16191f;--line-ink:#16191f">
-  <div class="line-link">
-    <div class="line-id"><span class="bullet deck-bullet">${ICONS.deck}</span><div><span class="line-name">Formula flashcards</span><span class="line-sub">Recall each formula, then flip to check</span></div></div>
-    <div class="deck-chips">${decks}</div>
-  </div>
-</li>`);
+  const decks = units.filter((u) => u.cards.length).map((u) => `<a class="deck-chip" href="/unit-${u.num}/#deck" style="--line:${LINES[u.num].color}" aria-label="Unit ${u.num}: ${u.cards.length} cards">${bullet(u.num)}<span>${u.cards.length}</span></a>`).join('');
+  const formulaCount = units.reduce((a, u) => a + u.cards.length, 0);
+  const hasPrac = units.some((u) => u.stops.some((s) => s.parent === 'prac'));
+  const arrow = '<svg class="tool-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>';
+  const tool = (href, b, name, sub, attr = '') => `<li class="line-row service tool-row" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3"${attr}>
+  <a class="line-link" href="${href}"><div class="line-id"><span class="bullet">${b}</span><div><span class="line-name">${name}</span><span class="line-sub">${sub}</span></div></div>${arrow}</a>
+</li>`;
+  const tools = [
+    tool('/quiz/', 'Q', 'Quiz', 'Random questions and formulas from every unit. Miss one and it shows you where to read', ' data-quiz'),
+    hasPrac ? tool('/practice/', 'P', 'Practice line', 'Scenario, numerical and "pick the method" practice from every unit') : '',
+    tool('/revise/', 'R', 'Night-before express', 'Every unit\'s revision pages on one line'),
+    tool('/formulas/', 'F', 'Formula sheet', `All ${formulaCount} formulas on one page, ready to print`),
+    `<li class="line-row service tool-row decks" style="--line:#16191f;--line-ink:#16191f">
+  <div class="line-link"><div class="line-id"><span class="bullet deck-bullet">${ICONS.deck}</span><div><span class="line-name">Formula flashcards</span><span class="line-sub">Recall each formula, then flip to check</span></div></div>
+  <div class="deck-chips" aria-label="Flashcards by unit">${decks}</div></div>
+</li>`,
+  ].filter(Boolean).join('\n');
   return `${head({ title: `${COURSE.name} (${COURSE.code}) · Study lines`, desc: 'Unit-by-unit study guide for Reinforcement Learning 22AM72: concepts, formulas, solved numericals, PYQs and revision.' })}
 <body class="page-home">
 <a class="skip" href="#main">Skip to content</a>
@@ -530,10 +519,23 @@ ${topbar({})}
     </div>
   </section>
   <a class="resume" id="resume" href="/" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 18V3h9l-2 3.5L14 10H5"/></svg><span><b>Resume</b> <span id="resume-text"></span></span></a>
-  <h2 class="visually-hidden">Units</h2>
-  <ol class="network">
+  <div class="home-grid">
+    <section class="hg-units" aria-labelledby="h-units"><h2 class="hg-label" id="h-units">Unit notes</h2>
+      <ol class="network">
 ${rows.join('\n')}
-  </ol>
+      </ol>
+    </section>
+    <section class="hg-story" aria-labelledby="h-story"><h2 class="hg-label" id="h-story">The big picture</h2>
+      <ol class="network">
+${story}
+      </ol>
+    </section>
+    <section class="hg-tools" aria-labelledby="h-tools"><h2 class="hg-label" id="h-tools">Practise and revise</h2>
+      <ol class="network">
+${tools}
+      </ol>
+    </section>
+  </div>
   <p class="home-foot">Tips: <kbd>Ctrl K</kbd> searches everything · <kbd>←</kbd> <kbd>→</kbd> move between stations · works offline after your first visit<button class="install" id="install" type="button" hidden>Install app</button></p>
 </main>
 <footer class="page-foot">${MADE}</footer>
@@ -671,6 +673,43 @@ ${SEARCH_DIALOG}
 </html>`;
 }
 
+// ---------- formula sheet ----------
+// Every formula card of every unit on one page: number, name, formula and clean shortcut (the same text the flashcards use).
+function formulaSheetPage(units) {
+  const katex = [...new Set(units.map((u) => `/assets/${u.katexFile}`))];
+  const total = units.reduce((a, u) => a + u.cards.length, 0);
+  const nav = units.filter((u) => u.cards.length).map((u) => `<a href="#fs-unit-${u.num}" style="--line:${LINES[u.num].color}">${bullet(u.num)}<span>${u.cards.length} formulas</span></a>`).join('');
+  const blocks = units.filter((u) => u.cards.length).map((u) => {
+    const L = LINES[u.num];
+    const cards = u.cards.map((c) => `<article class="fs-card" id="fs-u${u.num}-${esc(c.id)}">
+  <h3><span class="pill">${esc(c.no)}</span><span class="fs-name">${esc(c.name)}</span><a class="fs-open" href="/unit-${u.num}/#${esc(c.id)}" aria-label="Open ${esc(c.no)} in Unit ${u.num}" title="Open in the unit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4h8v8M16 4 6 14"/></svg></a></h3>
+  <div class="fb-formula">${c.formula}</div>
+  ${c.shortcut ? `<p class="fb-short"><b>Shortcut</b> ${c.shortcut}</p>` : ''}
+</article>`).join('\n');
+    return `<section class="fs-unit" id="fs-unit-${u.num}" style="--line:${L.color};--line-ink:${L.ink};--line-tint:${L.tint}" data-unit="${u.num}">
+<div class="rev-head">${bullet(u.num)}<h2>Unit ${u.num} · ${esc(u.unitTitle)}</h2></div>
+<div class="fs-grid">
+${cards}
+</div>
+</section>`;
+  }).join('\n');
+  return `${head({ title: `Formula sheet · RL ${COURSE.code}`, desc: `All ${total} formulas from the five units on one page, with their shortcuts. Ready to print or save as PDF.`, css: katex })}
+<body class="page-formulas" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
+<a class="skip" href="#main">Skip to content</a>
+${topbar({})}
+<main id="main" class="reader formulas" tabindex="-1">
+<header class="rev-mast fs-mast"><h1>Formula sheet</h1><p>All ${total} formulas from the five units, with the shortcut for each. Print it or save it as a PDF for the morning of the exam.</p>
+<div class="fs-actions"><button class="btn btn-know" type="button" id="fs-print"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8V3h10v5M5 15H3V9h14v6h-2M6 12h8v5H6z"/></svg>Print or save as PDF</button><label class="fs-toggle"><input type="checkbox" id="fs-short" checked> Show shortcuts</label></div>
+<nav class="rev-nav" aria-label="Units">${nav}</nav></header>
+${blocks}
+<p class="fs-print-foot">RL ${COURSE.code} formula sheet · from the RL Lines study guide</p>
+</main>
+<footer class="page-foot">${MADE}</footer>
+${SEARCH_DIALOG}
+</body>
+</html>`;
+}
+
 // ---------- build ----------
 let BUILD = '';
 function main() {
@@ -692,6 +731,7 @@ function main() {
   write('revise/index.html', revisePage(units));
   write('story/index.html', storyPage(units));
   write('practice/index.html', practicePage(units));
+  write('formulas/index.html', formulaSheetPage(units));
   const quiz = units.flatMap(quizItems);
   const counts = Object.fromEntries(units.map((u) => [u.num, { q: quiz.filter((x) => x.u === u.num && x.type === 'q').length, f: quiz.filter((x) => x.u === u.num && x.type === 'f').length }]));
   write('quiz/index.html', quizPage(units, counts));

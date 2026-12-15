@@ -60,4 +60,22 @@ if (fs.existsSync('public/quiz/items.json')) {
   console.log(`Quiz: ${items.length - f} questions + ${f} formulas`);
   if (bad || dead) failed = true; else console.log('  ✓ every question and answer matches its guide, and every "Go to" link opens its section');
 }
+// Formula sheet: every formula card of every unit, with the same formula and shortcut as the guide.
+if (fs.existsSync('public/formulas/index.html')) {
+  const sheet = load(fs.readFileSync('public/formulas/index.html', 'utf8'));
+  let bad = 0, total = 0;
+  for (const f of fs.readdirSync('source').filter((f) => /^unit-\d+\.html$/.test(f))) {
+    const n = f.match(/\d+/)[0];
+    const src = load(fs.readFileSync(`source/${f}`, 'utf8'));
+    src('main .card[id^="F"]').each((_, c) => {
+      total++;
+      const id = src(c).attr('id');
+      const out = sheet(`#fs-u${n}-${id}`);
+      const want = src(c).find('.box.formula').first().clone(); want.find('.tag').remove();
+      if (!out.length || strip(out.find('.fb-formula').text()) !== strip(want.text())) { bad++; console.log(`  ✗ formula sheet: Unit ${n} ${id} missing or different`); }
+    });
+  }
+  console.log(`Formula sheet: ${sheet('.fs-card').length} of ${total} formulas`);
+  if (bad || sheet('.fs-card').length !== total) failed = true; else console.log('  ✓ every formula is on the sheet exactly as in its guide');
+}
 process.exit(failed ? 1 : 0);

@@ -8,7 +8,7 @@ A static study site built from the unit study-guide HTML files. Each unit is a m
 2. Run `npm run build`, then `npm run verify`. The verifier confirms every character, formula, diagram and table of the source made it into the site.
 3. Commit and push. Vercel rebuilds automatically.
 
-The landing page, search, flashcards, night-before page, Practice line and Quiz all pick up the new unit by themselves.
+The landing page, search, flashcards, night-before page, Practice line, Quiz and Formula sheet all pick up the new unit by themselves.
 
 ## Run locally
 
@@ -31,6 +31,7 @@ npm run dev        # builds, then serves on http://localhost:4173
 | `build.mjs` | Splits each guide into stations and writes the site into `public/` |
 | `story.mjs` | The text of "The whole story" page (`/story/`): new writing, separate from the guides. Each stop links into a unit section by id. |
 | `videos.mjs` | YouTube video for each topic: which unit section it sits under, start time, and a short caveat if any. Add or swap a video here and rebuild. |
+| `/formulas/` (built) | The formula sheet: every formula card with its shortcut, two columns on screen and on paper; "Print or save as PDF" with a switch to leave the shortcuts out. |
 | `/practice/`, `/quiz/` (built) | The Practice line gathers every unit's MSE-style practice and "Which method when". The Quiz asks every question in the guides that has an answer after it, plus every formula card, at random; missed ones come back a few questions later with a link to their section. Quiz data is `public/quiz/items.json`. |
 | `site/assets/site.css` | All styling: type, spacing, colours, motion |
 | `site/assets/app.js` | Station switching, route index, next stop, progress, unit clear, formula peek, flashcards, search, copy link, countdown |

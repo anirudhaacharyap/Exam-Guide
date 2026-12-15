@@ -330,7 +330,7 @@
         if (s.sub && s.id === s.parent) {
           html += `<li class="rl-item" data-parent="${esc(s.id)}"><a href="#${esc(s.id)}"><span>${esc(s.title)}</span><span class="rl-min">${parents.get(s.parent).length} stops</span></a></li>`;
         }
-        html += `<li class="rl-item${s.sub ? ' sub' : ''}" data-s="${esc(s.id)}"><a href="#${esc(s.id)}"><span>${esc(s.sub ? s.label : s.title)}</span><span class="rl-min">${s.minutes} min</span></a></li>`;
+        html += `<li class="rl-item${s.sub ? ' sub' : ''}" data-s="${esc(s.id)}"><a href="#${esc(s.id)}"><span>${esc(s.sub ? s.label : s.title)}</span><span class="rl-min">${s.v ? '<svg class="rl-vid" viewBox="0 0 20 20" aria-label="has video"><path d="M7 5.5v9l7.5-4.5z"/></svg>' : ''}${s.minutes} min</span></a></li>`;
       }
       railList.innerHTML = html;
       railTrack.innerHTML = stops.map((s, i) => `<i class="${s.sub && s.id !== s.parent ? 'sub' : ''}" style="top:${stops.length > 1 ? (i / (stops.length - 1)) * 100 : 50}%;--k:${i}" data-s="${esc(s.id)}"></i>`).join('');
@@ -829,12 +829,59 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
     if (location.hash !== '#deck' && location.hash.replace('#', '') !== cur && !document.getElementById(decodeURIComponent(location.hash.slice(1)))) history.replaceState(null, '', '#' + cur);
   }
 
+  /* ---------------- video player: docked, keeps playing while you read ---------------- */
+  function initVideos() {
+    let vp = null, playing = null;
+    const fmt = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+    function build() {
+      vp = document.createElement('aside');
+      vp.className = 'vplayer'; vp.hidden = true; vp.setAttribute('aria-label', 'Video player');
+      vp.innerHTML = `<div class="vp-head"><div class="vp-info"><b class="vp-title"></b><span class="vp-by"></span></div>
+<button class="icon-btn vp-size" type="button" aria-label="Make the player bigger"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6"/></svg></button>
+<button class="icon-btn vp-min" type="button" aria-label="Hide the video, keep the sound"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg></button>
+<a class="icon-btn vp-yt" target="_blank" rel="noopener" aria-label="Open on YouTube"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7M14 12v4H4V6h4"/></svg></a>
+<button class="icon-btn vp-close" type="button" aria-label="Close video"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></div>
+<div class="vp-frame"></div>`;
+      document.body.append(vp);
+      $('.vp-close', vp).addEventListener('click', close);
+      $('.vp-size', vp).addEventListener('click', () => { const big = vp.classList.toggle('big'); vp.classList.remove('min'); $('.vp-size', vp).setAttribute('aria-label', big ? 'Make the player smaller' : 'Make the player bigger'); });
+      $('.vp-min', vp).addEventListener('click', () => { const m = vp.classList.toggle('min'); $('.vp-min', vp).setAttribute('aria-label', m ? 'Show the video' : 'Hide the video, keep the sound'); });
+      vp.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    }
+    function mark() { $$('.vchip').forEach((c) => c.classList.toggle('playing', !!playing && c.dataset.yt === playing.id && c.dataset.t === playing.t)); }
+    function open(chip) {
+      if (!navigator.onLine) { toast('Videos need an internet connection. The notes still work offline.'); return; }
+      if (!vp) build();
+      const id = chip.dataset.yt, t = chip.dataset.t || '0';
+      if (playing && playing.id === id && playing.t === t && !vp.hidden) { vp.classList.remove('min'); return; }
+      playing = { id, t };
+      $('.vp-title', vp).textContent = chip.dataset.title;
+      $('.vp-by', vp).textContent = chip.dataset.by + (+t ? ` · from ${fmt(+t)}` : '');
+      $('.vp-yt', vp).href = `https://www.youtube.com/watch?v=${id}${+t ? '&t=' + t + 's' : ''}`;
+      $('.vp-frame', vp).innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1${+t ? '&start=' + t : ''}" title="${esc(chip.dataset.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      vp.classList.remove('min');
+      if (vp.hidden) { vp.hidden = false; document.body.classList.add('vp-open'); requestAnimationFrame(() => vp.classList.add('show')); }
+      mark();
+    }
+    function close() {
+      if (!vp || vp.hidden) return;
+      vp.classList.remove('show'); document.body.classList.remove('vp-open');
+      const last = playing; playing = null; mark();
+      setTimeout(() => { if (!playing) { vp.hidden = true; $('.vp-frame', vp).innerHTML = ''; } }, reduced ? 0 : 200);
+      const chip = last && $(`.vchip[data-yt="${last.id}"][data-t="${last.t}"]`); chip && chip.offsetParent && chip.focus({ preventScroll: true });
+    }
+    document.addEventListener('click', (e) => { const c = e.target.closest('.vchip'); if (c) { e.preventDefault(); open(c); } });
+    const offline = () => $$('.vchip').forEach((c) => c.classList.toggle('offline', !navigator.onLine));
+    addEventListener('online', offline); addEventListener('offline', offline); offline();
+  }
+
   /* ---------------- boot ---------------- */
   const page = document.body.className;
   if (/page-unit/.test(page)) initUnit();
   else if (/page-home/.test(page)) initHome();
   else if (/page-revise/.test(page)) initRevise();
   else if (/page-story/.test(page)) initStory();
+  if ($('.vchip')) initVideos();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

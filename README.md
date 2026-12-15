@@ -30,6 +30,7 @@ npm run dev        # builds, then serves on http://localhost:4173
 | `source/` | The original study guides. Never edited by the build. |
 | `build.mjs` | Splits each guide into stations and writes the site into `public/` |
 | `story.mjs` | The text of "The whole story" page (`/story/`): new writing, separate from the guides. Each stop links into a unit section by id. |
+| `videos.mjs` | YouTube video for each topic: which unit section it sits under, start time, and a short caveat if any. Add or swap a video here and rebuild. |
 | `site/assets/site.css` | All styling: type, spacing, colours, motion |
 | `site/assets/app.js` | Station switching, route index, next stop, progress, unit clear, formula peek, flashcards, search, copy link, countdown |
 | `site/sw.js`, `site/manifest.webmanifest` | Offline support and "install as app" |

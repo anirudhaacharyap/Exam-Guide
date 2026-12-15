@@ -3,6 +3,33 @@
 import fs from 'node:fs';
 import katex from 'katex';
 import { STORY_INTRO, CHAPTERS, EPILOGUE } from './story.mjs';
+import { VIDEOS } from './videos.mjs';
+
+// ---------- videos ----------
+const fmtT = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+function vchip(v) {
+  const meta = [v.by, v.t ? `starts at ${fmtT(v.t)}` : ''].filter(Boolean).join(' · ');
+  return `<button class="vchip" type="button" data-yt="${v.id}" data-t="${v.t || 0}" data-title="${esc(v.title)}" data-by="${esc(v.by)}" aria-label="Play video: ${esc(v.title)}, ${esc(meta)}">
+  <span class="vthumb"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180"><span class="vplay" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M7 5.5v9l7.5-4.5z"/></svg></span></span>
+  <span class="vtext"><b>${esc(v.title)}</b><span class="vmeta">${esc(meta)}</span>${v.note ? `<span class="vnote">${esc(v.note)}</span>` : ''}</span>
+</button>`;
+}
+const vblock = (list) => (list.length ? `<div class="vids" data-vids>${list.map(vchip).join('')}</div>` : '');
+// Put each unit's videos right after the heading of the topic they explain.
+function addVideos(u) {
+  const mine = VIDEOS.filter((v) => v.unit === u.num);
+  const used = new Set();
+  for (const s of u.stops) {
+    const $ = load(s.html, null, false);
+    let n = 0;
+    const byAnchor = new Map();
+    for (const v of mine) for (const id of v.at) if ($(`[id="${id}"]`).length) { if (!byAnchor.has(id)) byAnchor.set(id, []); byAnchor.get(id).push(v); }
+    for (const [id, list] of byAnchor) { $(`[id="${id}"]`).first().after(vblock(list)); n += list.length; list.forEach((v) => used.add(v)); }
+    // The station's first heading may have been the anchor itself (ids live on the h2 of a station).
+    if (n) { s.html = $.html(); s.videos = n; }
+  }
+  for (const v of mine) if (!used.has(v)) console.warn(`  ! video ${v.id} (unit ${v.unit} → ${v.at}) found no section`);
+}
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { load } from 'cheerio';
@@ -294,6 +321,7 @@ function topbar({ unit, stopsCount }) {
   <div class="tb-actions">
     ${unit ? `<button class="tb-btn" type="button" data-action="deck" aria-label="Formula flashcards" title="Formula flashcards">${ICONS.deck}<span class="tb-label">Flashcards</span></button>
     <button class="tb-btn" type="button" data-action="copy" aria-label="Copy link to this section" title="Copy link to this section">${ICONS.link}<span class="tb-label">Copy link</span></button>` : ''}
+    <a class="tb-btn tb-gh" href="https://github.com/anirudhaacharyap/Exam-Guide" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.76-3.66 3.96.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2Z"/></svg><span class="tb-label">GitHub</span></a>
     <button class="tb-btn tb-search" type="button" data-action="search" aria-label="Search all units">${ICONS.search}<span class="tb-label">Search</span><kbd>Ctrl K</kbd></button>
   </div>
   <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
@@ -312,11 +340,11 @@ const SEARCH_DIALOG = `<dialog class="search" id="search" aria-label="Search">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 
 // A small credit line at the foot of every page (outside the study content).
-const MADE = '<p class="made">Every line on this map was laid with <span class="heart" aria-hidden="true">♥</span><span class="visually-hidden">love</span> by Anirudha</p>';
+const MADE = '<p class="made">Every line on this map was laid with <span class="heart" aria-hidden="true">♥</span><span class="visually-hidden">love</span> by Anirudha and Claude</p>';
 
 function unitPage(u, allUnits) {
   const line = LINES[u.num];
-  const meta = u.stops.map(({ id, parent, part, title, label, sub, minutes, teaser }) => ({ id, parent, part, title, label, sub, minutes, teaser }));
+  const meta = u.stops.map(({ id, parent, part, title, label, sub, minutes, teaser, videos }) => ({ id, parent, part, title, label, sub, minutes, teaser, v: videos || 0 }));
   const data = { num: u.num, title: u.unitTitle, stats: u.stats, stops: meta, cards: u.cards };
   const articles = u.stops.map((s, i) => `<article class="stop" id="stop-${esc(s.id)}" data-stop="${esc(s.id)}"${i ? ' hidden' : ''}>
 ${s.html}
@@ -359,7 +387,7 @@ function landingPage(units) {
     const line = LINES[n];
     if (!u) {
       rows.push(`<li class="line-row soon" style="--line:${line.color};--line-ink:${line.ink}">
-  <div class="line-id">${bullet(n)}<div><span class="line-name">Unit ${n}</span><span class="line-sub">Opens when this unit's guide is added</span></div></div>
+  <div class="line-id"><span class="bullet-stack"><span class="unit-word">Unit</span>${bullet(n)}</span><div><span class="line-name">Unit ${n}</span><span class="line-sub">Opens when this unit's guide is added</span></div></div>
   <div class="route soon-route" aria-hidden="true"></div>
 </li>`);
       continue;
@@ -370,7 +398,7 @@ function landingPage(units) {
     const stations = '<span class="route-fill"></span>' + groups.map((g) => `<i class="st" data-ids="${esc(g.ids.join(' '))}" title="${esc(g.title)}"></i>`).join('');
     rows.push(`<li class="line-row" style="--line:${line.color};--line-ink:${line.ink};--line-tint:${line.tint}" data-unit="${n}" data-total="${u.stops.length}">
   <a class="line-link" href="/unit-${n}/">
-    <div class="line-id">${bullet(n, `style="--line:${line.color};view-transition-name:line-${n}"`)}<div><span class="line-name">${esc(u.unitTitle)}</span><span class="line-sub"><span data-done>0</span> of ${u.stops.length} stations · ${u.stats.formulas} formulas · ${u.stats.numericals} numericals</span><span class="ticket-stamp">Cleared</span></div></div>
+    <div class="line-id"><span class="bullet-stack"><span class="unit-word">Unit</span>${bullet(n, `style="--line:${line.color};view-transition-name:line-${n}"`)}</span><div><span class="line-name">${esc(u.unitTitle)}</span><span class="line-sub"><span data-done>0</span> of ${u.stops.length} stations · ${u.stats.formulas} formulas · ${u.stats.numericals} numericals</span><span class="ticket-stamp">Cleared</span></div></div>
     <div class="route" aria-hidden="true">${stations}</div>
   </a>
 </li>`);
@@ -472,6 +500,7 @@ function storyPage(units) {
   <div class="s-body">${tex(s.body)}</div>
   <p class="s-key"><span class="s-key-tag">Remember</span>${tex(s.key)}</p>
   <p class="s-go"><span class="s-go-tag">Go deeper</span>${go}</p>
+  ${vblock(VIDEOS.filter((v) => s.go.some(([gu, gid]) => gu === v.unit && v.at.includes(gid))).slice(0, 1))}
 </li>`;
     }).join('\n');
     return `<li class="chapter" style="--line:${col.color};--line-ink:${col.ink};--line-tint:${col.tint}" data-unit="${c.unit}">
@@ -516,7 +545,8 @@ let BUILD = '';
 function main() {
   const files = fs.readdirSync(SRC).filter((f) => /^unit-\d+\.html$/i.test(f)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)));
   const units = files.map((f) => parseUnit(path.join(SRC, f)));
-  BUILD = hash(files.map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('') + fs.readFileSync(path.join(SITE, 'assets', 'site.css'), 'utf8') + fs.readFileSync(path.join(SITE, 'assets', 'app.js'), 'utf8') + fs.readFileSync(new URL(import.meta.url), 'utf8') + fs.readFileSync(new URL('./story.mjs', import.meta.url), 'utf8'));
+  units.forEach(addVideos);
+  BUILD = hash(files.map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('') + fs.readFileSync(path.join(SITE, 'assets', 'site.css'), 'utf8') + fs.readFileSync(path.join(SITE, 'assets', 'app.js'), 'utf8') + fs.readFileSync(new URL(import.meta.url), 'utf8') + fs.readFileSync(new URL('./story.mjs', import.meta.url), 'utf8') + fs.readFileSync(new URL('./videos.mjs', import.meta.url), 'utf8'));
 
   rmrf(OUT);
   copyDir(SITE, OUT);

@@ -31,6 +31,7 @@ npm run dev        # builds, then serves on http://localhost:4173
 | `build.mjs` | Splits each guide into stations and writes the site into `public/` |
 | `story.mjs` | The text of "The whole story" page (`/story/`): new writing, separate from the guides. Each stop links into a unit section by id. |
 | `videos.mjs` | YouTube video for each topic: which unit section it sits under, start time, and a short caveat if any. Add or swap a video here and rebuild. |
+| `forecast/unit-N.mjs` | Exam forecast written by Claude: 15 likely questions per unit (MSE 1 and past-paper questions first, then close variants), each with its sources, why it is likely, and a 12-point answer or a step-by-step numerical. Shown as the last chapter of each unit and on `/forecast/`; `node forecast/check.mjs N` checks a file. Not part of the guides, so verify leaves it out. |
 | `/formulas/` (built) | The formula sheet: every formula card with its shortcut, two columns on screen and on paper; "Print or save as PDF" with a switch to leave the shortcuts out. |
 | `/practice/`, `/quiz/` (built) | The Practice line gathers every unit's MSE-style practice and "Which method when". The Quiz asks every question in the guides that has an answer after it, plus every formula card, at random; missed ones come back a few questions later with a link to their section. Quiz data is `public/quiz/items.json`. |
 | `site/assets/site.css` | All styling: type, spacing, colours, motion |

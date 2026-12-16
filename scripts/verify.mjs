@@ -10,6 +10,8 @@ for (const f of fs.readdirSync('source').filter((f) => /^unit-\d+\.html$/.test(f
   const out = load(fs.readFileSync(`public/unit-${n}/index.html`, 'utf8'));
   // Site controls added inside sections (diagram zoom buttons, video cards) are not study content.
   out('.fig-zoom, .vids').remove();
+  // The exam forecast stations are Claude's writing, kept apart from the guide.
+  out('article.stop').filter((_, e) => out(e).find('.fc').length > 0).remove();
   // The two removals the site makes on purpose: the author's name/college, and the leftover generator prompt.
   const removed = [];
   src('main header.hero p').each((_, p) => { const m = src(p).html().match(/\s*for\s*<b>[^<]*<\/b>\s*\([^)]*\)/); if (m) removed.push(load(m[0]).text()); });

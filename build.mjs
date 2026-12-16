@@ -283,6 +283,106 @@ function parseUnit(file) {
   return { num, unitTitle, courseLine: h1Parts[0], stops, docs, stats, katexCss, cards, $ };
 }
 
+// ---------- exam forecast (written by Claude, kept apart from the guides) ----------
+// forecast/unit-N.mjs holds 15 likely questions per unit with sources, reasoning and answers. Each unit gets them as its
+// last chapter (three stations of five), and /forecast/ gathers all units on one printable page.
+const FORECAST = {};
+for (let n = 1; n <= UNIT_COUNT; n++) {
+  const f = path.join(ROOT, 'forecast', `unit-${n}.mjs`);
+  if (fs.existsSync(f)) FORECAST[n] = (await import(new URL(`./forecast/unit-${n}.mjs`, import.meta.url))).default;
+}
+const FC_PER_STOP = 5;
+const FC_HOW = '<div class="box fc-how"><p class="fc-why-label">How this faculty sets papers</p><ul><li><b>MSE 2 (19-11-2026) came word for word from the "Question bank (MSE-2)" in your guides.</b> All 16 of its questions are bank questions, taken from the early, shorter part of the bank.</li><li>MSE papers ask define / explain / illustrate (6 + 7 + 7 per unit in MSE 2). End-semester papers add an <b>analyze</b> question in the 12-mark slot (2026: 8 + 12).</li><li>So the bank questions not used yet, especially the analyze ones, are the strongest end-sem candidates. They are in the forecasts below and in the Quiz.</li></ul></div>';
+const FC_NOTE = 'Built from the MSE 1 and MSE 2 papers, the 2025 and 2026 papers and the question banks in your guide. It is a forecast to revise from, not part of your guide.';
+
+function fcQuestion(q, i, u, idp = '') {
+  const no = i + 1;
+  const tag = q.type === 'numerical' ? 'Numerical' : 'Theory';
+  const from = q.from.map((s) => `<li>${esc(s)}</li>`).join('');
+  let body;
+  if (q.type === 'numerical') {
+    body = `<p class="fc-ans-label">Solution, step by step</p><ol class="fc-steps">${q.steps.map((s) => `<li>${tex(s)}</li>`).join('')}</ol>
+<p class="fc-final"><b>Answer</b> ${tex(q.answer)}</p>`;
+  } else {
+    const found = [...new Set((String(q.marks).match(/\d+/g) || []).map(Number).filter((m) => m >= 3 && m < 12))].sort((a, b) => a - b);
+    const cuts = Array.isArray(q.cuts) ? q.cuts : found.length ? found : [6, 8];
+    const items = q.points.map((p, j) => `<li>${tex(p)}</li>${cuts.includes(j + 1) ? `<li class="fc-cut" aria-hidden="true"><span>${j + 1} marks: stop here</span></li>` : ''}`).join('');
+    body = `<p class="fc-ans-label">Answer in 12 points <span>${q.hint ? esc(q.hint) : `most important first: write as many points as the question has marks (${cuts.join(', ')} or 12)`}</span></p><ol class="fc-points">${items}</ol>`;
+  }
+  return `<article class="fc-q" id="${idp}fq${no}">
+<div class="fc-top"><span class="fc-no">Question ${no}</span><span class="fc-marks">${esc(q.marks)} marks</span><span class="fc-type">${tag}</span></div>
+<p class="fc-text">${tex(q.q)}</p>
+<div class="fc-why"><p class="fc-why-label">Why this question</p><ul class="fc-from">${from}</ul><p>${tex(q.why)}</p></div>
+${q.draw ? `<p class="fc-draw"><b>Draw</b> ${tex(q.draw)}</p>` : ''}
+${body}
+<p class="fc-see"><a href="/unit-${u}/#${esc(q.see)}">Read this in your Unit ${u} guide</a></p>
+</article>`;
+}
+
+function addForecast(u) {
+  const f = FORECAST[u.num];
+  if (!f) return;
+  const qs = f.questions;
+  const groups = [];
+  for (let i = 0; i < qs.length; i += FC_PER_STOP) groups.push(i);
+  groups.forEach((start, k) => {
+    const end = Math.min(start + FC_PER_STOP, qs.length);
+    const id = `forecast${k ? '-' + (k + 1) : ''}`;
+    const label = `Questions ${start + 1}–${end}`;
+    const intro = k === 0 ? `<h2 class="sec" id="forecast-top">Exam forecast · 15 likely questions</h2>
+<div class="box fc-note"><p><b>Written by Claude, not from your guide.</b> ${esc(FC_NOTE)}</p></div>
+${FC_HOW}
+<h3>The pattern in the papers</h3>
+${tex(f.pattern)}` : `<h2 class="sec">Exam forecast · ${label}</h2>`;
+    const html = `<div class="fc">${intro}
+${qs.slice(start, end).map((q, j) => fcQuestion(q, start + j, u.num)).join('\n')}</div>`;
+    const words = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    u.stops.push({
+      id, parent: 'forecast', part: 'Part F · Exam forecast (by Claude)',
+      title: k === 0 ? 'Exam forecast · 15 likely questions' : `Exam forecast · ${label}`,
+      label, sub: true, minutes: Math.max(1, Math.round(words / WPM)), words,
+      teaser: k === 0 ? 'The 15 questions most likely from this unit, with where each came from, why, and a 12-point answer.' : `Forecast ${label.toLowerCase()} with answers.`,
+      html, nodes: [], forecast: true,
+    });
+    qs.slice(start, end).forEach((q, j) => {
+      const plain = (s) => load(`<p>${s}</p>`).text().replace(/\s+/g, ' ').trim();
+      const x = [q.why, ...(q.points || q.steps || []), q.answer || ''].map(plain).join(' ');
+      u.docs.push({ u: u.num, s: id, a: `fq${start + j + 1}`, t: `Forecast Q${start + j + 1}: ${plain(q.q).slice(0, 90)}`, x });
+    });
+  });
+}
+
+function forecastPage(units) {
+  const list = units.filter((u) => FORECAST[u.num]);
+  const katexCss = [...new Set(units.map((u) => `/assets/${u.katexFile}`))];
+  const nav = list.map((u) => `<a href="#fc-unit-${u.num}" style="--line:${LINES[u.num].color}">${bullet(u.num)}<span>Unit ${u.num}</span></a>`).join('');
+  const blocks = list.map((u) => {
+    const f = FORECAST[u.num], L = LINES[u.num];
+    return `<section class="rev-unit fc" id="fc-unit-${u.num}" style="--line:${L.color};--line-ink:${L.ink};--line-tint:${L.tint}">
+<div class="rev-head">${bullet(u.num)}<h2>Unit ${u.num} · ${esc(u.unitTitle)}</h2><a class="rev-open" href="/unit-${u.num}/#forecast">Open in the unit</a></div>
+<h3>The pattern in the papers</h3>
+${tex(f.pattern)}
+${f.questions.map((q, i) => fcQuestion(q, i, u.num, `u${u.num}-`)).join('\n')}
+</section>`;
+  }).join('\n');
+  return `${head({ title: `Exam forecast · RL ${COURSE.code}`, desc: '15 likely questions per unit with sources, reasoning and 12-point answers.', css: katexCss })}
+<body class="page-revise page-forecast" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
+<a class="skip" href="#main">Skip to content</a>
+${topbar({})}
+<main id="main" class="reader revise" tabindex="-1">
+<header class="rev-mast"><h1>Exam forecast</h1><p>Fifteen likely questions for each unit: MSE 1, MSE 2 and past-paper questions first, then close variants. Each one says where it came from and why it is likely, and theory answers come in 12 points, most important first, with a line where to stop for the smaller mark values.</p>
+<div class="box fc-note"><p><b>Written by Claude, not from your guide.</b> ${esc(FC_NOTE)}</p></div>
+${FC_HOW}
+<div class="fs-actions"><button class="btn btn-know" type="button" onclick="print()"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8V3h10v5M5 15H3V9h14v6h-2M6 12h8v5H6z"/></svg>Print or save as PDF</button></div>
+<nav class="rev-nav" aria-label="Units">${nav}</nav></header>
+${blocks}
+</main>
+<footer class="page-foot">${MADE}</footer>
+${SEARCH_DIALOG}
+</body>
+</html>`;
+}
+
 // ---------- quiz ----------
 // Every question in a guide that has its answer after it, plus every formula card. Text and markup stay as written;
 // only in-page links are pointed at the unit's page, and site controls (zoom buttons, video cards) are left out.
@@ -494,6 +594,7 @@ function landingPage(units) {
   <a class="line-link" href="${href}"><div class="line-id"><span class="bullet">${b}</span><div><span class="line-name">${name}</span><span class="line-sub">${sub}</span></div></div>${arrow}</a>
 </li>`;
   const tools = [
+    Object.keys(FORECAST).length ? tool('/forecast/', 'E', 'Exam forecast', '15 likely questions per unit, with why and 12-point answers') : '',
     tool('/quiz/', 'Q', 'Quiz', 'Random questions and formulas from every unit. Miss one and it shows you where to read', ' data-quiz'),
     hasPrac ? tool('/practice/', 'P', 'Practice line', 'Scenario, numerical and "pick the method" practice from every unit') : '',
     tool('/revise/', 'R', 'Night-before express', 'Every unit\'s revision pages on one line'),
@@ -716,7 +817,8 @@ function main() {
   const files = fs.readdirSync(SRC).filter((f) => /^unit-\d+\.html$/i.test(f)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)));
   const units = files.map((f) => parseUnit(path.join(SRC, f)));
   units.forEach(addVideos);
-  BUILD = hash(files.map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('') + fs.readFileSync(path.join(SITE, 'assets', 'site.css'), 'utf8') + fs.readFileSync(path.join(SITE, 'assets', 'app.js'), 'utf8') + fs.readFileSync(new URL(import.meta.url), 'utf8') + fs.readFileSync(new URL('./story.mjs', import.meta.url), 'utf8') + fs.readFileSync(new URL('./videos.mjs', import.meta.url), 'utf8'));
+  units.forEach(addForecast);
+  BUILD = hash(files.map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('') + fs.readFileSync(path.join(SITE, 'assets', 'site.css'), 'utf8') + fs.readFileSync(path.join(SITE, 'assets', 'app.js'), 'utf8') + fs.readFileSync(new URL(import.meta.url), 'utf8') + fs.readFileSync(new URL('./story.mjs', import.meta.url), 'utf8') + fs.readFileSync(new URL('./videos.mjs', import.meta.url), 'utf8') + Object.keys(FORECAST).map((n) => fs.readFileSync(path.join(ROOT, 'forecast', `unit-${n}.mjs`), 'utf8')).join(''));
 
   rmrf(OUT);
   copyDir(SITE, OUT);
@@ -732,6 +834,7 @@ function main() {
   write('story/index.html', storyPage(units));
   write('practice/index.html', practicePage(units));
   write('formulas/index.html', formulaSheetPage(units));
+  if (Object.keys(FORECAST).length) write('forecast/index.html', forecastPage(units));
   const quiz = units.flatMap(quizItems);
   const counts = Object.fromEntries(units.map((u) => [u.num, { q: quiz.filter((x) => x.u === u.num && x.type === 'q').length, f: quiz.filter((x) => x.u === u.num && x.type === 'f').length }]));
   write('quiz/index.html', quizPage(units, counts));

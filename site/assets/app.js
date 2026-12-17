@@ -157,7 +157,11 @@
     const b = e.target.closest('[data-action]'); if (!b) return;
     const a = b.dataset.action;
     if (a === 'search') Search.open();
+    else if (a === 'exam') { store.set('rl:exam', !EXAM); location.reload(); }
   });
+  const EXAM = !!store.get('rl:exam', false);
+  document.body.classList.toggle('exam-on', EXAM);
+  $$('[data-action="exam"]').forEach((b) => { b.setAttribute('aria-pressed', String(EXAM)); b.title = EXAM ? 'Exam Mode is on: click to show every station' : 'Exam Mode: show only what to study for the exam'; });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); Search.open(); }
     else if (e.key === '/' && !isTyping(e) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); Search.open(); }
@@ -316,8 +320,13 @@
   function initUnit() {
     const data = JSON.parse($('#unit-data').textContent);
     const U = data.num;
-    const stops = data.stops;
-    const byId = new Map(stops.map((s, i) => [s.id, { ...s, i }]));
+    const ALL = data.stops;
+    const stops = EXAM ? ALL.filter((s) => s.ex) : ALL;
+    const byId = new Map(ALL.map((s, i) => [s.id, { ...s, i }]));
+    const vis = (s) => !EXAM || !!s.ex;
+    const nextOf = (s) => ALL.slice(s.i + 1).find(vis);
+    const prevOf = (s) => ALL.slice(0, s.i).reverse().find(vis);
+    const startFrom = (id) => { const s = id && byId.get(id); if (!s) return stops[0].id; return vis(s) ? id : (nextOf(s) || stops[0]).id; };
     const DONE_KEY = `rl:done:u${U}`;
     const done = new Set(store.get(DONE_KEY, []));
     const main = $('#main'), ns = $('#nextstop'), rail = $('#rail'), railList = $('#rail-list'), railTrack = $('#rail-track');
@@ -348,7 +357,7 @@
       $$('.rl-item[data-s]', railList).forEach((li) => { li.classList.toggle('done', done.has(li.dataset.s)); li.classList.toggle('here', li.dataset.s === cur); });
       $$('.rl-item[data-parent]', railList).forEach((li) => { li.classList.toggle('done', parentsDone.get(li.dataset.parent)); });
       $$('i', railTrack).forEach((d) => { d.classList.toggle('done', done.has(d.dataset.s)); d.classList.toggle('here', d.dataset.s === cur); });
-      $('#rail-count').textContent = `${done.size} of ${stops.length} stations done`;
+      $('#rail-count').textContent = `${stops.filter((x) => done.has(x.id)).length} of ${stops.length} stations done${EXAM ? ' · Exam Mode' : ''}`;
     }
     let railPinned = false, railTimer = 0;
     const strip = $('#rail-strip'), mobileBtn = $('#mobile-index');
@@ -388,7 +397,7 @@
 
     /* --- next stop panel --- */
     function renderNext(s) {
-      const next = stops[s.i + 1], prev = stops[s.i - 1];
+      const next = nextOf(s), prev = prevOf(s);
       const back = prev ? `<a class="btn btn-quiet" href="#${esc(prev.id)}">${ICON_PREV}<span>${esc(shortTitle(prev))}</span></a>` : '';
       if (next) {
         ns.innerHTML = `<div class="ns-track" aria-hidden="true"><span class="ns-dot here"></span><span class="ns-line"></span><span class="ns-dot next"></span></div>
@@ -430,9 +439,10 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
       maybeTerminus(false);
     }
     function maybeTerminus(force) {
-      if (done.size < stops.length) return;
-      if (!force && store.get(`rl:cleared:u${U}`, false)) return;
-      store.set(`rl:cleared:u${U}`, true);
+      if (stops.some((x) => !done.has(x.id))) return;
+      const CK = EXAM ? `rl:cleared:exam:u${U}` : `rl:cleared:u${U}`;
+      if (!force && store.get(CK, false)) return;
+      store.set(CK, true);
       showTerminus();
     }
 
@@ -446,8 +456,15 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
         if (!initial && !reduced) { art.classList.remove('entering'); void art.offsetWidth; art.classList.add('entering'); }
         cur = id; shownAt = Date.now(); clearTimeout(doneTimer); mobileBtn.classList.remove('tuck');
         renderNext(s); paintRail();
-        $('#tb-meta').innerHTML = `<span class="tb-long">Station </span>${s.i + 1}<span class="tb-long"> of </span><span class="tb-short">/</span>${stops.length} · ${s.minutes} min`;
-        $('#mobile-index-label').textContent = `${s.i + 1}/${stops.length} · ${s.sub ? s.label : s.title}`;
+        const vi = stops.findIndex((x) => x.id === id);
+        $('#tb-meta').innerHTML = vi < 0
+          ? `Outside Exam Mode · ${s.minutes} min`
+          : `<span class="tb-long">Station </span>${vi + 1}<span class="tb-long"> of </span><span class="tb-short">/</span>${stops.length}${EXAM ? '<span class="tb-long"> in Exam Mode</span>' : ''} · ${s.minutes} min`;
+        $('#mobile-index-label').textContent = `${vi < 0 ? 'Extra' : `${vi + 1}/${stops.length}`} · ${s.sub ? s.label : s.title}`;
+        const note = $('#exam-note');
+        if (note) note.innerHTML = vi < 0
+          ? '<b>Outside Exam Mode.</b> You opened a station that Exam Mode skips. Continue takes you to the next Exam Mode station. <button type="button" data-action="exam">Show every station</button>'
+          : `<b>Exam Mode is on.</b> Showing ${stops.length} of ${ALL.length} stations: the concepts, worked numericals, quick revision and the exam forecast. <button type="button" data-action="exam">Turn off</button>`;
         document.title = `${s.title} · Unit ${U} · RL`;
         store.set(`rl:pos:u${U}`, id);
         store.set('rl:last', { u: U, s: id, title: s.title, t: Date.now() });
@@ -461,7 +478,7 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
     }
     function resolve(hash) {
       const h = decodeURIComponent(hash.replace(/^#/, ''));
-      if (!h) return { id: store.get(`rl:pos:u${U}`, null) || stops[0].id };
+      if (!h) return { id: startFrom(store.get(`rl:pos:u${U}`, null)) };
       if (h === 'deck') return { id: cur || store.get(`rl:pos:u${U}`, null) || stops[0].id, deck: true };
       if (byId.has(h)) return { id: h };
       const el = document.getElementById(h);
@@ -820,13 +837,14 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
       if (e.defaultPrevented || isTyping(e) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (!$('#deck').hidden || !$('#terminus').hidden || $('#search').open) return;
       const s = byId.get(cur);
-      if (e.key === 'ArrowRight' && stops[s.i + 1]) { markDone(cur); location.hash = stops[s.i + 1].id; }
-      else if (e.key === 'ArrowLeft' && stops[s.i - 1]) location.hash = stops[s.i - 1].id;
+      if (e.key === 'ArrowRight' && nextOf(s)) { markDone(cur); location.hash = nextOf(s).id; }
+      else if (e.key === 'ArrowLeft' && prevOf(s)) location.hash = prevOf(s).id;
       else if (e.key === 'Escape' && rail.classList.contains('open')) closeRail();
     });
 
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    for (const s of stops) { const h = document.getElementById(s.id); if (h && /^H[12]$/.test(h.tagName)) { h.dataset.stationId = s.id; h.removeAttribute('id'); } }
+    for (const s of ALL) { const h = document.getElementById(s.id); if (h && /^H[12]$/.test(h.tagName)) { h.dataset.stationId = s.id; h.removeAttribute('id'); } }
+    if (EXAM) main.insertAdjacentHTML('afterbegin', '<div class="exam-note" id="exam-note" role="status"></div>');
     buildRail();
     Peek.wrapRefs(main);
     route(true);

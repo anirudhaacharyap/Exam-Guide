@@ -505,6 +505,7 @@ function topbar({ unit, stopsCount }) {
     ${unit ? `<button class="tb-btn" type="button" data-action="deck" aria-label="Formula flashcards" title="Formula flashcards">${ICONS.deck}<span class="tb-label">Flashcards</span></button>
     <button class="tb-btn" type="button" data-action="copy" aria-label="Copy link to this section" title="Copy link to this section">${ICONS.link}<span class="tb-label">Copy link</span></button>` : ''}
     <a class="tb-btn tb-gh" href="https://github.com/anirudhaacharyap/Exam-Guide" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.76-3.66 3.96.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2Z"/></svg><span class="tb-label">GitHub</span></a>
+    <button class="tb-btn tb-exam" type="button" data-action="exam" aria-pressed="false" aria-label="Exam Mode" title="Exam Mode: show only what to study for the exam"><span class="tb-switch" aria-hidden="true"></span><span class="tb-label">Exam Mode</span></button>
     <button class="tb-btn tb-search" type="button" data-action="search" aria-label="Search all units">${ICONS.search}<span class="tb-label">Search</span><kbd>Ctrl K</kbd></button>
   </div>
   <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
@@ -525,9 +526,18 @@ const SEARCH_DIALOG = `<dialog class="search" id="search" aria-label="Search">
 // A small credit line at the foot of every page (outside the study content).
 const MADE = '<p class="made">Every line on this map was laid with <span class="heart" aria-hidden="true">♥</span><span class="visually-hidden">love</span> by Anirudha and Claude</p>';
 
+// Exam Mode keeps the concepts (Part A), the worked numericals (Part C), the forecast (Part F)
+// and the short revision stations of Part E. It only hides stations; no text changes.
+const EXAM_REVISE = new Set(['sheet', 'partE', 'defs', 'repeat', 'tested', 'mistakes', 'quick']);
+function examStop({ id, part = '' }) {
+  if (/^Part [ACF]\b/.test(part)) return true;
+  if (/^Part E\b/.test(part)) return EXAM_REVISE.has(id);
+  return false;
+}
+
 function unitPage(u, allUnits) {
   const line = LINES[u.num];
-  const meta = u.stops.map(({ id, parent, part, title, label, sub, minutes, teaser, videos }) => ({ id, parent, part, title, label, sub, minutes, teaser, v: videos || 0 }));
+  const meta = u.stops.map(({ id, parent, part, title, label, sub, minutes, teaser, videos }) => ({ id, parent, part, title, label, sub, minutes, teaser, v: videos || 0, ex: examStop({ id, part }) ? 1 : 0 }));
   const data = { num: u.num, title: u.unitTitle, stats: u.stats, stops: meta, cards: u.cards };
   const articles = u.stops.map((s, i) => `<article class="stop" id="stop-${esc(s.id)}" data-stop="${esc(s.id)}"${i ? ' hidden' : ''}>
 ${s.html}

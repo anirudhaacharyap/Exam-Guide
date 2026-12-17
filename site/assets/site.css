@@ -1024,6 +1024,7 @@ a.extra-row:hover { background: #f7f8f9; text-decoration: none; }
 .fc-no { display: inline-grid; place-items: center; min-width: 40px; height: 28px; padding: 0 8px; border-radius: 8px; background: var(--line); color: #fff; font-weight: 700; font-size: 15px; }
 .fc-marks { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--hair-2); color: var(--ink); }
 .fc-type { color: var(--muted); letter-spacing: .04em; text-transform: uppercase; font-size: 12.5px; }
+.fc-na { padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--muted); color: var(--ink); font-size: 13px; font-weight: 600; }
 .reader .fc-text { font-size: 19px; font-weight: 600; line-height: 1.5; margin: 0 0 var(--s4); }
 .fc-why { background: var(--line-tint); border-radius: var(--r); padding: var(--s3) var(--s4); margin: 0 0 var(--s4); }
 .reader .fc-why p { margin: 0; font-size: 16.5px; line-height: 1.55; }

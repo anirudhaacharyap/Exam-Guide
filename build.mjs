@@ -310,9 +310,9 @@ function fcQuestion(q, i, u, idp = '') {
     body = `<p class="fc-ans-label">Answer in 12 points <span>${q.hint ? esc(q.hint) : `most important first: write as many points as the question has marks (${cuts.join(', ')} or 12)`}</span></p><ol class="fc-points">${items}</ol>`;
   }
   return `<article class="fc-q" id="${idp}fq${no}">
-<div class="fc-top"><span class="fc-no">Question ${no}</span><span class="fc-marks">${esc(q.marks)} marks</span><span class="fc-type">${tag}</span></div>
+<div class="fc-top"><span class="fc-no">Question ${no}</span><span class="fc-marks">${esc(q.marks)} marks</span><span class="fc-type">${tag}</span>${q.notAsked ? '<span class="fc-na">Not asked yet</span>' : ''}</div>
 <p class="fc-text">${tex(q.q)}</p>
-<div class="fc-why"><p class="fc-why-label">Why this question</p><ul class="fc-from">${from}</ul><p>${tex(q.why)}</p></div>
+<div class="fc-why"><p class="fc-why-label">${q.notAsked ? 'Why read it anyway' : 'Why this question'}</p><ul class="fc-from">${from}</ul><p>${tex(q.why)}</p></div>
 ${q.draw ? `<p class="fc-draw"><b>Draw</b> ${tex(q.draw)}</p>` : ''}
 ${body}
 <p class="fc-see"><a href="/unit-${u}/#${esc(q.see)}">Read this in your Unit ${u} guide</a></p>
@@ -328,20 +328,21 @@ function addForecast(u) {
   groups.forEach((start, k) => {
     const end = Math.min(start + FC_PER_STOP, qs.length);
     const id = `forecast${k ? '-' + (k + 1) : ''}`;
-    const label = `Questions ${start + 1}–${end}`;
+    const label = end - start === 1 ? `Question ${end}` : `Questions ${start + 1}–${end}`;
     const intro = k === 0 ? `<h2 class="sec" id="forecast-top">Exam forecast · 15 likely questions</h2>
 <div class="box fc-note"><p><b>Written by Claude, not from your guide.</b> ${esc(FC_NOTE)}</p></div>
 ${FC_HOW}
 <h3>The pattern in the papers</h3>
-${tex(f.pattern)}` : `<h2 class="sec">Exam forecast · ${label}</h2>`;
+${tex(f.pattern)}` : qs.slice(start, end).every((q) => q.notAsked) ? `<h2 class="sec">Not asked yet · ${label}</h2>
+<div class="box fc-note"><p><b>Read once, for safety.</b> No MSE or past paper has asked these topics yet, so they are less likely than the 15 above. They fill the gaps so that nothing in the syllabus surprises you.</p></div>` : `<h2 class="sec">Exam forecast · ${label}</h2>`;
     const html = `<div class="fc">${intro}
 ${qs.slice(start, end).map((q, j) => fcQuestion(q, start + j, u.num)).join('\n')}</div>`;
     const words = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
     u.stops.push({
       id, parent: 'forecast', part: 'Part F · Exam forecast (by Claude)',
-      title: k === 0 ? 'Exam forecast · 15 likely questions' : `Exam forecast · ${label}`,
+      title: k === 0 ? 'Exam forecast · 15 likely questions' : qs.slice(start, end).every((q) => q.notAsked) ? `Not asked yet · ${label}` : `Exam forecast · ${label}`,
       label, sub: true, minutes: Math.max(1, Math.round(words / WPM)), words,
-      teaser: k === 0 ? 'The 15 questions most likely from this unit, with where each came from, why, and a 12-point answer.' : `Forecast ${label.toLowerCase()} with answers.`,
+      teaser: k === 0 ? 'The 15 questions most likely from this unit, with where each came from, why, and a 12-point answer.' : qs.slice(start, end).every((q) => q.notAsked) ? 'Not asked yet: topics no paper has asked so far, to read once for safety.' : `Forecast ${label.toLowerCase()} with answers.`,
       html, nodes: [], forecast: true,
     });
     qs.slice(start, end).forEach((q, j) => {

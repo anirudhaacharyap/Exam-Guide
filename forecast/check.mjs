@@ -11,7 +11,9 @@ const tex = (s, where) => {
 };
 if (f.unit !== Number(n)) errs.push('unit number mismatch');
 tex(f.pattern, 'pattern');
-if (!Array.isArray(f.questions) || f.questions.length !== 15) errs.push(`expected 15 questions, got ${f.questions?.length}`);
+const asked = (f.questions || []).filter((q) => !q.notAsked);
+if (asked.length !== 15) errs.push(`expected 15 forecast questions, got ${asked.length}`);
+if ((f.questions || []).findIndex((q) => q.notAsked) !== -1 && (f.questions || []).slice((f.questions || []).findIndex((q) => q.notAsked)).some((q) => !q.notAsked)) errs.push('not-asked questions must come last');
 (f.questions || []).forEach((q, i) => {
   const w = `Q${i + 1}`;
   for (const k of ['q', 'marks', 'type', 'from', 'why', 'see']) if (q[k] == null) errs.push(`${w}: missing ${k}`);
@@ -27,5 +29,5 @@ if (!Array.isArray(f.questions) || f.questions.length !== 15) errs.push(`expecte
     tex(q.answer, `${w}.answer`);
   }
 });
-console.log(errs.length ? errs.join('\n') : `Unit ${n}: OK, ${f.questions.length} questions`);
+console.log(errs.length ? errs.join('\n') : `Unit ${n}: OK, ${asked.length} questions${f.questions.length > asked.length ? ` + ${f.questions.length - asked.length} not asked yet` : ''}`);
 process.exit(errs.length ? 1 : 0);

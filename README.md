@@ -27,6 +27,7 @@ npm run dev        # builds, then serves on http://localhost:4173
 
 | Path | What it is |
 |---|---|
+| `/` and `/rl/` (built) | `/` is the Subjects page (one row per subject; `subjectsPage()` in `build.mjs`). Reinforcement Learning's home is `/rl/`; its unit pages stay at `/unit-N/` so shared links keep working. To add a subject, add a row there and give it its own home page. |
 | `source/` | The original study guides. Never edited by the build. |
 | `build.mjs` | Splits each guide into stations and writes the site into `public/` |
 | `story.mjs` | The text of "The whole story" page (`/story/`): new writing, separate from the guides. Each stop links into a unit section by id. |

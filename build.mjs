@@ -498,9 +498,14 @@ function bullet(n, extra = '') {
   return `<span class="bullet" style="--line:${LINES[n].color}" ${extra}>${n}</span>`;
 }
 
-function topbar({ unit, stopsCount }) {
+function topbar({ unit, stopsCount, subjects }) {
+  if (subjects) return `<header class="topbar">
+  <a class="tb-home" href="/" aria-label="All subjects">${ICONS.map}<span>Study Lines</span></a>
+  <div class="tb-where"></div>
+  <div class="tb-actions"></div>
+</header>`;
   return `<header class="topbar">
-  <a class="tb-home" href="/" aria-label="All units">${ICONS.map}<span>RL Lines</span></a>
+  <a class="tb-home" href="/rl/" aria-label="All Reinforcement Learning units">${ICONS.map}<span>RL Lines</span></a>
   ${unit ? `<div class="tb-where">${bullet(unit.num, `style="--line:${LINES[unit.num].color};view-transition-name:line-${unit.num}"`)}<div class="tb-text"><span class="tb-title">${esc(unit.unitTitle)}</span><span class="tb-meta" id="tb-meta">${stopsCount} stations</span></div></div>` : '<div class="tb-where"></div>'}
   <div class="tb-actions">
     ${unit ? `<button class="tb-btn" type="button" data-action="deck" aria-label="Formula flashcards" title="Formula flashcards">${ICONS.deck}<span class="tb-label">Flashcards</span></button>
@@ -622,6 +627,7 @@ ${topbar({})}
 <main id="main" class="home" tabindex="-1">
   <section class="masthead">
     <div class="mast-title">
+      <a class="mast-back" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg>All subjects</a>
       <h1>${COURSE.name}</h1>
       <p class="mast-sub">${COURSE.code} · five units, one station at a time</p>
     </div>
@@ -630,7 +636,7 @@ ${topbar({})}
       <p class="cd-label">to the exam · Fri 18 Dec, 1:00 PM</p>
     </div>
   </section>
-  <a class="resume" id="resume" href="/" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 18V3h9l-2 3.5L14 10H5"/></svg><span><b>Resume</b> <span id="resume-text"></span></span></a>
+  <a class="resume" id="resume" href="/rl/" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 18V3h9l-2 3.5L14 10H5"/></svg><span><b>Resume</b> <span id="resume-text"></span></span></a>
   <div class="home-grid">
     <section class="hg-units" aria-labelledby="h-units"><h2 class="hg-label" id="h-units">Unit notes</h2>
       <ol class="network">
@@ -652,6 +658,39 @@ ${tools}
 </main>
 <footer class="page-foot">${MADE}</footer>
 ${SEARCH_DIALOG}
+</body>
+</html>`;
+}
+
+// The front door: one line per subject. Reinforcement Learning is the first.
+function subjectsPage(units) {
+  const total = units.reduce((a, u) => a + u.stops.length, 0);
+  const dots = '<span class="route-fill"></span>' + units.map((u) => `<i class="st" data-unit="${u.num}" data-total="${u.stops.length}" style="--line:${LINES[u.num].color}" title="Unit ${u.num} · ${esc(u.unitTitle)}"></i>`).join('');
+  return `${head({ title: 'Study Lines · Subjects', desc: 'Study guides, one subject at a time: Reinforcement Learning (22AM72) and more to come.' })}
+<body class="page-subjects">
+<a class="skip" href="#main">Skip to content</a>
+${topbar({ subjects: true })}
+<main id="main" class="home subjects" tabindex="-1">
+  <section class="masthead">
+    <div class="mast-title">
+      <h1>Subjects</h1>
+      <p class="mast-sub">Pick a subject. Each one is its own map of lines and stations.</p>
+    </div>
+  </section>
+  <ol class="network subject-list">
+    <li class="line-row subject-row" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3" data-subject="rl" data-total="${total}">
+      <a class="line-link" href="/rl/">
+        <div class="line-id"><span class="bullet subject-bullet">RL</span><div><span class="line-name">${esc(COURSE.name)}</span><span class="line-sub">${COURSE.code} · ${units.length} units · <span data-done>0</span> of ${total} stations</span></div></div>
+        <div class="route" aria-hidden="true">${dots}</div>
+      </a>
+    </li>
+    <li class="line-row soon" style="--line:#9aa1ad;--line-ink:#5b6270">
+      <div class="line-id"><span class="bullet subject-bullet">+</span><div><span class="line-name">Next subject</span><span class="line-sub">Opens when its guides are added</span></div></div>
+      <div class="route soon-route" aria-hidden="true"></div>
+    </li>
+  </ol>
+</main>
+<footer class="page-foot">${MADE}</footer>
 </body>
 </html>`;
 }
@@ -840,7 +879,8 @@ function main() {
     if (!fs.existsSync(path.join(OUT, 'assets', name))) write(`assets/${name}`, u.katexCss);
     write(`unit-${u.num}/index.html`, unitPage(u, units));
   }
-  write('index.html', landingPage(units));
+  write('rl/index.html', landingPage(units));
+  write('index.html', subjectsPage(units));
   write('revise/index.html', revisePage(units));
   write('story/index.html', storyPage(units));
   write('practice/index.html', practicePage(units));

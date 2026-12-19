@@ -78,7 +78,7 @@ svg { max-width: 100%; height: auto; }
 .tb-home svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .tb-home:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .tb-where { display: flex; align-items: center; gap: var(--s3); min-width: 0; flex: 1; padding-left: var(--s4); border-left: 1px solid var(--hair); }
-.page-home .tb-where, .page-revise .tb-where { border-left: 0; }
+.page-home .tb-where, .page-subjects .tb-where, .page-revise .tb-where { border-left: 0; }
 .tb-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 .tb-title { font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb-short { display: none; }
@@ -544,8 +544,8 @@ dialog.search::backdrop { background: rgba(21, 24, 29, .32); backdrop-filter: bl
 .terminus.show .punch { transform: rotate(-12deg) scale(1); opacity: 1; }
 
 /* ---------- landing ---------- */
-.page-home { background: var(--ground); }
-.page-home .topbar { background: var(--ground); }
+.page-home, .page-subjects { background: var(--ground); }
+.page-home .topbar, .page-subjects .topbar { background: var(--ground); }
 .home { max-width: 1120px; margin: 0 auto; padding: var(--s8) var(--s6) var(--s9); font-family: var(--sans); outline: none; }
 .masthead { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: var(--s5) var(--s7); margin-bottom: var(--s7); }
 .mast-title h1 { margin: 0; font: 700 clamp(44px, 6.4vw, 80px)/.92 var(--sans); letter-spacing: -.02em; text-wrap: balance; }
@@ -1072,3 +1072,10 @@ a.extra-row:hover { background: #f7f8f9; text-decoration: none; }
 .exam-note { max-width: var(--measure, 720px); margin: var(--s4) auto var(--s6, 32px); padding: var(--s2) var(--s3); border: 1px solid var(--hair-2); border-left: 3px solid var(--line, #16191f); border-radius: var(--r); background: var(--paper, #fff); font: 500 14.5px/1.45 var(--sans); color: var(--ink-2); }
 .exam-note button { margin-left: var(--s1); border: 0; background: none; padding: 0; font: 600 14.5px/1.45 var(--sans); color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 @media print { .exam-note, .tb-exam { display: none !important; } }
+
+/* Subjects page and the way back to it */
+.mast-back { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 var(--s2); color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: none; }
+.mast-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mast-back:hover { color: var(--ink); }
+.subject-list { max-width: 760px; }
+.subject-bullet { font-size: 13px; letter-spacing: .02em; }

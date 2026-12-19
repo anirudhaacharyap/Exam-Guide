@@ -191,6 +191,20 @@
   }
 
   /* ---------------- landing ---------------- */
+  function initSubjects() {
+    // RL progress: one dot per unit, filled when every station of the unit is done.
+    $$('.subject-row[data-subject="rl"]').forEach((row) => {
+      let count = 0;
+      $$('.st', row).forEach((st) => {
+        const n = st.dataset.unit, c = store.get(`rl:done:u${n}`, []).length;
+        count += c;
+        st.classList.toggle('done', c >= Number(st.dataset.total) || !!store.get(`rl:cleared:u${n}`, false));
+      });
+      $('[data-done]', row).textContent = count;
+      $('.route-fill', row).style.transform = `scaleX(${Math.min(1, count / Number(row.dataset.total))})`;
+    });
+  }
+
   function initHome() {
     // Countdown
     const cd = $('#countdown');
@@ -793,7 +807,7 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
   <div class="ticket-tear" aria-hidden="true"></div>
   <div class="ticket-body">
     <p class="ticket-line">All ${st.stations} stations on Line ${U} are behind you: ${st.formulas} formulas, ${st.numericals} solved numericals and ${st.pyqs} past-paper answers.</p>
-    <div class="btns"><a class="btn btn-primary" href="/">All lines${ICON_NEXT}</a><button class="btn btn-quiet" type="button" data-t="deck">Test the formulas</button><button class="btn btn-quiet" type="button" data-t="close">Stay here</button></div>
+    <div class="btns"><a class="btn btn-primary" href="/rl/">All lines${ICON_NEXT}</a><button class="btn btn-quiet" type="button" data-t="deck">Test the formulas</button><button class="btn btn-quiet" type="button" data-t="close">Stay here</button></div>
   </div></div>`;
       t.hidden = false;
       requestAnimationFrame(() => { t.classList.add('show'); $('.ticket', t).focus(); });
@@ -1052,6 +1066,7 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
   const page = document.body.className;
   if (/page-unit/.test(page)) initUnit();
   else if (/page-home/.test(page)) initHome();
+  else if (/page-subjects/.test(page)) initSubjects();
   else if (/page-revise/.test(page)) initRevise();
   else if (/page-story/.test(page)) initStory();
   else if (/page-quiz/.test(page)) initQuiz();

@@ -1,0 +1,76 @@
+<h3 id="t8">4.8 Transport Layer Security (TLS)</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §17.2</span> <span class="src s-p26">QB 5, 9</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>TLS</b> is an IETF standardisation initiative whose goal is to produce an <b>Internet standard version of SSL</b>. It is defined as a Proposed Internet Standard in <b>RFC 5246</b>, which is very similar to SSLv3.</p></div>
+<h4 id="t8a">Differences between SSL (v3) and TLS</h4>
+<div class="tw"><table><tbody><tr><th>Feature</th><th>SSL v3</th><th>TLS (RFC 5246)</th></tr>
+<tr><td>Version number</td><td>Major 3, minor 0</td><td>Record format is the same and header fields have the same meaning. Only the version values differ: major 3, minor 3 (for TLS 1.2)</td></tr>
+<tr><td>Message authentication code</td><td>Same idea as HMAC, but the <b>padding bytes are concatenated</b> with the secret key rather than XORed with it</td><td>Uses the <b>HMAC</b> algorithm of RFC 2104. The scope of the MAC calculation also differs: TLS includes the protocol version, so the MAC covers seq_num, type, version, length and fragment</td></tr>
+<tr><td>Pseudorandom function</td><td>Ad hoc MD5/SHA-1 construction for the master secret and key block</td><td>A formal <b>PRF</b> built on P_hash (HMAC with MD5 and SHA-1 in TLS 1.0/1.1) expands small secrets into longer blocks</td></tr>
+<tr><td>Alert codes</td><td>Includes no_certificate</td><td>All SSLv3 alerts <b>except no_certificate</b>, plus many new ones (decryption_failed, record_overflow, unknown_ca, access_denied, decode_error, decrypt_error, export_restriction, protocol_version, insufficient_security, internal_error, user_canceled, no_renegotiation)</td></tr>
+<tr><td>Cipher suites</td><td>Includes the Fortezza key-exchange schemes</td><td>All SSLv3 key-exchange methods <b>except Fortezza</b>; symmetric algorithms are all SSLv3 ones except Fortezza</td></tr>
+<tr><td>Client certificate types</td><td>rsa_sign, dss_sign, rsa_fixed_dh, dss_fixed_dh, plus rsa_ephemeral_dh, dss_ephemeral_dh, fortezza_kea</td><td>rsa_sign, dss_sign, rsa_fixed_dh, dss_fixed_dh (ephemeral DH uses rsa_sign / dss_sign); no Fortezza</td></tr>
+<tr><td>certificate_verify</td><td>Hashes also include the master secret and pads</td><td>MD5 and SHA-1 hashes are calculated <b>only over handshake_messages</b></td></tr>
+<tr><td>finished message</td><td>Hash built from handshake messages, master secret and sender label</td><td>$\text{PRF}(\text{master\_secret}, \text{finished\_label}, \text{MD5}(hm) \Vert \text{SHA-1}(hm))$</td></tr>
+<tr><td>Cryptographic computations</td><td>pre_master_secret as in TLS; master_secret and key_block from the nested MD5/SHA construction</td><td>pre_master_secret the same; master_secret = PRF(pre_master, "master secret", randoms); key_block from PRF</td></tr>
+<tr><td>Padding</td><td>Minimum amount needed to make the data a multiple of the block length</td><td>Any amount that gives a multiple of the block length, up to <b>255 bytes</b> (hides the real length)</td></tr></tbody></table></div>
+<p><b>Why upgrade from SSL to TLS (QB 5):</b> TLS is an open IETF standard; its MAC is the standard HMAC; its PRF is more secure and flexible; it has a richer alert set; random padding makes traffic analysis and padding attacks harder; SSL 3.0 is broken (for example the POODLE attack) and prohibited by modern standards. <span class="src s-extra">Extra</span> Later versions (TLS 1.2 with a single hash and authenticated encryption, TLS 1.3 with HKDF and forward secrecy only) improve this further.</p>
+
+<h4 id="t8b">TLS pseudorandom function (PRF) and P_hash</h4>
+<div class="box def"><span class="tag">Definition</span><p>TLS uses a <b>pseudorandom function (PRF)</b> to <b>expand secrets into blocks of data</b> for key generation or validation. The aim is to start from a relatively <b>small shared secret</b> and produce a <b>longer block of data in a way that resists attacks on hash functions and MACs</b>.</p></div>
+<p>The data expansion function <b>P_hash</b> uses HMAC with a hash (MD5 or SHA-1 in the slides, SHA-256 or better in TLS 1.2), iterated as many times as needed:</p>
+<div class="box formula"><span class="tag">F4</span>$$P\_hash(secret, seed) = HMAC(secret, A(1) \Vert seed) \Vert HMAC(secret, A(2) \Vert seed) \Vert HMAC(secret, A(3) \Vert seed) \Vert \cdots$$ $$A(0) = seed,\qquad A(i) = HMAC(secret, A(i-1))$$</div>
+@@FIG:phash@@
+<p><b>PRF.</b> In TLS 1.0 and 1.1 (the form drawn in Stallings' text), the PRF takes a secret, a label and a seed. The secret is split into two halves $S_1$ and $S_2$, and the output is $PRF(secret, label, seed) = P\_MD5(S_1, label \Vert seed) \oplus P\_SHA\text{-}1(S_2, label \Vert seed)$. In TLS 1.2 (RFC 5246, the slides' version) a single hash is used: $PRF(secret, label, seed) = P\_hash(secret, label \Vert seed)$ with SHA-256 by default.</p>
+@@FIG:tls-prf@@
+<h4>How the PRF is used in the key exchange (QB 9)</h4>
+<ol><li><b>Master secret:</b> $\text{PRF}(\text{pre\_master\_secret}, \text{"master secret"}, \text{client\_random} \Vert \text{server\_random})$, first 48 bytes.</li>
+<li><b>Key block:</b> $\text{PRF}(\text{master\_secret}, \text{"key expansion"}, \text{server\_random} \Vert \text{client\_random})$ gives the MAC secrets, keys and IVs.</li>
+<li><b>Finished messages:</b> $\text{PRF}(\text{master\_secret}, \text{"client finished"}, \text{hash of handshake messages})$ is the verification hash each side sends to prove it computed the same secrets.</li></ol>
+<div class="tw"><table><tbody><tr><th>Strengths</th><th>Weaknesses / limits</th></tr>
+<tr><td>Turns a small secret into any length of key material; every output byte depends on the whole secret</td><td>Its strength depends on the underlying hash. MD5 and SHA-1 are now weak, so newer TLS versions moved to SHA-256 and above (or HKDF in TLS 1.3)</td></tr>
+<tr><td>Uses HMAC, which resists attacks on plain hashes and length-extension</td><td>It is deterministic: if the pre_master_secret leaks, all derived keys leak</td></tr>
+<tr><td>The XOR of two different hashes (MD5 and SHA-1) means the output stays secure unless <b>both</b> are broken</td><td>Cost: each P_hash iteration needs two HMAC runs, each with two hash runs; output is cut off after the needed length</td></tr>
+<tr><td>Client and server randoms act as salt: different keys for every session, no replay of old key material</td><td>Quality depends on random numbers and a good key exchange (RSA key exchange gives no forward secrecy if the server key is stolen later)</td></tr>
+<tr><td>Same function for keys and finished checks keeps the design simple</td><td>The label strings must be used exactly; a wrong label gives wrong keys and the handshake fails</td></tr></tbody></table></div>
+<p><b>Contribution to overall security:</b> a fresh, unpredictable, session-specific key block means that encryption and MAC keys differ in each direction and each session, so compromising one session does not reveal another. Iteration count example: <a href="#N4">N4</a>.</p>
+<div class="box flag"><span class="tag">Book note</span><p>Stallings gives the example "P_SHA256 for 80 bytes: iterated three times, 96 bytes, last 16 discarded" (correct, see <a href="#N4">N4</a>) and then says P_MD5 would need four iterations for exactly 64 bytes. 80 bytes with MD5 (16 bytes per block) needs <b>five</b> iterations (80 bytes exactly). Use $\lceil \text{length} / \text{hash size} \rceil$.</p></div>
+
+<h3 id="t9">4.9 Implementing SSL on an e-commerce site (and checking it)</h3>
+<p><span class="src s-extra">Extra</span> <span class="src s-p26">QB 4</span></p>
+<div class="box flag"><span class="tag">Not in the slides</span><p>The slides give no deployment steps. This is a standard practical answer from the question-bank model solutions and general server-hardening practice. Write it as a numbered procedure.</p></div>
+<h4>Steps to implement</h4>
+<ol><li><b>Plan and inventory:</b> list all hostnames (shop, API, payment pages). Decide to serve everything over HTTPS.</li>
+<li><b>Generate a key pair</b> on the server and a <b>Certificate Signing Request (CSR)</b> containing the public key and domain name. Keep the private key secret with strict file permissions.</li>
+<li><b>Get an X.509 certificate</b> from a trusted Certificate Authority (organisation or extended validation for a shop, or a free CA such as Let's Encrypt). Receive the server certificate and the intermediate chain.</li>
+<li><b>Install the certificate</b> and chain on the web server (Apache, Nginx, IIS) and enable port 443.</li>
+<li><b>Configure strong protocols and ciphers:</b> disable SSLv2, SSLv3, TLS 1.0/1.1; enable TLS 1.2 and 1.3; allow only strong cipher suites with ephemeral Diffie-Hellman (forward secrecy), AES-GCM, SHA-256 or better; disable export and anonymous suites.</li>
+<li><b>Redirect HTTP to HTTPS</b>, turn on HSTS, set cookies with the Secure and HttpOnly flags, and remove mixed (http) content.</li>
+<li><b>Harden and automate:</b> keep the server and library patched, protect the private key, renew certificates automatically before expiry, and monitor.</li></ol>
+<h4>How to verify it works</h4>
+<ul><li><b>Browser check:</b> https:// in the address bar with the padlock; open the certificate and check the issuer, name, validity period and chain.</li>
+<li><b>Handshake test:</b> run <code>openssl s_client -connect shop.example:443</code> and check the protocol, cipher suite and "Verify return code: 0 (ok)".</li>
+<li><b>Scan the configuration:</b> online scanners (for example Qualys SSL Labs) or tools such as nmap or testssl.sh grade the protocols, ciphers and certificate and flag weak settings.</li>
+<li><b>Negative tests:</b> confirm http:// redirects, old protocols (SSLv3, TLS 1.0) are refused and an expired or wrong-name certificate gives a browser warning.</li>
+<li><b>Packet capture:</b> with Wireshark confirm that the traffic after the handshake is unreadable.</li></ul>
+
+<h3 id="t10">4.10 HTTPS</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §17.3</span> <span class="src s-p26">QB 10</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>HTTPS (HTTP over SSL/TLS)</b> is the combination of HTTP and SSL/TLS that gives secure communication between a web browser and a web server. It is documented in <b>RFC 2818, HTTP Over TLS</b>. There is no fundamental change in using HTTP over SSL or TLS, and both are called HTTPS.</p></div>
+<ul><li>Built into all modern browsers; it works only if the web server supports it.</li>
+<li>The URL starts with <code>https://</code> instead of <code>http://</code>. HTTP uses <b>port 80</b>; HTTPS uses <b>port 443</b>, which invokes SSL/TLS.</li>
+<li><b>Encrypted when HTTPS is used:</b> the URL of the requested document, the contents of the document, the contents of browser forms, cookies sent both ways, and the contents of the HTTP header.</li></ul>
+@@FIG:https@@
+<h4>Connection initiation</h4>
+<p>The agent acting as the HTTP client also acts as the TLS client. It opens a connection to the server on port 443 and sends the TLS <b>ClientHello</b> to begin the handshake. When the handshake finishes, the client can send the first HTTP request. <b>All HTTP data is sent as TLS application data.</b> A TLS session can support one or more connections at any time.</p>
+<h4>Connection closure</h4>
+<p>An HTTP client or server indicates that a connection will close by including <code>Connection: close</code> in an HTTP record. Closing a TLS connection is done by exchanging <b>close_notify</b> alerts. Clients must also cope with the case where the underlying TCP connection ends without a prior close_notify and without a <code>Connection: close</code> (an incomplete close; the data might have been truncated).</p>
+<div class="tw"><table><tbody><tr><th>Feature</th><th>HTTP</th><th>HTTPS</th></tr>
+<tr><td>Full form</td><td>Hypertext Transfer Protocol</td><td>HTTP over SSL/TLS (RFC 2818)</td></tr>
+<tr><td>URL scheme</td><td>http://</td><td>https://</td></tr>
+<tr><td>Default port</td><td>80</td><td>443</td></tr>
+<tr><td>Layer</td><td>Directly over TCP</td><td>HTTP over SSL/TLS over TCP</td></tr>
+<tr><td>Encryption</td><td>None: URL, forms, cookies and headers travel in clear text</td><td>URL, content, forms, cookies and headers are encrypted</td></tr>
+<tr><td>Authentication</td><td>None; the server can be impersonated</td><td>Server authenticated by an X.509 certificate (client optionally)</td></tr>
+<tr><td>Integrity</td><td>None; content can be modified in transit</td><td>MAC on every record detects modification</td></tr>
+<tr><td>Setup cost</td><td>Fast, no handshake</td><td>Extra TLS handshake (reduced by session reuse); needs a certificate</td></tr>
+<tr><td>Use</td><td>Public, non-sensitive pages</td><td>Login, payments, personal data</td></tr></tbody></table></div>

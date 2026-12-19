@@ -1,0 +1,105 @@
+<h3 id="t4">4.4 SSL Record Protocol</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §17.2</span> <span class="src s-p26">PYQ Jan 2026 Q8a</span> <span class="src s-p26">QB 7</span></p>
+<div class="box def"><span class="tag">Definition</span><p>The <b>SSL Record Protocol</b> takes an application message to be transmitted, <b>fragments</b> it into manageable blocks, optionally <b>compresses</b> it, applies a <b>MAC</b>, <b>encrypts</b>, adds a <b>header</b> and transmits the result in a TCP segment. It provides two services: <b>confidentiality</b> (symmetric encryption with the handshake's shared secret key) and <b>message integrity</b> (a MAC with a shared secret key).</p></div>
+<div class="box ex"><span class="tag">Everyday example</span><p>Sending a parcel by courier. The big parcel is split into boxes of at most 16 KB (fragment), the contents are optionally vacuum-packed (compress), each box gets a tamper seal with a code only you and the receiver can compute (MAC), the box is locked (encrypt), and a label is stuck on the outside (header).</p></div>
+@@FIG:ssl-record@@
+<h4>The five operations in detail</h4>
+<ol><li><b>Fragmentation.</b> Each upper-layer message is split into blocks of at most 2<sup>14</sup> bytes (16 384 bytes).</li>
+<li><b>Compression (optional).</b> Must be <b>lossless</b> and may not increase the content length by more than 1024 bytes. In SSLv3 and TLS the default is no compression (null).</li>
+<li><b>Compute the MAC</b> over the compressed data using a shared MAC secret key (<a href="#F1">F1</a>). The sequence number and the type are included, so reordering, replay and type confusion are detected.</li>
+<li><b>Encrypt</b> the compressed message plus MAC with symmetric encryption. Encryption may not increase the length by more than 1024 bytes, so the total stays at most 2<sup>14</sup> + 2048. For <b>block ciphers</b>, padding is added after the MAC: some padding bytes followed by one byte giving the padding length. Allowed algorithms: block: IDEA (128-bit key), RC2-40, DES-40, DES (56), 3DES (168); stream: RC4-40, RC4-128. Fortezza (80-bit) is also defined.</li>
+<li><b>Append the SSL record header</b> and pass the record to TCP.</li></ol>
+<div class="box formula"><span class="tag">MAC calculation (SSLv3)</span>
+<p>$$\text{MAC} = H\big(K_{MAC} \,\Vert\, \text{pad\_2} \,\Vert\, H(K_{MAC} \,\Vert\, \text{pad\_1} \,\Vert\, \text{seq\_num} \,\Vert\, \text{type} \,\Vert\, \text{length} \,\Vert\, \text{fragment})\big)$$</p></div>
+<div class="tw"><table><tbody><tr><th>Item</th><th>Meaning</th></tr>
+<tr><td>$H$</td><td>MD5 or SHA-1 (MAC length 16 or 20 bytes)</td></tr>
+<tr><td>$K_{MAC}$</td><td>the MAC write secret (client write MAC secret or server write MAC secret)</td></tr>
+<tr><td>pad_1, pad_2</td><td>the byte 0x36 (pad_1) and 0x5C (pad_2) repeated 48 times for MD5 or 40 times for SHA-1</td></tr>
+<tr><td>seq_num</td><td>the sequence number of this message</td></tr>
+<tr><td>type, length</td><td>the higher-level protocol used and the length of the compressed fragment</td></tr>
+<tr><td>fragment</td><td>the compressed (or plaintext) fragment</td></tr></tbody></table></div>
+<h4>The record header (see the figure below)</h4>
+<ul><li><b>Content type (8 bits):</b> change_cipher_spec (20), alert (21), handshake (22), application_data (23).</li>
+<li><b>Major version (8 bits)</b> and <b>minor version (8 bits):</b> SSLv3 is 3.0; TLS 1.2 is 3.3.</li>
+<li><b>Compressed length (16 bits):</b> length in bytes of the plaintext (or compressed) fragment; at most 2<sup>14</sup> + 2048.</li></ul>
+@@FIG:ssl-format@@
+<p><b>Receiver:</b> decrypts, verifies the MAC, decompresses, reassembles and delivers to the higher layer. A MAC failure gives a fatal <code>bad_record_mac</code> alert.</p>
+<div class="box why"><span class="tag">Why each step</span><p>Fragmentation keeps buffers small. Compression saves bandwidth. The MAC detects changes, replays and reordering. Encryption hides the data. The header tells the receiver how to parse the record. Padding hides the real length and fits the block size.</p></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>For the Jan 2026 8-marker (Q8a) draw the five-step diagram, give the MAC formula, state what each operation protects, then give the record format. See the full answer in <a href="#p26-8a">Part D</a>. Numericals on record sizes are in <a href="#N1">N1</a> and <a href="#N2">N2</a>.</p></div>
+
+<h3 id="t5">4.5 Change Cipher Spec and Alert protocols</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §17.2</span></p>
+<div class="box def"><span class="tag">Change Cipher Spec Protocol</span><p>The simplest of the three. It has <b>one message of one byte with the value 1</b>. Its only purpose is to cause the <b>pending state to be copied into the current state</b>, which updates the cipher suite used on this connection.</p></div>
+<div class="box def"><span class="tag">Alert Protocol</span><p>Conveys SSL-related alerts to the peer. Each message is <b>two bytes</b>. Alert messages are compressed and encrypted like other SSL data.</p></div>
+<ul><li><b>Byte 1: level.</b> warning (1) or fatal (2). If fatal, SSL <b>immediately terminates the connection</b>. Other connections in the same session may continue, but no new connections may be started on that session.</li>
+<li><b>Byte 2: the alert code.</b></li></ul>
+<div class="tw"><table><tbody><tr><th>Always fatal</th><th>Meaning</th></tr>
+<tr><td>unexpected_message</td><td>An inappropriate message was received</td></tr>
+<tr><td>bad_record_mac</td><td>An incorrect MAC was received</td></tr>
+<tr><td>decompression_failure</td><td>The decompression function received improper input (e.g. cannot decompress or too long)</td></tr>
+<tr><td>handshake_failure</td><td>The sender could not negotiate an acceptable set of security parameters</td></tr>
+<tr><td>illegal_parameter</td><td>A field in a handshake message was out of range or inconsistent with other fields</td></tr></tbody></table></div>
+<div class="tw"><table><tbody><tr><th>Other alerts (usually warning)</th><th>Meaning</th></tr>
+<tr><td>close_notify</td><td>Sender will send no more messages on this connection (used to close a connection properly)</td></tr>
+<tr><td>no_certificate</td><td>Sent in response to a certificate request if no suitable certificate is available</td></tr>
+<tr><td>bad_certificate</td><td>A received certificate was corrupt (e.g. a signature did not verify)</td></tr>
+<tr><td>unsupported_certificate</td><td>The certificate type is not supported</td></tr>
+<tr><td>certificate_revoked</td><td>A certificate was revoked by its signer</td></tr>
+<tr><td>certificate_expired</td><td>A certificate has expired</td></tr>
+<tr><td>certificate_unknown</td><td>Some other unspecified issue with the certificate</td></tr></tbody></table></div>
+<div class="box why"><span class="tag">Why a separate Change Cipher Spec protocol</span><p>It is not part of the Handshake because it is a different kind of message: it flips the connection to the new cipher state at an exact point, and the very next record (finished) already uses the new keys.</p></div>
+
+<h3 id="t6">4.6 SSL Handshake Protocol</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §17.2</span> <span class="src s-p26">QB 8</span></p>
+<div class="box def"><span class="tag">Definition</span><p>The <b>Handshake Protocol</b> is the most complex part of SSL. It lets the server and client <b>authenticate each other</b> and <b>negotiate an encryption and MAC algorithm and the cryptographic keys</b> used to protect data in SSL records. It is a series of messages exchanged by client and server. It is used <b>before</b> any application data is sent.</p></div>
+<p><b>Message format:</b> each handshake message has three fields: <b>Type</b> (1 byte, one of ten messages), <b>Length</b> (3 bytes, length of the message in bytes) and <b>Content</b> (one or more bytes, the parameters).</p>
+<div class="tw"><table><tbody><tr><th>Message type</th><th>Parameters</th></tr>
+<tr><td>hello_request</td><td>null</td></tr>
+<tr><td>client_hello</td><td>version, random, session id, cipher suite, compression method</td></tr>
+<tr><td>server_hello</td><td>version, random, session id, cipher suite, compression method</td></tr>
+<tr><td>certificate</td><td>chain of X.509v3 certificates</td></tr>
+<tr><td>server_key_exchange</td><td>parameters, signature</td></tr>
+<tr><td>certificate_request</td><td>type, authorities</td></tr>
+<tr><td>server_done</td><td>null</td></tr>
+<tr><td>certificate_verify</td><td>signature</td></tr>
+<tr><td>client_key_exchange</td><td>parameters, signature</td></tr>
+<tr><td>finished</td><td>hash value</td></tr></tbody></table></div>
+@@FIG:handshake@@
+<h4>Phase 1: Establish security capabilities</h4>
+<p>The client sends <b>client_hello</b> with: <b>Version</b> (highest SSL version understood), <b>Random</b> (32-bit timestamp + 28 random bytes, used as a nonce against replay), <b>Session ID</b> (0 for a new connection, non-zero to resume or update), <b>CipherSuite</b> (list of key-exchange methods and CipherSpecs the client supports, in decreasing preference), <b>Compression method</b> list. The server answers with <b>server_hello</b> with the same fields: the version is the lower of the client's suggestion and the server's highest; the random is a fresh value; the session ID is new or reused; the CipherSuite and compression method are the <b>single ones chosen by the server</b>.</p>
+<p><b>Key exchange methods</b> (first element of the CipherSuite): <b>RSA</b> (secret encrypted with the receiver's RSA public key, certificate needed), <b>Fixed Diffie-Hellman</b> (server certificate carries the DH parameters signed by the CA), <b>Ephemeral Diffie-Hellman</b> (temporary one-time keys; DH values signed by the sender's RSA or DSS key; the most secure), <b>Anonymous Diffie-Hellman</b> (no authentication; open to man-in-the-middle) and Fortezza. <b>CipherSpec</b> fields: CipherAlgorithm (RC4, RC2, DES, 3DES, DES40, IDEA, Fortezza), MACAlgorithm (MD5 or SHA-1), CipherType (stream or block), IsExportable, HashSize (0, 16 or 20 bytes), Key material, IV size.</p>
+<h4>Phase 2: Server authentication and key exchange</h4>
+<ul><li><b>certificate:</b> one or a chain of X.509 certificates. Required for every key-exchange method except anonymous DH.</li>
+<li><b>server_key_exchange:</b> sent only when needed. Not needed if the server sent a certificate with fixed DH parameters or RSA key exchange is used. Needed for anonymous DH (the three DH values), ephemeral DH (three DH values plus a signature) and RSA key exchange when the server has only a signing key (a temporary RSA key pair plus a signature). The signature covers the two hello randoms and the parameters.</li>
+<li><b>certificate_request:</b> optional; asks for a client certificate (certificate types and acceptable authorities). Not for anonymous DH.</li>
+<li><b>server_done:</b> ends phase 2 (no content). The server then waits for the client.</li></ul>
+<h4>Phase 3: Client authentication and key exchange</h4>
+<ul><li>The client first checks that the server certificate is valid and the server_hello parameters are acceptable.</li>
+<li><b>certificate:</b> sent only if the server asked for it. If none is suitable, a <code>no_certificate</code> alert is sent instead.</li>
+<li><b>client_key_exchange:</b> must be sent. For RSA: the client generates a 48-byte <b>pre_master_secret</b> and encrypts it with the server's public key (from the certificate or the temporary RSA key). For DH: the client's public DH value (null for fixed DH, because it was in the certificate).</li>
+<li><b>certificate_verify:</b> optional. It signs a hash of all the handshake messages so far, proving the client owns the private key for the client certificate. It is sent only after a certificate that has signing ability.</li></ul>
+<h4>Phase 4: Finish</h4>
+<ul><li>The client sends <b>change_cipher_spec</b> (a Change Cipher Spec Protocol message) and copies the pending CipherSpec into the current one. It then immediately sends <b>finished</b> under the new algorithms, keys and secrets. Finished verifies that the key exchange and authentication succeeded.</li>
+<li>The server replies with its own <b>change_cipher_spec</b> and <b>finished</b>. The handshake is complete and application data may flow.</li>
+<li>Finished content: $\text{PRF}(\text{master\_secret}, \text{finished\_label}, \text{MD5(handshake\_messages)} \Vert \text{SHA-1(handshake\_messages)})$ where the label is "client finished" or "server finished".</li></ul>
+<h4>Potential points of failure in the handshake (QB 8)</h4>
+<div class="tw"><table><tbody><tr><th>Where</th><th>What can go wrong</th><th>Effect / defence</th></tr>
+<tr><td>Phase 1, hellos</td><td>No common CipherSuite or version; an attacker forces a <b>downgrade</b> to weak (export, anonymous DH) suites</td><td>handshake_failure alert; disable weak suites; the finished hash covers the hellos</td></tr>
+<tr><td>Replay of hellos</td><td>Old messages replayed</td><td>Fresh random values (timestamp + 28 random bytes) in each hello</td></tr>
+<tr><td>Phase 2, certificate</td><td>Expired, revoked, self-signed or wrong-name certificate; untrusted CA</td><td>bad_certificate, certificate_expired, certificate_revoked; the client must check the chain, dates, name and revocation</td></tr>
+<tr><td>Phase 2/3, key exchange</td><td><b>Anonymous DH</b> allows man-in-the-middle; weak RSA key or weak DH group; poor random numbers for the pre_master_secret</td><td>Use certificates, ephemeral DH, strong keys and a good random source</td></tr>
+<tr><td>Phase 3, client authentication</td><td>No suitable certificate; certificate_verify signature fails</td><td>no_certificate, handshake_failure</td></tr>
+<tr><td>Phase 4, finished</td><td>Finished hash does not match (tampering with earlier messages)</td><td>Fatal alert, connection closed</td></tr>
+<tr><td>Any record</td><td>Bad MAC, unexpected message order, illegal parameter</td><td>bad_record_mac, unexpected_message, illegal_parameter (all fatal)</td></tr></tbody></table></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>Learn the four-phase figure and the message lists by heart. Phase 1 has 2 messages, phase 2 has up to 4, phase 3 up to 3, phase 4 has 4 (2 change_cipher_spec + 2 finished). Total 10 handshake message types.</p></div>
+
+<h3 id="t7">4.7 Cryptographic computations (master secret and key block)</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §17.2</span></p>
+<p>Two items: (1) creating a shared <b>master secret</b> from the key exchange and (2) generating the cryptographic parameters from it.</p>
+<ul><li><b>Master secret:</b> a one-time 48-byte (384-bit) value generated for the session. Two stages: first a <b>pre_master_secret</b> is exchanged, then both sides compute the master_secret.</li>
+<li><b>Pre-master via RSA:</b> client makes a 48-byte pre_master_secret, encrypts it with the server's public RSA key and sends it; the server decrypts with its private key.</li>
+<li><b>Pre-master via Diffie-Hellman:</b> both sides exchange DH public keys and compute the same shared value.</li>
+<li><b>Generation of cryptographic parameters:</b> a CipherSpec needs a <b>client write MAC secret, server write MAC secret, client write key, server write key, client write IV, server write IV</b>, generated from the master secret in that order. The master secret is hashed into a sequence of secure bytes long enough for all parameters.</li></ul>
+<div class="box formula"><span class="tag">Formulas (TLS style; F6)</span>
+<p>$$\text{master\_secret} = \text{PRF}(\text{pre\_master\_secret},\ \text{"master secret"},\ \text{ClientHello.random} \Vert \text{ServerHello.random})\ [0..47]$$ $$\text{key\_block} = \text{PRF}(\text{master\_secret},\ \text{"key expansion"},\ \text{server\_random} \Vert \text{client\_random})$$</p></div>
+<p>SSLv3 used a hand-made version: $\text{MD5}(\text{master\_secret} \Vert \text{SHA}(\text{"A"} \Vert \text{master\_secret} \Vert \text{ServerHello.random} \Vert \text{ClientHello.random})) \Vert \text{MD5}(\ldots\text{"BB"}\ldots) \Vert \text{MD5}(\ldots\text{"CCC"}\ldots) \ldots$ until enough output is made. The random values act as <b>salt</b>. A worked key-block size example is <a href="#N4">N4</a>.</p>

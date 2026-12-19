@@ -1,0 +1,147 @@
+<nav class="toc" aria-label="Table of contents"><details id="tocd" open><summary>☰ Contents · Unit 3</summary>
+<a href="#how">0. How to use this guide</a>
+<a href="#map">1. Syllabus → sources → exam questions map</a>
+<div class="grp">Part A · Learn the concepts</div>
+<a href="#t1">3.1 Cryptographic hash function</a>
+<a href="#t2">3.2 Applications of hash functions</a>
+<a href="#t3">3.3 Six ways to authenticate with a hash code</a>
+<a href="#t4">3.4 MAC and digital signature: overview</a>
+<a href="#t5">3.5 SHA and SHA-512</a>
+<a class="l2" href="#t5a">Steps 1 to 5</a><a class="l2" href="#t5b">Processing one block (F)</a><a class="l2" href="#t5c">Round function and message schedule</a>
+<a href="#t6">3.6 Message authentication requirements</a>
+<a href="#t7">3.7 Message authentication functions</a>
+<a href="#t8">3.8 Message authentication code (MAC)</a>
+<a href="#t9">3.9 HMAC</a>
+<a href="#t10">3.10 DAA and CMAC</a>
+<a href="#t11">3.11 Digital signatures</a>
+<a class="l2" href="#t11a">Properties</a><a class="l2" href="#t11b">Attacks and forgeries</a><a class="l2" href="#t11c">Requirements</a><a class="l2" href="#t11d">Direct digital signature</a>
+<a href="#t12">3.12 ElGamal digital signature</a>
+<a href="#t13">3.13 Public-key distribution</a>
+<a href="#t14">3.14 X.509 certificates</a>
+<a class="l2" href="#t14a">Format and notation</a><a class="l2" href="#t14b">Obtaining a certificate, chains</a><a class="l2" href="#t14c">Authentication procedures</a><a class="l2" href="#t14d">Revocation and CRL</a><a class="l2" href="#t14e">Version 3 extensions</a>
+<div class="grp">Part B · Formulas</div><a href="#partB">3. Formula reference (F1–F16)</a>
+<div class="grp">Part C · Numericals</div><a href="#partC">4. Solved numericals (N1–N6)</a>
+<a class="l2" href="#nc1">C1 · ElGamal signature</a><a class="l2" href="#nc2">C2 · SHA-512</a><a class="l2" href="#nc3">C3 · HMAC and CMAC</a>
+<div class="grp">Part D · Exam questions</div><a href="#partD">5. PYQ and question-bank answers</a>
+<a class="l2" href="#d1">D1 · Hash codes and SHA-512</a><a class="l2" href="#d2">D2 · HMAC, CMAC and attacks</a><a class="l2" href="#d3">D3 · Digital signatures</a><a class="l2" href="#d4">D4 · Key distribution and X.509</a>
+<a href="#prac">D+ · Exam-style practice</a>
+<div class="grp">Part E · Revise</div><a href="#sheet">E1 Formula sheet</a><a href="#defs">E2 Definitions</a><a href="#repeat">E3 Most-asked topics</a><a href="#impqb">E4 Important bank questions</a><a href="#tested">E5 Commonly tested</a><a href="#mistakes">E6 Common mistakes</a><a href="#quick">E7 Quick revision</a><a href="#checklist">E8 Final checklist</a>
+<a href="#sources">8. Source notes and gaps</a>
+</details></nav>
+<main>
+<header class="hero"><h1>Cryptography and Network Security (22AMG73) · Unit 3<br>Cryptographic Hash Functions, Message Authentication, Digital Signatures and Key Management</h1>
+<p>This guide teaches Unit 3 from zero: what a hash function is, the six ways a hash code authenticates a message, SHA-512 and HMAC in full (your two 12-mark slots in the January 2026 paper), CMAC, digital signatures with the ElGamal numerical, public-key distribution and X.509 certificates. Every number was computed by a Python script, and every question from the Jan 2026 paper and the Unit 3 question bank is answered in the faculty's marks format.</p>
+<div class="chips"><span>Hash function</span><span>Six methods (a–f)</span><span>SHA-512</span><span>HMAC</span><span>CMAC</span><span>Digital signature</span><span>ElGamal signature</span><span>Public-key distribution</span><span>X.509 and CRL</span></div></header>
+
+<h2 class="sec" id="how">0. How to use this guide</h2>
+<div class="grid2">
+<div class="card"><h4 style="margin-top:0">Study order (about 5 hours)</h4>
+<ol><li><b>Section 3.5 and 3.9 first.</b> SHA-512 (Q5b) and HMAC (Q6b) are 12 marks each. Learn their diagrams until you can draw them from memory.</li>
+<li><b>3.3 and 3.13</b> next: the six hash-code methods (Q5a) and the public-key distribution schemes (Q6a), 8 marks each, both diagram questions.</li>
+<li><b>ElGamal numerical</b> (N1, N2) and the SHA-512 padding table (N3): the only calculation-type questions in the unit.</li>
+<li><b>X.509 (3.14)</b> and digital signature theory (3.11): question-bank questions, one of them very likely to appear as an 8-marker.</li>
+<li>Finish with Part D+ (practice) and Part E (revision).</li></ol></div>
+<div class="card"><h4 style="margin-top:0">Marks rule and exam pattern</h4>
+<p>The paper is <b>100 marks, 3 hours</b>, one question per unit with an OR choice. Units 1 and 2: 8 + 6 + 6. <b>Units 3 and 4: 8 + 12</b> (the 12-marker starts with "Analyze…" and needs a diagram). Unit 5: 8 + 8 + 4.</p>
+<p>Write every answer as bold-labelled parts with marks, as the faculty's scheme of evaluation does. For 8 marks write 4 to 5 parts; for 12 marks write 5 to 7 parts plus a diagram.</p>
+<p class="small">Jan 2026 Unit III: Q5a (8) six hash-code methods · Q5b (12) SHA-512 · OR · Q6a (8) public-key distribution · Q6b (12) HMAC.</p></div></div>
+<div class="card"><b>Source badges</b><br>
+<span class="src s-p26">PYQ Jan 2026</span> the only past paper &nbsp; <span class="src s-notes">Slides U3</span> faculty's Unit 3 slides &nbsp; <span class="src s-notes">Notes hw17–18</span> your handwritten notes on the six methods &nbsp; <span class="src s-sb">Stallings</span> textbook, 7th ed. &nbsp; <span class="src s-extra">Extra</span> my addition, not in the slides or question bank.</div>
+<div class="box flag"><span class="tag">Where this guide differs from the slides</span><p>The slides' diagrams are pictures; I redrew them as clean SVG figures from Stallings Figures 11.2, 11.3, 11.9 to 11.11, 12.5, 12.6, 13.x, 14.10 to 14.16. Where the slides and the textbook word things differently I follow the slides and say so. Your slides give the CMAC and DAA text in one or two lines only; the textbook fills the rest (badged).</p></div>
+
+<h2 class="sec" id="map">1. Syllabus → sources → exam questions map</h2>
+<div class="tw"><table><tbody><tr><th>Topic</th><th>Your material</th><th>Exam questions</th></tr>
+<tr><td>Hash function, requirements, applications</td><td>Slides U3 2–12; Stallings §11.1</td><td>QB Q1</td></tr>
+<tr><td>Six ways a hash code authenticates</td><td>Slides U3 6–7, Notes hw17–18; Stallings Fig 11.3</td><td>Jan 2026 Q5a (8); QB Q2</td></tr>
+<tr><td>SHA-512</td><td>Slides U3 13–17; Stallings §11.6</td><td>Jan 2026 Q5b (12); QB Q3</td></tr>
+<tr><td>Message authentication requirements and functions</td><td>Slides U3 18–20</td><td>QB Q4</td></tr>
+<tr><td>MAC, HMAC</td><td>Slides U3 21–29; Stallings §12.1, 12.2</td><td>Jan 2026 Q6b (12); QB Q5, Q6</td></tr>
+<tr><td>DAA, CMAC</td><td>Slides U3 30–32; Stallings §12.4, 12.5</td><td>QB Q7</td></tr>
+<tr><td>Digital signature: properties, attacks, requirements, direct signature</td><td>Slides U3 33–38; Stallings §13.1</td><td>QB Q8, Q9, Q10, Q11</td></tr>
+<tr><td>ElGamal digital signature</td><td>Slides U3 39–40; Stallings §13.3</td><td>QB Q12 (numerical)</td></tr>
+<tr><td>Public-key distribution</td><td>Slides U3 41–46; Stallings §14.3</td><td>Jan 2026 Q6a (8); QB Q17; Internals Q</td></tr>
+<tr><td>X.509: format, chains, revocation, CRL, v3</td><td>Slides U3 47–60; Stallings §14.4</td><td>QB Q13, Q14, Q15, Q16; Internals QB 19</td></tr></tbody></table></div>
+{{fig:fig-story}}
+
+<h2 class="sec" id="partA">Part A · Learn the concepts (syllabus order)</h2>
+
+<h3 id="t1">3.1 Cryptographic hash function</h3>
+<p><span class="src s-notes">Slides U3 2</span> <span class="src s-sb">Stallings §11.1</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A <b>hash function</b> H accepts a variable-length block of data M as input and produces a fixed-size hash value <b>h = H(M)</b>. A <b>cryptographic hash function</b> is a hash function for which it is computationally infeasible to find either (a) a data object that maps to a pre-specified hash result (the <b>one-way</b> property) or (b) two data objects that map to the same hash result (the <b>collision-free</b> property).</p></div>
+<div class="box ex"><span class="tag">Everyday example</span><p>A fingerprint. Any person, big or small, leaves a same-size print. From the print you cannot rebuild the person, and no two people should have the same print. A hash is the "fingerprint" of a file; if even one bit of the file changes, the fingerprint changes completely. Download sites show the SHA-256 of an installer for exactly this reason.</p></div>
+<h4>What, why, how</h4>
+<ul><li><b>What:</b> a compression function with no key. The input M can be any length; the output has a fixed length n bits (SHA-512: n = 512).</li>
+<li><b>Good hash:</b> outputs are evenly distributed and look random, so a small change in M changes about half of the output bits (the avalanche effect).</li>
+<li><b>Why:</b> to create a short "fingerprint" of a large message that can be encrypted, signed or compared cheaply.</li>
+<li><b>How it is built:</b> the message is split into fixed-size blocks and a compression function is applied block by block, chaining the result (SHA-512 does this in Section 3.5).</li></ul>
+{{fig:fig-hash}}
+<h4>Requirements and the three resistance properties <span class="src s-sb">Stallings Table 11.1</span></h4>
+<div class="tw"><table><tbody><tr><th>Requirement</th><th>Meaning</th></tr>
+<tr><td>Variable input size</td><td>H can be applied to a block of data of any size.</td></tr>
+<tr><td>Fixed output size</td><td>H produces a fixed-length output.</td></tr>
+<tr><td>Efficiency</td><td>H(x) is relatively easy to compute for any x, in hardware and software.</td></tr>
+<tr><td>Preimage resistant (one-way)</td><td>For any given h, it is computationally infeasible to find y with H(y) = h.</td></tr>
+<tr><td>Second preimage resistant (weak collision resistant)</td><td>For any given x, it is infeasible to find y ≠ x with H(y) = H(x).</td></tr>
+<tr><td>Collision resistant (strong collision resistant)</td><td>It is infeasible to find any pair (x, y) with x ≠ y and H(x) = H(y).</td></tr>
+<tr><td>Pseudorandomness</td><td>The output of H meets standard tests for pseudorandomness.</td></tr></tbody></table></div>
+<div class="box why"><span class="tag">Why collisions are always there</span><p>Many inputs map into a smaller set of outputs, so collisions must exist. The requirement is only that nobody can <i>find</i> one. For an n-bit hash, finding a preimage or second preimage takes about 2<sup>n</sup> tries, but a collision takes only about 2<sup>n/2</sup> tries (birthday paradox <span class="src s-extra">Extra</span>). That is why SHA-512 gives 2<sup>256</sup> collision security.</p></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>The slides use the words <b>one-way</b> (preimage) and <b>collision-free</b>. The textbook splits collision-free into second-preimage and collision resistance. Give both names and you are safe.</p></div>
+
+<h3 id="t2">3.2 Applications of hash functions</h3>
+<p><span class="src s-notes">Slides U3 4–12</span> <span class="src s-sb">Stallings §11.1</span></p>
+<div class="box def"><span class="tag">In one line</span><p>The hash value is a compact, tamper-evident stand-in for the whole message, so it can be authenticated, signed, stored, or used as a pseudo-random source.</p></div>
+<div class="tw"><table><tbody><tr><th>Application</th><th>How the hash is used</th><th>Property relied on</th></tr>
+<tr><td><b>1. Message authentication</b></td><td>The hash value is called a <b>message digest</b>. The sender protects the digest; the receiver recomputes it from the received message and compares. Six ways (Section 3.3).</td><td>Second preimage / collision resistance</td></tr>
+<tr><td><b>2. Message authentication code (keyed hash)</b></td><td>Two parties share a secret key. A MAC function takes the key and a data block and gives a hash value that travels with the message (HMAC, Section 3.9).</td><td>Key secrecy + hash strength</td></tr>
+<tr><td><b>3. Digital signature</b></td><td>The hash of the message is encrypted with the user's <b>private key</b>. Anyone with the public key can verify the integrity of the message.</td><td>Collision resistance (nobody can swap the document)</td></tr>
+<tr><td><b>4. One-way password file</b></td><td>The system stores H(password). At login, the hash of the entered password is compared with the stored value. Used by most operating systems.</td><td>Preimage resistance</td></tr>
+<tr><td><b>5. Intrusion and virus detection</b></td><td>Store H(F) of each file on a secure medium. Later recompute H(F); a change means the file was modified.</td><td>Second preimage resistance</td></tr>
+<tr><td><b>6. Pseudorandom function (PRF) / generator (PRNG)</b></td><td>A hash is used to build a PRF or PRNG, for example to derive session keys, nonces and IVs.</td><td>Pseudorandomness</td></tr></tbody></table></div>
+<div class="box ex"><span class="tag">Example (UPI and college portal)</span><p>A bank app that sends "pay ₹5000" attaches a keyed hash so the server knows the amount was not changed on the way. The college ERP never stores your password, only its hash. A software site lists the hash of a downloaded file so you can check it was not tampered with.</p></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>QB Q1 is "applications within a company's product portfolio". List the six applications above and attach each to a product (messaging, VPN, document signing, identity management, endpoint security, key management). That is how the answer in Part D is built.</p></div>
+
+<h3 id="t3">3.3 Six ways to authenticate a message with a hash code</h3>
+<p><span class="src s-notes">Slides U3 6–7</span> <span class="src s-notes">Notes hw17–18</span> <span class="src s-sb">Stallings Fig 11.3</span></p>
+<div class="box def"><span class="tag">Idea</span><p>The message M is sent together with something derived from its hash H(M). The receiver recomputes the hash of the received M and compares it. The six methods differ in <b>what is encrypted</b> and <b>whose key is used</b>. In the figures: M = message, H = hash function, ‖ = concatenation, E/D = encrypt/decrypt, K = shared secret key, PRa/PUa = A's private/public key, S = secret value shared by A and B.</p></div>
+<p>Your handwritten notes number them 1 to 6; Stallings labels them (a) to (f). They are the same, in the same order.</p>
+<h4 id="t3a">Method (a) = your Method 1: encrypt message and hash with a shared key</h4>
+<p>A → B: <b>E(K, [M ‖ H(M)])</b>. A appends the hash to M and encrypts both with symmetric key K. Gives <b>confidentiality</b> (only K-holders read it) and <b>authentication</b> (only a K-holder could make a valid M ‖ H(M)). No digital signature, since B also holds K.</p>
+{{fig:fig-hm-a}}
+<h4 id="t3b">Method (b) = Method 2: encrypt only the hash with a shared key</h4>
+<p>A → B: <b>M ‖ E(K, H(M))</b>. Cheaper than (a) when secrecy is not needed, since only the short hash is encrypted. Gives <b>authentication and integrity</b>, no confidentiality, no signature.</p>
+{{fig:fig-hm-b}}
+<h4 id="t3c">Method (c) = Method 3: encrypt the hash with the sender's private key</h4>
+<p>A → B: <b>M ‖ E(PRa, H(M))</b>. Public-key cryptography. Anyone with PUa can verify (so no confidentiality), and only A could have made it, so this is a <b>digital signature</b> (authentication plus non-repudiation).</p>
+{{fig:fig-hm-c}}
+<h4 id="t3d">Method (d) = Method 4: signature plus confidentiality</h4>
+<p>A → B: <b>E(K, [M ‖ E(PRa, H(M))])</b>. Take (c) and encrypt the whole thing with the shared key K. Gives <b>confidentiality, authentication and digital signature</b>. A common technique in practice.</p>
+{{fig:fig-hm-d}}
+<h4 id="t3e">Method (e) = Method 5: shared secret value, no encryption</h4>
+<p>A → B: <b>M ‖ H(M ‖ S)</b>. A and B share a secret value S, which is never sent. An opponent cannot alter M or forge a message because he cannot compute H(M ‖ S). Gives <b>authentication</b>, no confidentiality, and no encryption algorithm is needed at all.</p>
+{{fig:fig-hm-e}}
+<h4 id="t3f">Method (f) = Method 6: add confidentiality to (e)</h4>
+<p>A → B: <b>E(K, [M ‖ H(M ‖ S)])</b>. Gives <b>confidentiality and authentication</b> using a shared secret S and a shared key K.</p>
+{{fig:fig-hm-f}}
+<h4>Comparison table</h4>
+<div class="tw"><table><tbody><tr><th>Method</th><th>Sent</th><th>Key used</th><th>Confidentiality</th><th>Authentication</th><th>Digital signature</th></tr>
+<tr><td>(a) / 1</td><td>E(K, [M ‖ H(M)])</td><td>shared K</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>(b) / 2</td><td>M ‖ E(K, H(M))</td><td>shared K</td><td>No</td><td>Yes</td><td>No</td></tr>
+<tr><td>(c) / 3</td><td>M ‖ E(PRa, H(M))</td><td>A's PRa, PUa</td><td>No</td><td>Yes</td><td><b>Yes</b></td></tr>
+<tr><td>(d) / 4</td><td>E(K, [M ‖ E(PRa, H(M))])</td><td>PRa and shared K</td><td>Yes</td><td>Yes</td><td><b>Yes</b></td></tr>
+<tr><td>(e) / 5</td><td>M ‖ H(M ‖ S)</td><td>shared secret S</td><td>No</td><td>Yes</td><td>No</td></tr>
+<tr><td>(f) / 6</td><td>E(K, [M ‖ H(M ‖ S)])</td><td>S and shared K</td><td>Yes</td><td>Yes</td><td>No</td></tr></tbody></table></div>
+<div class="box why"><span class="tag">Why use (e) instead of (a)</span><p>Encryption software is slow and costly, and may be subject to export control. Hash functions are fast. Method (e) needs only a hash. The same idea, done properly, is HMAC (Section 3.9).</p></div>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "K for Kozy secrets, PR for Proof-of-who, S for Sneaky no-encryption." <br>✅ <b>Clean shortcut:</b> outer E(K) = confidentiality. E(PRa) = signature. Neither = authentication only.</p></div>
+<div class="box tip"><span class="tag">Exam tip (Q5a, 8 marks)</span><p>Draw all six, label the equation under each, and write one line saying what each provides. Marks: about 1 per method plus 2 for the explanation/comparison. The figures above are linked from the Part D answers.</p></div>
+
+<h3 id="t4">3.4 MAC and digital signature: overview</h3>
+<p><span class="src s-notes">Slides U3 8–11</span> <span class="src s-sb">Stallings §11.1, §12.1, §13.1</span></p>
+<div class="box def"><span class="tag">MAC</span><p>More commonly, message authentication is done using a <b>message authentication code (MAC)</b>, also called a <b>keyed hash function</b>. Two parties that share a secret key use a MAC function that takes the key and a data block and produces a hash value, the MAC, which travels with the message. To check integrity, the receiver applies the MAC function to the message and compares the result with the MAC received.</p></div>
+<div class="box def"><span class="tag">Digital signature</span><p>Like authentication but with a <b>public-key</b> flavour: the hash value of a message is encrypted with the user's <b>private key</b>. Anyone who knows the user's public key can verify the integrity of the message that is associated with the digital signature. Because only the signer holds the private key, the signer cannot later deny signing.</p></div>
+{{fig:fig-mac}}
+{{fig:fig-ds}}
+<div class="tw"><table><tbody><tr><th></th><th>MAC</th><th>Digital signature</th></tr>
+<tr><td>Key</td><td>One shared secret key</td><td>Signer's private key; public key verifies</td></tr>
+<tr><td>Who can verify</td><td>Only the other key holder</td><td>Anyone with the public key</td></tr>
+<tr><td>Non-repudiation</td><td>No (both parties can make the MAC)</td><td>Yes</td></tr>
+<tr><td>Speed</td><td>Fast</td><td>Slower (public-key operation)</td></tr></tbody></table></div>

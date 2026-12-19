@@ -1,0 +1,85 @@
+
+<h3 id="t5">3.5 Secure Hash Algorithm (SHA) and SHA-512</h3>
+<p><span class="src s-notes">Slides U3 13–17</span> <span class="src s-sb">Stallings §11.6</span> <span class="src s-p26">Jan 2026 Q5b (12 marks)</span></p>
+<div class="box def"><span class="tag">Definition</span><p>The <b>Secure Hash Algorithm (SHA)</b> is the most widely used hash function. It was developed by NIST (FIPS 180). <b>SHA-512</b> takes a message of length less than 2<sup>128</sup> bits and produces a <b>512-bit message digest</b>. The input is processed in <b>1024-bit blocks</b>, each block going through 80 rounds on 64-bit words.</p></div>
+<div class="tw"><table><tbody><tr><th></th><th>SHA-1</th><th>SHA-256</th><th>SHA-384</th><th>SHA-512</th></tr>
+<tr><td>Message digest size (bits)</td><td>160</td><td>256</td><td>384</td><td><b>512</b></td></tr>
+<tr><td>Message size (bits)</td><td>&lt; 2<sup>64</sup></td><td>&lt; 2<sup>64</sup></td><td>&lt; 2<sup>128</sup></td><td><b>&lt; 2<sup>128</sup></b></td></tr>
+<tr><td>Block size (bits)</td><td>512</td><td>512</td><td>1024</td><td><b>1024</b></td></tr>
+<tr><td>Word size (bits)</td><td>32</td><td>32</td><td>64</td><td><b>64</b></td></tr>
+<tr><td>Number of steps (rounds)</td><td>80</td><td>64</td><td>80</td><td><b>80</b></td></tr></tbody></table></div>
+<p class="small"><span class="src s-sb">Stallings Table 11.3</span> (SHA-224 also exists: 224-bit digest). SHA-384 is SHA-512 with different IV, truncated to 384 bits <span class="src s-extra">Extra</span>.</p>
+{{fig:fig-sha-overall}}
+
+<h4 id="t5a">The five steps</h4>
+<p><b>Step 1 · Append padding bits.</b> The message is padded so that its length is congruent to <b>896 modulo 1024</b> (length ≡ 896 mod 1024). Padding is <b>always</b> added, even if the message already has the right length, so the number of padding bits is between <b>1 and 1024</b>. The padding is a single 1 bit followed by as many 0 bits as needed.</p>
+<p><b>Step 2 · Append length.</b> A block of <b>128 bits</b> is appended. It is an unsigned 128-bit integer (most significant byte first) holding the length of the original message in bits (before padding). Now the total length is a multiple of 1024 bits, i.e. N blocks of 1024 bits: M<sub>1</sub>, M<sub>2</sub>, …, M<sub>N</sub>.</p>
+<p><b>Step 3 · Initialise the hash buffer.</b> A 512-bit buffer holds intermediate and final results. It is eight 64-bit registers <b>a, b, c, d, e, f, g, h</b>. They are set to fixed 64-bit values: the first 64 bits of the fractional parts of the square roots of the first eight primes (2, 3, 5, 7, 11, 13, 17, 19):</p>
+<div class="tw"><table><tbody><tr><th>a</th><th>b</th><th>c</th><th>d</th></tr>
+<tr><td>6A09E667F3BCC908</td><td>BB67AE8584CAA73B</td><td>3C6EF372FE94F82B</td><td>A54FF53A5F1D36F1</td></tr>
+<tr><th>e</th><th>f</th><th>g</th><th>h</th></tr>
+<tr><td>510E527FADE682D1</td><td>9B05688C2B3E6C1F</td><td>1F83D9ABFB41BD6B</td><td>5BE0CD19137E2179</td></tr></tbody></table></div>
+<p><b>Step 4 · Process the message in 1024-bit (128-word) blocks.</b> The heart of the algorithm is a module F of <b>80 rounds</b> (next two figures). Each round takes the 512-bit buffer abcdefgh, updates it, uses a 64-bit word W<sub>t</sub> derived from the current block and an additive constant K<sub>t</sub>. After round 79 the output is added word by word, modulo 2<sup>64</sup>, to the input H<sub>i−1</sub> to give H<sub>i</sub>.</p>
+<p><b>Step 5 · Output.</b> After all N blocks, the output of the N-th stage is the 512-bit message digest.</p>
+$$H_0=IV,\qquad H_i=H_{i-1}\;+_{64}\;\text{abcdefgh}_i,\qquad MD=H_N$$
+
+<h4 id="t5b">Processing one 1024-bit block (module F)</h4>
+{{fig:fig-sha-block}}
+<ul><li><b>Inputs to F:</b> the current block M<sub>i</sub> (expanded into W<sub>0</sub> … W<sub>79</sub>), the 512-bit buffer H<sub>i−1</sub> (a to h), and the constants K<sub>0</sub> … K<sub>79</sub>.</li>
+<li><b>K<sub>t</sub> (80 constants):</b> the first 64 bits of the fractional parts of the cube roots of the first 80 primes. K<sub>0</sub> = 428A2F98D728AE22 and K<sub>79</sub> = 6C44198C4A475817. They "randomise" the 64-bit patterns and remove any regularity in the input.</li>
+<li><b>Feed-forward:</b> the final addition of H<sub>i−1</sub> makes the compression one-way (without it, the 80 rounds could be run backwards).</li>
+<li>Every bit of the output depends on every bit of the input, so even similar messages give very different digests.</li></ul>
+
+<h4 id="t5c">The round function and the message schedule</h4>
+{{fig:fig-sha-round}}
+<p>In each round t (0 to 79) the registers are updated as follows. Only <b>a</b> and <b>e</b> get new values; the others just shift one place.</p>
+$$T_1 = h + \mathrm{Ch}(e,f,g) + \Sigma_1(e) + W_t + K_t,\qquad T_2 = \Sigma_0(a)+\mathrm{Maj}(a,b,c)$$
+$$h\leftarrow g,\; g\leftarrow f,\; f\leftarrow e,\; e\leftarrow d+T_1,\; d\leftarrow c,\; c\leftarrow b,\; b\leftarrow a,\; a\leftarrow T_1+T_2$$
+<div class="tw"><table><tbody><tr><th>Function</th><th>Definition (all on 64-bit words)</th><th>Plain meaning</th></tr>
+<tr><td>Ch(e, f, g)</td><td>(e AND f) ⊕ (NOT e AND g)</td><td>"Choose": where e is 1 take f, else take g</td></tr>
+<tr><td>Maj(a, b, c)</td><td>(a AND b) ⊕ (a AND c) ⊕ (b AND c)</td><td>"Majority": each bit is the majority of a, b, c</td></tr>
+<tr><td>Σ<sub>0</sub>(a)</td><td>ROTR<sup>28</sup>(a) ⊕ ROTR<sup>34</sup>(a) ⊕ ROTR<sup>39</sup>(a)</td><td>Three rotations XORed</td></tr>
+<tr><td>Σ<sub>1</sub>(e)</td><td>ROTR<sup>14</sup>(e) ⊕ ROTR<sup>18</sup>(e) ⊕ ROTR<sup>41</sup>(e)</td><td>Three rotations XORed</td></tr>
+<tr><td>σ<sub>0</sub>(x)</td><td>ROTR<sup>1</sup>(x) ⊕ ROTR<sup>8</sup>(x) ⊕ SHR<sup>7</sup>(x)</td><td>Used in the message schedule</td></tr>
+<tr><td>σ<sub>1</sub>(x)</td><td>ROTR<sup>19</sup>(x) ⊕ ROTR<sup>61</sup>(x) ⊕ SHR<sup>6</sup>(x)</td><td>Used in the message schedule</td></tr></tbody></table></div>
+<p>ROTR<sup>n</sup> is a circular right rotation by n bits; SHR<sup>n</sup> is a right shift by n bits (zeros come in); all additions are modulo 2<sup>64</sup>.</p>
+<p><b>Message schedule (how W<sub>t</sub> is made).</b> The 1024-bit block is 16 words. W<sub>0</sub> … W<sub>15</sub> are those 16 words directly. The remaining 64 words are made by mixing earlier ones:</p>
+$$W_t=\begin{cases}M_t^{(i)} & 0\le t\le 15\\ \sigma_1(W_{t-2})+W_{t-7}+\sigma_0(W_{t-15})+W_{t-16} & 16\le t\le 79\end{cases}$$
+<div class="box ex"><span class="tag">A real run: SHA-512("abc")</span><p>Message "abc" is 24 bits, so one block: 61 62 63, then 80 (the 1 bit), zeros, and the length 24 = 0x18 at the end. So W<sub>0</sub> = 6162638000000000, W<sub>15</sub> = 0000000000000018, all others W<sub>1</sub> to W<sub>14</sub> are 0. Worked in N4 with the first round computed.</p></div>
+<div class="box warn"><span class="tag">Common slip</span><p>The condition is length ≡ 896 mod <b>1024</b> (not 512; that is SHA-1/256). The appended length field is <b>128</b> bits. A message of exactly 896 bits still gets a full extra 1024 bits of padding (and so 2 blocks).</p></div>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Pad, Length, Init, Rounds, Output: <b>PLIRO</b>, like a pilot who always pads the paperwork."<br>✅ <b>Clean shortcut:</b> 896 + 128 = 1024. Digest 512, block 1024, 80 rounds, word 64.</p></div>
+
+<h3 id="t6">3.6 Message authentication requirements</h3>
+<p><span class="src s-notes">Slides U3 18–19</span> <span class="src s-sb">Stallings §12.1</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>Message authentication</b> is a mechanism or service used to verify the integrity of a message: the data received are exactly as sent (no modification, insertion, deletion or replay) and the claimed sender is genuine. The requirements arise from the following attacks on communication across a network.</p></div>
+<div class="tw"><table><tbody><tr><th>#</th><th>Attack</th><th>Meaning</th><th>Dealt with by</th></tr>
+<tr><td>1</td><td>Disclosure</td><td>Release of message contents to anyone without the right cryptographic key.</td><td rowspan="2">Message <b>confidentiality</b> (encryption)</td></tr>
+<tr><td>2</td><td>Traffic analysis</td><td>Finding the pattern of traffic: frequency, duration, number and length of messages between parties.</td></tr>
+<tr><td>3</td><td>Masquerade</td><td>Inserting messages from a fraudulent source, or a false acknowledgement of receipt/non-receipt.</td><td rowspan="4">Message <b>authentication</b> (hash, MAC, encryption)</td></tr>
+<tr><td>4</td><td>Content modification</td><td>Changing the contents: insertion, deletion, transposition, modification.</td></tr>
+<tr><td>5</td><td>Sequence modification</td><td>Changing the order of messages: insertion, deletion, reordering.</td></tr>
+<tr><td>6</td><td>Timing modification</td><td>Delay or replay of messages or of a whole session.</td></tr>
+<tr><td>7</td><td>Source repudiation</td><td>The sender denies having sent a message.</td><td><b>Digital signature</b></td></tr>
+<tr><td>8</td><td>Destination repudiation</td><td>The receiver denies having received a message.</td><td>Digital signature + a protocol (e.g. signed receipts)</td></tr></tbody></table></div>
+<ul><li>A digital signature also counters some or all of attacks 3 to 6.</li>
+<li>Sequence numbers and timestamps defend against sequence and timing modification (replay); a MAC covering the sequence number stops an attacker from altering it.</li></ul>
+<div class="box ex"><span class="tag">Example</span><p>UPI: an attacker who changes ₹500 to ₹5000 (content modification), who resends yesterday's valid request (timing/replay), or who pretends to be the merchant (masquerade) is stopped by message authentication. A customer who later says "I never paid" (source repudiation) needs a digital signature.</p></div>
+
+<h3 id="t7">3.7 Message authentication functions</h3>
+<p><span class="src s-notes">Slides U3 20</span> <span class="src s-sb">Stallings §12.1</span></p>
+<p>Any authentication or signature mechanism has <b>two levels</b>: a <b>lower-level function</b> that produces an authenticator (a value used to authenticate a message), and a <b>higher-level protocol</b> that uses it so the receiver can verify authenticity. Three types of function can produce the authenticator:</p>
+<div class="tw"><table><tbody><tr><th>Function</th><th>Authenticator</th><th>Notes</th></tr>
+<tr><td><b>Message encryption</b></td><td>The ciphertext of the entire message</td><td>Symmetric: if the plaintext has recognisable structure, only the key-holder could produce it, so it authenticates and gives confidentiality. Public-key: E(PUb, M) gives confidentiality only; E(PRa, M) gives authentication and signature (but not confidentiality); both together give all three but cost two public-key operations.</td></tr>
+<tr><td><b>Message authentication code (MAC)</b></td><td>A fixed-length value C(K, M), a function of the message and a secret key</td><td>No encryption needed; M may stay readable. The most common method.</td></tr>
+<tr><td><b>Hash function</b></td><td>A fixed-length hash H(M) that maps a message of any length</td><td>Alone it is not secret, so it must be protected (encrypted) or keyed: this gives the six methods of 3.3.</td></tr></tbody></table></div>
+
+<h3 id="t8">3.8 Message authentication code (MAC)</h3>
+<p><span class="src s-notes">Slides U3 21–24</span> <span class="src s-sb">Stallings §12.1</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A <b>MAC</b> (cryptographic checksum) is a small fixed-size block of data generated by a secret key and appended to the message: <b>MAC = C(K, M)</b>, where M is the input message, C the MAC function, K the shared secret key and MAC the message authentication code. The parties A and B share K.</p></div>
+<ol><li>A computes MAC = C(K, M) and sends M ‖ MAC to B.</li>
+<li>B performs the same calculation on the received message with the same key to get a new MAC.</li>
+<li>B compares the received MAC with the calculated MAC.</li></ol>
+<p>If they match, then (i) the message was not altered (any change gives a different MAC), (ii) the message is from the claimed sender (nobody else has K), and (iii) if the message carries a sequence number, the sequence is correct (an attacker cannot alter the number without breaking the MAC).</p>
+<ul><li><b>MAC vs encryption.</b> The MAC function is like encryption, but it need <b>not be reversible</b>. It is a <b>many-to-one</b> function: its domain is messages of any length, its range is all possible MACs and keys.</li>
+<li><b>MAC requirements</b> <span class="src s-sb">Stallings §12.1</span>: (1) given M and C(K, M), it is infeasible to find another message M' with the same MAC; (2) MACs should be uniformly distributed; (3) the MAC should depend equally on every bit of the message.</li>
+<li><b>Uses.</b> Authenticating messages without hiding them (e.g. a broadcast where only some receivers check), authenticating one message of many in a stream, authenticating programs and files, and the integrity part of TLS and IPsec <span class="src s-extra">Extra</span>.</li></ul>

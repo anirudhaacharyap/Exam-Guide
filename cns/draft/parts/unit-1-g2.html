@@ -1,0 +1,64 @@
+<h3 id="d4">D4 · Cipher questions</h3>
+<div class="card" id="p26-1b"><div class="q"><span class="meta">PYQ Jan 2026 · 22AMG73 · Unit I Q1b · 6 marks · CO 1:3</span><span class="wording">"Apply the Playfair cipher algorithm to encrypt the message "SMART LEARN" using the key "CYBERNET". Construct the 5x5 matrix based on the given keyword and explain the rules applied at each step of the encryption process."</span></div><div class="dup">🔁 Fully worked in <a href="#N1">N1</a>. Answer: <b>MOFBFHBDCF</b>.</div></div>
+<div class="card" id="p26-1c"><div class="q"><span class="meta">PYQ Jan 2026 · 22AMG73 · Unit I Q1c · 6 marks · CO 1:3</span><span class="wording">"Apply the Vigenere Cipher to encrypt the message "skills are valued" using the keyword "crypro" and show all steps of your encryption process."</span></div><div class="dup">🔁 Fully worked in <a href="#N2">N2</a>. Answer: <b>UBGACGCICKRZWVB</b>.</div></div>
+<div class="card" id="p26-2b"><div class="q"><span class="meta">PYQ Jan 2026 · 22AMG73 · Unit I Q2b · 6 marks · CO 1:3</span><span class="wording">"Apply the Hill Cipher technique to deduce the encryption key by breaking the 2x2 Hill Cipher with the plaintext-ciphertext pair (ATTACK, FKMFIO). Outline the calculations."</span></div><div class="dup">🔁 Fully worked in <a href="#N3">N3</a>. Answer: $K = \begin{bmatrix}2&3\\3&6\end{bmatrix}$.</div></div>
+<div class="card" id="p26-2c"><div class="q"><span class="meta">PYQ Jan 2026 · 22AMG73 · Unit I Q2c · 6 marks · CO 1:3</span><span class="wording">"Apply the Rail Fence Cipher with a depth of 3 to encrypt the message "educate the young mind", showing all steps of your encryption process. Identify the approach used for decrypting the ciphertext to get the plaintext."</span></div><div class="dup">🔁 Fully worked in <a href="#N4">N4</a>. Answer: <b>EAHUIDCTTEONMNUEYGD</b>.</div></div>
+
+<div class="card" id="qb-11"><div class="q"><span class="meta">Question bank · Q11</span><span class="wording">"Briefly define Caesar cipher with an example."</span></div>
+<div class="ans">
+<p><b>Definition (2 marks).</b> The earliest and simplest substitution cipher: each letter is replaced by the letter three places further down the alphabet, with Z wrapping to A. The general shift $k$ lies between 1 and 25.</p>
+<p><b>Algorithm (2 marks).</b> With a = 0 … z = 25: encryption $C = (p + k) \bmod 26$; decryption $p = (C - k) \bmod 26$. Classical Caesar uses $k = 3$.</p>
+<p><b>Example (3 marks).</b> <i>meet me after the toga party</i> → <b>PHHW PH DIWHU WKH WRJD SDUWB</b> (full working in <a href="#N5">N5</a>).</p>
+<p><b>Cryptanalysis (3 marks).</b> Brute force over the 25 keys; the plaintext leaps out because the algorithms are known, only 25 keys exist and the plaintext language is recognisable.</p>
+<p class="small">Total: 10 marks (for a short answer, use the first three parts).</p></div></div>
+
+<div class="card" id="qb-12"><div class="q"><span class="meta">Question bank · Q12</span><span class="wording">"Describe in detail the Playfair cipher. Encrypt the plaintext RENAISSANCE using the key NITTE."</span></div>
+<div class="ans">
+<p><b>Description (4 marks).</b> The best-known multiple-letter cipher. It treats <b>digrams</b> as units and uses a <b>5×5 matrix</b> built from a keyword (letters of the keyword without repeats, then the rest of the alphabet; I and J share a cell). Rules: (1) a doubled letter in a pair gets a filler X between; (2) <b>same row</b>: take the letter on the right; (3) <b>same column</b>: the letter below; (4) otherwise <b>rectangle</b>: swap columns. Strength: 676 digrams instead of 26 letters, so frequency analysis is much harder. The British Army used it in World War I.</p>
+<p><b>Matrix (1 mark).</b> Key NITTE gives N I T E, then the alphabet:</p>
+<div class="tw"><table><tbody><tr><td><b>N</b></td><td><b>I/J</b></td><td><b>T</b></td><td><b>E</b></td><td>A</td></tr><tr><td>B</td><td>C</td><td>D</td><td>F</td><td>G</td></tr><tr><td>H</td><td>K</td><td>L</td><td>M</td><td>O</td></tr><tr><td>P</td><td>Q</td><td>R</td><td>S</td><td>U</td></tr><tr><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr></tbody></table></div>
+<p><b>Pairs and encryption (4 marks).</b> RENAISSANCE → RE NA IS SA NC EX. RE → ST (rectangle), NA → IN (same row), IS → EQ, SA → UE, NC → IB, EX → TY (all rectangle). The pair-by-pair table with positions is in <a href="#N6">N6</a>.</p>
+<p><b>Final answer (1 mark).</b> Ciphertext = <b>STINEQUEIBTY</b>.</p>
+<p class="small">Total: 10 marks.</p></div></div>
+
+<div class="card" id="qb-13"><div class="q"><span class="meta">Question bank · Q13</span><span class="wording">"Describe in detail the Playfair cipher. Encrypt the plaintext NITTE MEENAKSHI INSTITUTE OF TECHNOLOGY using the key YELAHANKA."</span></div>
+<div class="ans">
+<p><b>Description (4 marks).</b> As in <a href="#qb-12">Q12</a> (matrix from the keyword, X between doubled letters and at the end, row/column/rectangle rules, strength of 676 digrams).</p>
+<p><b>Matrix and pairs (2 marks).</b> Key YELAHANKA → Y E L A H N K B C D F G I/J M O P Q R S T U V W X Z. Pairs: NI TX TE ME EN AK SH IX IN ST IT UT EO FT EC HN OL OG YX.</p>
+<p><b>Encryption (3 marks).</b> The 19 pairs encrypt to BF SZ QH GA YK EC TA MW FB TP OR ZP HG OP AK YD IH FI AU (table in <a href="#N7">N7</a>).</p>
+<p><b>Final answer (1 mark).</b> <b>BFSZQHGAYKECTAMWFBTPORZPHGOPAKYDIHFIAU</b>.</p>
+<p class="small">Total: 10 marks.</p></div></div>
+
+<div class="card" id="qb-14"><div class="q"><span class="meta">Question bank · Q14</span><span class="wording">"Describe the technique of Hill cipher. Encrypt the plaintext PAY MORE MONEY using the key K."</span></div>
+<div class="ans">
+<p><b>Description (4 marks).</b> Invented by Lester Hill (1929). A multi-letter cipher: $m$ plaintext letters are replaced by $m$ ciphertext letters using $m$ linear equations, mod 26. $C = PK \bmod 26$ and $P = CK^{-1} \bmod 26$, where $K$ is an $m \times m$ matrix invertible mod 26 ($\gcd(\det K, 26) = 1$). $K^{-1} = (\det K)^{-1}\operatorname{adj}K$. It hides single-letter frequencies completely, but a known-plaintext attack with $m$ blocks finds $K = X^{-1}Y$.</p>
+<p><b>Key and blocks (1 mark).</b> $K = \begin{bmatrix}17&17&5\\21&18&21\\2&2&19\end{bmatrix}$ (the key in your notes); PAYMOREMONEY → PAY MOR EMO NEY.</p>
+<p><b>Encryption (4 marks).</b> PAY = [15 0 24] → [303 303 531] ≡ [17 17 11] = RRL; MOR → MWB; EMO → KAS; NEY → PDH. Full table and decryption with $K^{-1}$ in <a href="#N8">N8</a>.</p>
+<p><b>Final answer (1 mark).</b> Ciphertext = <b>RRLMWBKASPDH</b>.</p>
+<p class="small">Total: 10 marks.</p></div></div>
+
+<div class="card" id="qb-15"><div class="q"><span class="meta">Question bank · Q15</span><span class="wording">"Describe the technique of Hill cipher. Encrypt the message MEET ME AT USUAL PLACE using the key K = [[9, 4], [5, 7]]."</span></div>
+<div class="ans">
+<p><b>Description (4 marks).</b> As in <a href="#qb-14">Q14</a>.</p>
+<p><b>Key check (1 mark).</b> $\det K = 63 - 20 = 43 \equiv 17 \pmod{26}$, $\gcd(17, 26) = 1$, so $K$ is valid ($K^{-1} = \begin{bmatrix}5&12\\15&25\end{bmatrix}$).</p>
+<p><b>Encryption (4 marks).</b> Digrams ME ET ME AT US UA LP LA CE: $(c_1, c_2) = (9p_1 + 5p_2,\ 4p_1 + 7p_2)$ mod 26 gives YY BT YY RD KY YC ST VS MK (table in <a href="#N9">N9</a>).</p>
+<p><b>Final answer (1 mark).</b> <b>YYBTYYRDKYYCSTVSMK</b>.</p>
+<p class="small">Total: 10 marks.</p></div></div>
+
+<div class="card" id="qb-16"><div class="q"><span class="meta">Question bank · Q16</span><span class="wording">"Describe in detail the Vigenère and Vernam cipher with an example for each."</span></div>
+<div class="ans">
+<p><b>Polyalphabetic idea (1 mark).</b> Use different monoalphabetic substitutions as the message proceeds; a key decides which one is used for each letter.</p>
+<p><b>Vigenère: description and formula (2 marks).</b> The 26 Caesar ciphers with shifts 0 to 25; $C_i = (p_i + k_{i \bmod m}) \bmod 26$, $p_i = (C_i - k_{i \bmod m}) \bmod 26$, with the keyword repeated.</p>
+<p><b>Vigenère example (2 marks).</b> Key deceptive, plaintext wearediscoveredsaveyourself → <b>ZICVTWQNGRZGVTWAVZHCQYGLMGJ</b> ($w + d = 22 + 3 = 25 = Z$). Strength: letter frequencies flattened; weakness: the repeated key shows as repeated groups (VTW), which gives the key length (Kasiski). Working: <a href="#N10">N10</a>.</p>
+<p><b>Vernam: description (2 marks).</b> Gilbert Vernam (AT&amp;T, 1918) works on bits: $c_i = p_i \oplus k_i$, $p_i = c_i \oplus k_i$. The original tape key repeated, so it was a long Vigenère; Mauborgne's improvement, a random key as long as the message used once, is the one-time pad, which is unconditionally secure. Drawbacks: producing and distributing the random key.</p>
+<p><b>Vernam example (2 marks).</b> H = 01001000, key 10110010 → ciphertext <b>11111010</b>; XOR with the key again gives 01001000 = H (<a href="#N11">N11</a>).</p>
+<p><b>Conclusion (1 mark).</b> Vigenère improves on monoalphabetic ciphers but still leaks key length; Vernam removes the repetition.</p>
+<p class="small">Total: 10 marks.</p></div></div>
+
+<div class="card" id="qb-17"><div class="q"><span class="meta">Question bank · Q17</span><span class="wording">"Describe in detail the transposition techniques. Analyze how double transposition is difficult to cryptanalyze with an example."</span></div>
+<div class="ans">
+<p><b>Definition (1 mark).</b> A transposition cipher permutes the plaintext letters; the letters themselves do not change, so letter frequencies are unchanged.</p>
+<p><b>Rail fence (2 marks).</b> Write the plaintext as diagonals (zig-zag) and read the rows. Depth 2 on <i>meet me after the toga party</i> gives <b>MEMATRHTGPRYETEFETEOAAT</b>. The key is only the depth, so it is trivial to break.</p>
+<p><b>Row transposition (3 marks).</b> Write the message in a rectangle by rows, read by columns in the order of the key. Key 4312567 on <i>attack postponed until two am</i> (padded XYZ) gives <b>TTNAAPTMTSUOAODWCOIXKNLYPETZ</b>. Breakable by laying the ciphertext out in a matrix and using digram and trigram frequencies.</p>
+<p><b>Double transposition (4 marks).</b> Apply the same transposition twice. Second pass on the ciphertext above gives <b>NSCYAUOPTTWLTMDNAOIEPAXTTOKZ</b>. Position order after one pass: 03, 10, 17, 24, 04, 11 … (regular); after two passes: 17, 09, 05, 27, 24, 16, 12, 07 … (no simple pattern). Neighbouring letters no longer come from neighbouring columns, so digram tables fail and the key cannot be found column by column. Full working: <a href="#N12">N12</a>.</p>
+<p class="small">Total: 10 marks.</p></div></div>

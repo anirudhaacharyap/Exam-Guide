@@ -7,6 +7,11 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
+  // Which subject this page belongs to: RL lives at the root (keys rl:*), others under /<subject>/ (keys <subject>:*).
+  const SUBJ = document.body.dataset.subject || 'rl';
+  const NS = SUBJ + ':';
+  const BASE = SUBJ === 'rl' ? '' : '/' + SUBJ;
+  const HOME = '/' + SUBJ + '/';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,7 +37,7 @@
 
     async function load() {
       if (index) return;
-      const res = await fetch('/search-index.json');
+      const res = await fetch(BASE + '/search-index.json');
       const data = await res.json();
       index = data; vocab = new Set();
       for (const d of data.docs) {
@@ -112,7 +117,7 @@
         const unit = index.units.find((x) => x.n === u);
         html += `<li class="sr-group" role="presentation"><span class="bullet" style="--line:${LINE[u]}">${u}</span>Unit ${u} · ${esc(unit.t)}</li>`;
         for (const { d } of rs) {
-          const href = `/unit-${u}/#${encodeURIComponent(d.a || d.s)}`;
+          const href = `${BASE}/unit-${u}/#${encodeURIComponent(d.a || d.s)}`;
           const where = unit.s[d.s] && unit.s[d.s] !== d.t ? unit.s[d.s] : '';
           html += `<li class="sr-item" role="presentation"><a role="option" href="${href}" style="--sr-line:${LINE[u]}" data-terms="${esc(terms.join(' '))}"><span class="sr-title">${esc(d.t)}</span>${where ? `<span class="sr-where">${esc(where)}</span>` : ''}<span class="sr-snip">${snippet(d, terms)}</span></a></li>`;
         }
@@ -144,7 +149,7 @@
       });
       list.addEventListener('click', (e) => {
         const a = e.target.closest('a'); if (!a) return;
-        try { sessionStorage.setItem('rl:hit', a.dataset.terms || ''); } catch {}
+        try { sessionStorage.setItem(NS + 'hit', a.dataset.terms || ''); } catch {}
         close();
       });
       dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
@@ -157,9 +162,9 @@
     const b = e.target.closest('[data-action]'); if (!b) return;
     const a = b.dataset.action;
     if (a === 'search') Search.open();
-    else if (a === 'exam') { store.set('rl:exam', !EXAM); location.reload(); }
+    else if (a === 'exam') { store.set(NS + 'exam', !EXAM); location.reload(); }
   });
-  const EXAM = !!store.get('rl:exam', false);
+  const EXAM = !!store.get(NS + 'exam', false);
   document.body.classList.toggle('exam-on', EXAM);
   $$('[data-action="exam"]').forEach((b) => { b.setAttribute('aria-pressed', String(EXAM)); b.title = EXAM ? 'Exam Mode is on: click to show every station' : 'Exam Mode: show only what to study for the exam'; });
   document.addEventListener('keydown', (e) => {
@@ -170,7 +175,7 @@
   /* ---------------- checklists (same storage keys as the original guide) ---------------- */
   function bindChecklists(root, unitOf) {
     $$('.check input[data-k]', root).forEach((cb) => {
-      const k = `rl-u${unitOf(cb)}-${cb.dataset.k}`;
+      const k = `${SUBJ}-u${unitOf(cb)}-${cb.dataset.k}`;
       try { cb.checked = localStorage.getItem(k) === '1'; } catch {}
       cb.addEventListener('change', () => { try { localStorage.setItem(k, cb.checked ? '1' : '0'); } catch {} });
     });
@@ -192,13 +197,14 @@
 
   /* ---------------- landing ---------------- */
   function initSubjects() {
-    // RL progress: one dot per unit, filled when every station of the unit is done.
-    $$('.subject-row[data-subject="rl"]').forEach((row) => {
+    // Each subject row: one dot per unit, filled when every station of the unit is done.
+    $$('.subject-row[data-subject]').forEach((row) => {
+      const ns = row.dataset.subject + ':';
       let count = 0;
       $$('.st', row).forEach((st) => {
-        const n = st.dataset.unit, c = store.get(`rl:done:u${n}`, []).length;
+        const n = st.dataset.unit, c = store.get(`${ns}done:u${n}`, []).length;
         count += c;
-        st.classList.toggle('done', c >= Number(st.dataset.total) || !!store.get(`rl:cleared:u${n}`, false));
+        st.classList.toggle('done', c >= Number(st.dataset.total) || !!store.get(`${ns}cleared:u${n}`, false));
       });
       $('[data-done]', row).textContent = count;
       $('.route-fill', row).style.transform = `scaleX(${Math.min(1, count / Number(row.dataset.total))})`;
@@ -222,10 +228,10 @@
       tick(); setInterval(tick, 30e3);
     }
     // Progress on each line
-    const last = store.get('rl:last', null);
+    const last = store.get(NS + 'last', null);
     $$('.line-row[data-unit]').forEach((row) => {
       const n = row.dataset.unit;
-      const done = new Set(store.get(`rl:done:u${n}`, []));
+      const done = new Set(store.get(`${NS}done:u${n}`, []));
       let count = 0;
       $$('.st', row).forEach((st) => {
         const ids = st.dataset.ids.split(' ');
@@ -235,11 +241,11 @@
       });
       $('[data-done]', row).textContent = count;
       $('.route-fill', row).style.transform = `scaleX(${count / Number(row.dataset.total)})`;
-      if (store.get(`rl:cleared:u${n}`, false)) row.classList.add('cleared');
+      if (store.get(`${NS}cleared:u${n}`, false)) row.classList.add('cleared');
     });
     const storyRow = $('.line-row[data-story]');
     if (storyRow) {
-      const read = new Set(store.get('rl:story:read', []));
+      const read = new Set(store.get(NS + 'story:read', []));
       $$('.st', storyRow).forEach((st) => {
         const ids = st.dataset.ids.split(' ');
         st.classList.toggle('done', ids.every((id) => read.has(id)));
@@ -257,14 +263,14 @@
       r.hidden = false;
     } else if (last && $(`.line-row[data-unit="${last.u}"]`)) {
       const r = $('#resume');
-      r.href = `/unit-${last.u}/#${encodeURIComponent(last.s)}`;
+      r.href = `${BASE}/unit-${last.u}/#${encodeURIComponent(last.s)}`;
       r.style.setProperty('--line', LINE[last.u]);
       r.style.setProperty('--line-ink', LINE[last.u]);
       $('#resume-text').textContent = `Unit ${last.u} · ${last.title}`;
       r.hidden = false;
     }
     // Quiz row: how far you have got
-    const qz = store.get('rl:quiz', null), qRow = $('.tool-row[data-quiz]');
+    const qz = store.get(NS + 'quiz', null), qRow = $('.tool-row[data-quiz]');
     if (qz && qRow && qz.st) {
       const all = Object.values(qz.st), seen = all.length, again = all.filter((x) => x.m).length;
       if (seen) $('.line-sub', qRow).textContent = seen + ' answered · ' + (again ? again + ' to revisit' : 'nothing to revisit');
@@ -285,7 +291,7 @@
   function initStory() {
     const stops = $$('.sstop');
     const total = stops.length;
-    const read = new Set(store.get('rl:story:read', []));
+    const read = new Set(store.get(NS + 'story:read', []));
     const paint = () => {
       stops.forEach((s) => s.classList.toggle('read', read.has(s.id)));
       $('#story-count').textContent = read.size;
@@ -293,7 +299,7 @@
     };
     paint();
     // Resume: offer the saved place instead of jumping there without asking.
-    const pos = store.get('rl:story:pos', null);
+    const pos = store.get(NS + 'story:pos', null);
     const btn = $('#story-continue');
     if (pos && !location.hash && document.getElementById(pos) && pos !== stops[0].id) {
       const el = document.getElementById(pos);
@@ -312,8 +318,8 @@
         if (current) seen.set(current.id, (seen.get(current.id) || 0) + (now - since));
         current = at; since = now;
         if (at) {
-          store.set('rl:story:pos', at.id);
-          store.set('rl:last', { u: 'story', s: at.id, title: $('h3', at).lastChild.textContent, t: Date.now() });
+          store.set(NS + 'story:pos', at.id);
+          store.set(NS + 'last', { u: 'story', s: at.id, title: $('h3', at).lastChild.textContent, t: Date.now() });
           if (!btn.hidden && at.id === pos) btn.hidden = true;
         }
       }
@@ -321,7 +327,7 @@
         if (read.has(s.id)) continue;
         const r = s.getBoundingClientRect();
         const dwell = (seen.get(s.id) || 0) + (s === current ? now - since : 0);
-        if (r.bottom <= innerHeight && dwell > 6000) { read.add(s.id); store.set('rl:story:read', [...read]); paint(); }
+        if (r.bottom <= innerHeight && dwell > 6000) { read.add(s.id); store.set(NS + 'story:read', [...read]); paint(); }
       }
     }
     let raf = 0;
@@ -341,7 +347,7 @@
     const nextOf = (s) => ALL.slice(s.i + 1).find(vis);
     const prevOf = (s) => ALL.slice(0, s.i).reverse().find(vis);
     const startFrom = (id) => { const s = id && byId.get(id); if (!s) return stops[0].id; return vis(s) ? id : (nextOf(s) || stops[0]).id; };
-    const DONE_KEY = `rl:done:u${U}`;
+    const DONE_KEY = `${NS}done:u${U}`;
     const done = new Set(store.get(DONE_KEY, []));
     const main = $('#main'), ns = $('#nextstop'), rail = $('#rail'), railList = $('#rail-list'), railTrack = $('#rail-track');
     let cur = null, shownAt = 0, nsVisible = false, doneTimer = 0;
@@ -400,10 +406,10 @@
     }
     document.addEventListener('click', (e) => { if (rail.classList.contains('open') && !rail.contains(e.target) && e.target !== mobileBtn && !mobileBtn.contains(e.target)) closeRail(); });
     // Hint (first few visits) that the index lives on the left edge: the route lights up and names itself.
-    const hints = Number(store.get('rl:railhint', 0)) || 0;
+    const hints = Number(store.get(NS + 'railhint', 0)) || 0;
     if (hints < 3 && innerWidth > 900) {
       setTimeout(() => { if (!rail.classList.contains('open')) rail.classList.add('hint'); setTimeout(() => rail.classList.remove('hint'), 2600); }, 700);
-      store.set('rl:railhint', hints + 1);
+      store.set(NS + 'railhint', hints + 1);
     }
     // Mobile: tuck the index pill while scrolling down.
     let lastY = scrollY;
@@ -454,7 +460,7 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
     }
     function maybeTerminus(force) {
       if (stops.some((x) => !done.has(x.id))) return;
-      const CK = EXAM ? `rl:cleared:exam:u${U}` : `rl:cleared:u${U}`;
+      const CK = EXAM ? `${NS}cleared:exam:u${U}` : `${NS}cleared:u${U}`;
       if (!force && store.get(CK, false)) return;
       store.set(CK, true);
       showTerminus();
@@ -480,8 +486,8 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
           ? '<b>Outside Exam Mode.</b> You opened a station that Exam Mode skips. Continue takes you to the next Exam Mode station. <button type="button" data-action="exam">Show every station</button>'
           : `<b>Exam Mode is on.</b> Showing ${stops.length} of ${ALL.length} stations: the concepts, worked numericals, quick revision and the exam forecast. <button type="button" data-action="exam">Turn off</button>`;
         document.title = `${s.title} · Unit ${U} · RL`;
-        store.set(`rl:pos:u${U}`, id);
-        store.set('rl:last', { u: U, s: id, title: s.title, t: Date.now() });
+        store.set(`${NS}pos:u${U}`, id);
+        store.set(NS + 'last', { u: U, s: id, title: s.title, t: Date.now() });
       }
       if (anchor) {
         const el = document.getElementById(anchor);
@@ -492,8 +498,8 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
     }
     function resolve(hash) {
       const h = decodeURIComponent(hash.replace(/^#/, ''));
-      if (!h) return { id: startFrom(store.get(`rl:pos:u${U}`, null)) };
-      if (h === 'deck') return { id: cur || store.get(`rl:pos:u${U}`, null) || stops[0].id, deck: true };
+      if (!h) return { id: startFrom(store.get(`${NS}pos:u${U}`, null)) };
+      if (h === 'deck') return { id: cur || store.get(`${NS}pos:u${U}`, null) || stops[0].id, deck: true };
       if (byId.has(h)) return { id: h };
       const el = document.getElementById(h);
       const art = el && el.closest('.stop');
@@ -512,7 +518,7 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
     /* --- search hit highlight --- */
     function highlightHits(id) {
       let terms = '';
-      try { terms = sessionStorage.getItem('rl:hit') || ''; sessionStorage.removeItem('rl:hit'); } catch {}
+      try { terms = sessionStorage.getItem(NS + 'hit') || ''; sessionStorage.removeItem(NS + 'hit'); } catch {}
       if (!terms || !window.CSS || !CSS.highlights || typeof Highlight === 'undefined') return;
       const list = terms.split(' ').filter((t) => t.length > 1);
       const art = $(`#stop-${CSS.escape(id)}`);
@@ -807,7 +813,7 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
   <div class="ticket-tear" aria-hidden="true"></div>
   <div class="ticket-body">
     <p class="ticket-line">All ${st.stations} stations on Line ${U} are behind you: ${st.formulas} formulas, ${st.numericals} solved numericals and ${st.pyqs} past-paper answers.</p>
-    <div class="btns"><a class="btn btn-primary" href="/rl/">All lines${ICON_NEXT}</a><button class="btn btn-quiet" type="button" data-t="deck">Test the formulas</button><button class="btn btn-quiet" type="button" data-t="close">Stay here</button></div>
+    <div class="btns"><a class="btn btn-primary" href="${HOME}">All lines${ICON_NEXT}</a><button class="btn btn-quiet" type="button" data-t="deck">Test the formulas</button><button class="btn btn-quiet" type="button" data-t="close">Stay here</button></div>
   </div></div>`;
       t.hidden = false;
       requestAnimationFrame(() => { t.classList.add('show'); $('.ticket', t).focus(); });
@@ -917,12 +923,12 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
   /* ---------------- quiz ---------------- */
   function initQuiz() {
     const card = $('#qz-card'), form = $('#qz-setup'), scoreEl = $('#qz-score'), keysEl = $('#qz-keys');
-    const KEY = 'rl:quiz';
+    const KEY = NS + 'quiz';
     const db = store.get(KEY, { turn: 0, st: {}, opts: null });
     const save = () => store.set(KEY, db);
-    const sess = (() => { try { return JSON.parse(sessionStorage.getItem('rl:quiz:sess')) || {}; } catch { return {}; } })();
+    const sess = (() => { try { return JSON.parse(sessionStorage.getItem(NS + 'quiz:sess')) || {}; } catch { return {}; } })();
     sess.right ??= 0; sess.missed ??= 0;
-    const saveSess = () => { try { sessionStorage.setItem('rl:quiz:sess', JSON.stringify(sess)); } catch {} };
+    const saveSess = () => { try { sessionStorage.setItem(NS + 'quiz:sess', JSON.stringify(sess)); } catch {} };
     let items = [], byK = new Map(), cur = null, phase = 'ask', hintOpen = false;
 
     if (db.opts) {
@@ -988,7 +994,7 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
           : '<button class="btn btn-know" type="button" data-qz="next">Next question ' + ICON_NEXT + '</button>';
       card.innerHTML = '<div class="qz-inner' + (anim && !reduced ? ' in' : '') + '" style="--line:' + LINE[cur.u] + ';--line-ink:' + LINE[cur.u] + '">' + head + q + hint + ans + review + '<div class="qz-actions">' + act + '</div></div>';
       keys();
-      try { sessionStorage.setItem('rl:quiz:cur', JSON.stringify({ k: cur.k, phase })); } catch {}
+      try { sessionStorage.setItem(NS + 'quiz:cur', JSON.stringify({ k: cur.k, phase })); } catch {}
     }
     function next() {
       cur = pick(cur && cur.k); phase = 'ask'; hintOpen = false; render(true);
@@ -1022,11 +1028,11 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
       db.turn = 0; db.st = {}; save(); sess.right = 0; sess.missed = 0; saveSess(); score(); toast('Quiz history cleared');
     });
 
-    fetch('/quiz/items.json?v=' + (document.querySelector('script[src*="app.js"]')?.src.split('v=')[1] || ''))
+    fetch(BASE + '/quiz/items.json?v=' + (document.querySelector('script[src*="app.js"]')?.src.split('v=')[1] || ''))
       .then((r) => r.json())
       .then((data) => {
         items = data; byK = new Map(items.map((x) => [x.k, x]));
-        let back = null; try { back = JSON.parse(sessionStorage.getItem('rl:quiz:cur')); } catch {}
+        let back = null; try { back = JSON.parse(sessionStorage.getItem(NS + 'quiz:cur')); } catch {}
         if (back && byK.has(back.k) && pool().includes(byK.get(back.k))) { cur = byK.get(back.k); phase = back.phase; }
         else cur = pick();
         score(); render(true);
@@ -1039,8 +1045,8 @@ ${next.teaser ? `<p class="ns-teaser">${esc(next.teaser)}</p>` : '<div style="he
     $('#fs-print')?.addEventListener('click', () => print());
     const sc = $('#fs-short');
     if (sc) {
-      sc.checked = store.get('rl:fs:short', true);
-      const apply = () => { document.body.classList.toggle('fs-no-short', !sc.checked); store.set('rl:fs:short', sc.checked); };
+      sc.checked = store.get(NS + 'fs:short', true);
+      const apply = () => { document.body.classList.toggle('fs-no-short', !sc.checked); store.set(NS + 'fs:short', sc.checked); };
       sc.addEventListener('change', apply); apply();
     }
     // Each formula's natural width (in ems) decides how it fits: on screen it takes the full row if it would not

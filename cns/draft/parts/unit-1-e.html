@@ -1,0 +1,74 @@
+<h2 class="sec" id="partB">Part B · Formula reference (F1–F12)</h2>
+<p>Every rule and formula in Unit 1, with symbols, when to use it, conditions and a memory hook. Letters are numbered A = 0 … Z = 25.</p>
+
+<div class="card" id="F1"><h4><span class="pill">F1</span> Caesar cipher <span class="src s-sb">Stallings §3.2</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$C = E(k, p) = (p + k) \bmod 26 \qquad p = D(k, C) = (C - k) \bmod 26$$</div>
+<div class="tw"><table><tbody><tr><th>Symbol</th><th>Meaning</th></tr><tr><td>$p$</td><td>plaintext letter number (a = 0 … z = 25)</td></tr><tr><td>$C$</td><td>ciphertext letter number</td></tr><tr><td>$k$</td><td>shift (key), $1 \le k \le 25$; classical Caesar uses $k = 3$</td></tr></tbody></table></div>
+<p><b>When and why:</b> encrypts or decrypts a shift cipher. To brute-force, try $k = 1 \ldots 25$.</p><p><b>Conditions:</b> work mod 26, so Z + 1 wraps to A.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> Caesar just moved everyone three seats to the right, and the last one fell off the bench onto the first seat.<br>✅ <b>Clean shortcut:</b> add $k$ to encrypt, subtract $k$ to decrypt, wrap at 26.</p></div></div>
+
+<div class="card" id="F2"><h4><span class="pill">F2</span> Brute-force effort <span class="src s-notes">Slides U1</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\text{average tries} = \frac{X}{2} \qquad \text{time} = \frac{X/2}{\text{keys per second}}$$</div>
+<div class="tw"><table><tbody><tr><th>Symbol</th><th>Meaning</th></tr><tr><td>$X$</td><td>number of possible keys (key space)</td></tr><tr><td>$X/2$</td><td>average number of keys tried before success (half the space)</td></tr></tbody></table></div>
+<p><b>When and why:</b> to judge if a cipher is computationally secure. A key of $n$ bits gives $X = 2^n$.</p><p><b>Conditions:</b> the attacker can recognise correct plaintext. The worst case is $X$ tries.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> on average the burglar finds the right key halfway through the bunch, never on the first try.<br>✅ <b>Clean shortcut:</b> average = half the keys.</p></div></div>
+
+<div class="card" id="F3"><h4><span class="pill">F3</span> Key-space sizes <span class="src s-notes">Slides U1</span> <span class="src s-sb">Stallings §3.2</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\text{Caesar: } 25 \qquad \text{Monoalphabetic: } 26! \approx 4.03 \times 10^{26} \qquad n\text{-bit key: } 2^{n}$$</div>
+<div class="tw"><table><tbody><tr><th>Cipher</th><th>Keys</th></tr><tr><td>Caesar</td><td>25 (shifts 1 to 25)</td></tr><tr><td>Monoalphabetic</td><td>$26!$ permutations</td></tr><tr><td>Playfair digrams</td><td>$26 \times 26 = 676$ digrams to analyse</td></tr></tbody></table></div>
+<p><b>When and why:</b> to explain why a cipher is or is not safe from brute force. A big key space is necessary, but not sufficient: monoalphabetic is large yet breaks by frequency analysis.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> Caesar has 25 keys, so a bored student breaks it before the tea cools.<br>✅ <b>Clean shortcut:</b> 25 · $26!$ · $2^n$.</p></div></div>
+
+<div class="card" id="F4"><h4><span class="pill">F4</span> Playfair rules (positions) <span class="src s-notes">Slides U1; class notes</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\text{same row: } (r,c)\to(r,\,c+1 \bmod 5) \qquad \text{same column: } (r,c)\to(r+1 \bmod 5,\,c)$$$$\text{rectangle: } (r_1,c_1),(r_2,c_2) \to (r_1,c_2),(r_2,c_1)$$</div>
+<div class="tw"><table><tbody><tr><th>Symbol</th><th>Meaning</th></tr><tr><td>$(r, c)$</td><td>row and column (0 to 4) of a letter in the 5×5 matrix</td></tr><tr><td>mod 5</td><td>wrap-around at the edge</td></tr></tbody></table></div>
+<p><b>When and why:</b> every pair uses exactly one rule. Decryption uses $c - 1$ and $r - 1$ for row and column and the same rectangle swap.</p><p><b>Conditions:</b> I/J share a cell; doubled letters get an X between them; add a final X for an odd length.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> Playfair is a game of musical chairs: same row, everyone shifts right; same column, everyone shifts down; otherwise swap seats across the rectangle.<br>✅ <b>Clean shortcut:</b> row → right, column → down, else swap columns.</p></div></div>
+
+<div class="card" id="F5"><h4><span class="pill">F5</span> Hill cipher encryption and decryption <span class="src s-notes">Class notes p.6–7</span> <span class="src s-sb">Stallings §3.3</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$C = P\,K \bmod 26 \qquad P = C\,K^{-1} \bmod 26$$</div>
+<div class="tw"><table><tbody><tr><th>Symbol</th><th>Meaning</th></tr><tr><td>$P$</td><td>row vector of $m$ plaintext numbers (one block)</td></tr><tr><td>$C$</td><td>row vector of $m$ ciphertext numbers</td></tr><tr><td>$K$</td><td>$m \times m$ key matrix with entries 0 to 25</td></tr><tr><td>$K^{-1}$</td><td>inverse of $K$ mod 26, $K K^{-1} = I$</td></tr></tbody></table></div>
+<p><b>When and why:</b> encrypt block by block. For a 3×3 key take 3 letters at a time. Pad the last block with X if needed. Multiply, then reduce every entry mod 26.</p><p><b>Conditions:</b> $\gcd(\det K, 26) = 1$. Row-vector convention. In column-vector form ($C = KP$) use the transpose of $K$.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> P times K gives C, "PK is the cook"; to undo the cooking you need K's inverse.<br>✅ <b>Clean shortcut:</b> $C = PK$, $P = CK^{-1}$, always mod 26.</p></div></div>
+
+<div class="card" id="F6"><h4><span class="pill">F6</span> Inverse of the key matrix mod 26 <span class="src s-notes">Slides U1; class notes p.7</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$K^{-1} = (\det K)^{-1} \cdot \operatorname{adj}(K) \bmod 26 \qquad 2\times2:\ \operatorname{adj}K = \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}$$</div>
+<div class="tw"><table><tbody><tr><th>Symbol</th><th>Meaning</th></tr><tr><td>$\det K$</td><td>$ad - bc$ for 2×2; expansion by cofactors for 3×3</td></tr><tr><td>$(\det K)^{-1}$</td><td>number $x$ with $x \cdot \det K \equiv 1 \pmod{26}$ (use the table in 1.12)</td></tr><tr><td>$\operatorname{adj}K$</td><td>adjugate: transpose of the cofactor matrix</td></tr></tbody></table></div>
+<p><b>When and why:</b> needed to decrypt, and to check the key is valid.</p><p><b>Conditions:</b> $\det K$ must be odd and not a multiple of 13. Negative entries are made positive by adding 26.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "determinant, flip the inverse, adjugate": the detective, the mirror, the adjutant.<br>✅ <b>Clean shortcut:</b> det → its mod-26 inverse → times adjugate → mod 26 → check $KK^{-1} = I$.</p></div></div>
+
+<div class="card" id="F7"><h4><span class="pill">F7</span> Breaking Hill with known plaintext <span class="src s-notes">Slides U1</span> <span class="src s-sb">Stallings §3.3</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$Y = X K \;\Rightarrow\; K = X^{-1} Y \bmod 26$$</div>
+<div class="tw"><table><tbody><tr><th>Symbol</th><th>Meaning</th></tr><tr><td>$X$</td><td>$m \times m$ matrix whose rows are $m$ known plaintext blocks</td></tr><tr><td>$Y$</td><td>matrix of the matching ciphertext blocks (same row order)</td></tr></tbody></table></div>
+<p><b>When and why:</b> questions like "break the 2×2 Hill cipher given ATTACK → FKMFIO". Choose two plaintext blocks, find $X^{-1}$, multiply by $Y$, then verify on the spare block.</p><p><b>Conditions:</b> $X$ must be invertible mod 26. If $\det X$ is even or 13, choose different blocks. In column-vector form the formula is $K = Y X^{-1}$ with blocks as columns.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> the cipher gave itself away: "Y = XK, so peel off X from the left".<br>✅ <b>Clean shortcut:</b> $K = X^{-1}Y$ (row blocks).</p></div></div>
+
+<div class="card" id="F8"><h4><span class="pill">F8</span> Vigenère cipher <span class="src s-sb">Stallings §3.2</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$C_i = (p_i + k_{i \bmod m}) \bmod 26 \qquad p_i = (C_i - k_{i \bmod m}) \bmod 26$$</div>
+<div class="tw"><table><tbody><tr><th>Symbol</th><th>Meaning</th></tr><tr><td>$p_i$, $C_i$</td><td>$i$th plaintext and ciphertext letters</td></tr><tr><td>$k_{i \bmod m}$</td><td>key letter in use (keyword repeated)</td></tr><tr><td>$m$</td><td>length of the keyword</td></tr></tbody></table></div>
+<p><b>When and why:</b> each letter is a Caesar shift whose size is the key letter. Write the repeated keyword under the plaintext (ignore spaces) and add letter by letter.</p><p><b>Conditions:</b> the first key letter is used for the first plaintext letter.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> Vigenère is Caesar with a moody key: a new shift for every letter.<br>✅ <b>Clean shortcut:</b> plaintext number + key number, mod 26.</p></div></div>
+
+<div class="card" id="F9"><h4><span class="pill">F9</span> Vernam cipher / one-time pad <span class="src s-sb">Stallings §3.2</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$c_i = p_i \oplus k_i \qquad p_i = c_i \oplus k_i$$</div>
+<div class="tw"><table><tbody><tr><th>Symbol</th><th>Meaning</th></tr><tr><td>$\oplus$</td><td>XOR: $0\oplus0 = 0$, $0\oplus1 = 1$, $1\oplus0 = 1$, $1\oplus1 = 0$</td></tr><tr><td>$k_i$</td><td>key bit, random, same length as the message</td></tr></tbody></table></div>
+<p><b>When and why:</b> bitwise stream cipher; the same operation encrypts and decrypts. With letters the one-time pad adds the letter numbers mod 26.</p><p><b>Conditions:</b> key truly random, as long as the message, <b>used only once</b>.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> XOR is the polite operator: do it twice and everything goes back as it was.<br>✅ <b>Clean shortcut:</b> same bits → 0, different bits → 1.</p></div></div>
+
+<div class="card" id="F10"><h4><span class="pill">F10</span> Autokey system <span class="src s-sb">Stallings §3.2</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$k = (\text{keyword},\ p_1,\ p_2,\ \ldots) \qquad C_i = (p_i + k_i) \bmod 26$$</div>
+<div class="tw"><table><tbody><tr><th>Symbol</th><th>Meaning</th></tr><tr><td>keyword</td><td>short priming key used for the first letters</td></tr><tr><td>$p_j$</td><td>plaintext letters that then serve as the key</td></tr></tbody></table></div>
+<p><b>When and why:</b> avoids the repeating keyword of Vigenère. To decrypt, the receiver recovers plaintext letters one by one and appends them to the key.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> the message keeps feeding itself, like a student copying their own earlier answer.<br>✅ <b>Clean shortcut:</b> key = keyword then the plaintext.</p></div></div>
+
+<div class="card" id="F11"><h4><span class="pill">F11</span> Rail fence layout <span class="src s-extra">Extra</span> <span class="src s-notes">Slides U1</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\text{cycle length} = 2(d - 1) \qquad \text{ciphertext} = \text{rail}_1 \,\|\, \text{rail}_2 \,\|\, \cdots \,\|\, \text{rail}_d$$</div>
+<div class="tw"><table><tbody><tr><th>Symbol</th><th>Meaning</th></tr><tr><td>$d$</td><td>depth (number of rails)</td></tr><tr><td>cycle</td><td>the zig-zag repeats every $2(d-1)$ letters; for $d = 3$ it is 4</td></tr></tbody></table></div>
+<p><b>When and why:</b> rail 1 holds letters at positions 1, 5, 9, … ($d = 3$); the bottom rail holds positions 3, 7, 11, …; the middle rail holds the rest. Use it to size the rows when decrypting.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> the letters skip down the fence and bounce back, like a ball on stairs.<br>✅ <b>Clean shortcut:</b> zig-zag down and up; read row by row.</p></div></div>
+
+<div class="card" id="F12"><h4><span class="pill">F12</span> Row transposition size <span class="src s-notes">Slides U1</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\text{rows} = \left\lceil \frac{\text{length}}{\text{columns}} \right\rceil \qquad \text{read column labelled } 1, 2, 3, \ldots$$</div>
+<div class="tw"><table><tbody><tr><th>Symbol</th><th>Meaning</th></tr><tr><td>columns</td><td>length of the key (for example 7 for key 4312567)</td></tr><tr><td>key digit under a column</td><td>the order in which that column is read out</td></tr></tbody></table></div>
+<p><b>When and why:</b> write the message row by row, pad the last row (with X, or the letters the question gives), and read columns by key number. To decrypt, give each key-number column its share of ciphertext in order, then read the rows.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> write across like a notebook, read down like a lift, in the order the key shouts.<br>✅ <b>Clean shortcut:</b> in by rows, out by key-numbered columns.</p></div></div>

@@ -1,0 +1,120 @@
+
+<h3 id="t6">2.6 Simplified DES (S-DES)</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings S-DES appendix</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>S-DES</b> is a teaching version of DES, developed in 1996 by Prof. Edward Schaefer at Santa Clara University. It takes an <b>8-bit plaintext block</b> and a <b>10-bit key</b> and produces an <b>8-bit ciphertext block</b>. Decryption uses the same 10-bit key.</p></div>
+<div class="box ex"><span class="tag">Everyday example</span><p>Think of S-DES as a toy lock with the same parts as a real bank vault lock (permutations, S-boxes, two rounds). You can work it out by hand in a few minutes, so you see exactly what DES does with 64 bits.</p></div>
+<h4>Five functions</h4>
+<ul><li><b>IP</b>: initial permutation of the 8 bits. <b>IP⁻¹</b>: its inverse, applied at the end, so $IP^{-1}(IP(X)) = X$.</li>
+<li><b>$f_K$</b>: the complex function (permutations and substitutions) that depends on a subkey. It is used twice, with $K_1$ then $K_2$.</li>
+<li><b>SW</b>: swaps the left and right 4 bits.</li></ul>
+<!--FRAG:fig-sdes-->
+$$\text{Ciphertext} = IP^{-1}\big(f_{K_2}(SW(f_{K_1}(IP(\text{plaintext}))))\big)$$
+$$\text{Plaintext} = IP^{-1}\big(f_{K_1}(SW(f_{K_2}(IP(\text{ciphertext}))))\big)$$
+<h4>The permutation tables (as given on the slides)</h4>
+<!--FRAG:sdes_p-->
+<p class="small">Meaning: for a table "3 5 2 7 4 10 1 9 8 6", output bit 1 is input bit 3, output bit 2 is input bit 5, and so on. P10 has 10 outputs; P8 chooses 8 of its 10 inputs (inputs 1 and 2 are dropped); E/P expands 4 bits to 8 by repeating bits.</p>
+<h4>The S-boxes</h4>
+<!--FRAG:sdes_sbox-->
+<p>To use an S-box, take its 4-bit input $b_1 b_2 b_3 b_4$. The <b>row</b> is the number $b_1 b_4$ (outer bits) and the <b>column</b> is the number $b_2 b_3$ (middle bits). The entry is a number 0–3, written as 2 bits.</p>
+
+<h4 id="t6a">Key generation (10-bit key → K1 and K2)</h4>
+<ol><li>Apply <b>P10</b> to the 10-bit key.</li>
+<li>Split into a left 5 and a right 5 bits. Apply a <b>circular left shift by 1 (LS-1)</b> to each half separately.</li>
+<li>Join the halves and apply <b>P8</b>. The 8-bit result is <b>K1</b>.</li>
+<li>Take the two LS-1 halves again and apply a <b>circular left shift by 2 (LS-2)</b> to each. Join and apply P8. The result is <b>K2</b>.</li></ol>
+<p>LS-2 is applied to the already shifted halves (a total shift of 3 from the P10 output).</p>
+<div class="box ex"><span class="tag">Slide example</span><p>Key $1010000010$: P10 gives $1000001100$; LS-1 on each half gives $00001\ 11000$ (the slide's result). P8 of that gives $K_1 = 10100100$. LS-2 gives $00100\ 00011$; P8 gives $K_2 = 01000011$. N14 does the same for the slide problem key $0010010111$.</p></div>
+<h4 id="t6b">Encryption: IP, fK, SW, fK, IP⁻¹</h4>
+<ol><li>Permute the 8-bit plaintext with <b>IP</b>.</li>
+<li><b>$f_{K_1}$:</b> split into $L$ (4 bits) and $R$ (4 bits). Compute $F(R, SK)$ and output $(L \oplus F(R, SK))\ \Vert\ R$.</li>
+<li><b>SW:</b> swap the two halves. (This is needed because $f_K$ changes only the left half.)</li>
+<li><b>$f_{K_2}$:</b> the same function again, using $K_2$ (E/P, S0, S1 and P4 are the same).</li>
+<li>Apply <b>IP⁻¹</b> to get the ciphertext.</li></ol>
+<h4>The mapping F(R, SK)</h4>
+<ol><li><b>E/P</b> expands the 4-bit $R = n_1 n_2 n_3 n_4$ to 8 bits ($n_4\, n_1\, n_2\, n_3\, n_2\, n_3\, n_4\, n_1$).</li>
+<li>XOR the 8 bits with the subkey $SK$ (K1 or K2).</li>
+<li>Split into two 4-bit halves. The left half goes to <b>S0</b> and the right half to <b>S1</b>; each gives 2 bits.</li>
+<li>Join the 4 bits and apply <b>P4</b> (2 4 3 1). The result is $F(R, SK)$.</li></ol>
+<div class="box ex"><span class="tag">Slide example</span><p>If the output of IP is $10111101$ and $F(1101, SK) = 1110$, then $L = 1011$ and $f_K = (1011 \oplus 1110)\ \Vert\ 1101 = 0101\ 1101$.</p></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>For S-DES, show every intermediate value in a table (IP, E/P, XOR, S0 row/column, S1 row/column, P4, XOR with L, SW). Method marks are given for each step. N15 is a full model.</p></div>
+
+<h3 id="t7">2.7 DES: overall structure</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §4.2</span></p>
+<div class="box def"><span class="tag">Definition</span><p>The <b>Data Encryption Standard (DES)</b> is a Feistel block cipher with a <b>64-bit block</b> and a <b>56-bit key</b> (a 64-bit key whose 8 parity bits are not used), made of <b>16 rounds</b>.</p></div>
+<ul><li>The 64-bit plaintext passes through an <b>initial permutation (IP)</b>.</li>
+<li>Then come <b>16 rounds</b> of the same function, which uses both permutation and substitution.</li>
+<li>The output of the 16th round is 64 bits. Its left and right halves are <b>swapped</b> to give the <b>preoutput</b> ($R_{16} \Vert L_{16}$).</li>
+<li>The preoutput passes through <b>IP⁻¹</b>, the inverse of the initial permutation, to give the 64-bit ciphertext.</li>
+<li>The 56-bit key produces sixteen 48-bit subkeys $K_1, \dots, K_{16}$, one per round (see 2.9).</li>
+<li>Decryption is the same algorithm with the subkeys in the order $K_{16}, \dots, K_1$ (2.5).</li></ul>
+<!--FRAG:fig-des-->
+<div class="grid2"><div><b>Initial permutation IP</b> (64 bits)<!--FRAG:des_ip--></div><div><b>Inverse permutation IP⁻¹</b><!--FRAG:des_fp--></div></div>
+<p class="small">Read each table row by row: the first entry (58) means output bit 1 is input bit 58. IP and IP⁻¹ carry no security value (everyone knows them); they were designed for the hardware of the 1970s.</p>
+
+<h3 id="t8">2.8 DES: a single round in detail</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §4.2</span> <span class="src s-p26">Jan 2026 Q3a</span></p>
+<p>The 64-bit value is two 32-bit halves, $L$ and $R$. As in every Feistel cipher:
+$$L_i = R_{i-1} \qquad R_i = L_{i-1} \oplus F(R_{i-1}, K_i)$$
+The left half is simply copied to become the next right-half input; all the work is in $F$.</p>
+<!--FRAG:fig-desround-->
+<h4>Calculation of F(R, K): four steps</h4>
+<ol><li><b>Expansion E (32 → 48 bits).</b> The 32 bits of $R_{i-1}$ are expanded to 48 using the table E, which reorders bits and repeats 16 of them. Each group of 4 input bits gets one neighbour bit from each side, so the repeated bits go into two different S-boxes (this helps diffusion).</li>
+<li><b>XOR with the subkey.</b> The 48-bit result is XORed with the 48-bit round key $K_i$. This is the only place the key enters the round.</li>
+<li><b>Substitution (48 → 32 bits).</b> The 48 bits are split into eight 6-bit groups, each fed into its own S-box S1…S8. An S-box has 4 rows and 16 columns: the <b>first and last</b> bits of the 6-bit input give the <b>row</b>, the <b>middle four</b> bits give the <b>column</b>. The decimal entry is written as 4 bits. Example (QB Q6): S1 with input $011001$: row $01 = 1$, column $1100 = 12$; the entry is 9, so the output is $1001$.</li>
+<li><b>Permutation P (32 → 32 bits).</b> A straight permutation that spreads the four output bits of each S-box into different S-boxes of the next round.</li></ol>
+$$F(R, K) = P\big(S(E(R) \oplus K)\big)$$
+<p>Finally $F$ is XORed with $L_{i-1}$ to give $R_i$. N21 shows round 1 of the textbook example with real numbers.</p>
+<div class="grid2"><div><b>Expansion E</b> (48 entries)<!--FRAG:des_e--></div><div><b>Permutation P</b> (32 entries)<!--FRAG:des_p--></div></div>
+<h4>The eight S-boxes (Table 3.3 on the slides)</h4>
+<!--FRAG:des_sboxes-->
+<div class="box tip"><span class="tag">Exam tip</span><p>For Jan 2026 Q3a (8 marks) draw the single-round figure above (2 marks), write the two Feistel equations (1), and explain E, XOR with $K_i$, S-boxes (with the row/column rule) and P (4 marks), then the output and one line on why it is secure (1).</p></div>
+
+<h3 id="t9">2.9 DES key schedule</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §4.2</span></p>
+<ol><li>The 64-bit key goes through <b>Permuted Choice 1 (PC-1)</b>, which drops the 8 parity bits (positions 8, 16, …, 64) and permutes the remaining 56 bits.</li>
+<li>The 56 bits are split into two 28-bit halves $C_0$ and $D_0$.</li>
+<li>In round $i$ each half is <b>rotated left</b> by 1 or 2 bits: $C_i = LS_i(C_{i-1})$ and $D_i = LS_i(D_{i-1})$.</li>
+<li><b>Permuted Choice 2 (PC-2)</b> picks 48 of the 56 bits of $C_i \Vert D_i$ to form the subkey $K_i$.</li></ol>
+<!--FRAG:des_shifts-->
+<p class="small">The shifts add up to 28, so after round 16 the halves are back to $C_0$ and $D_0$.</p>
+<div class="grid2"><div><b>PC-1</b> (56 entries)<!--FRAG:des_pc1--></div><div><b>PC-2</b> (48 entries)<!--FRAG:des_pc2--></div></div>
+<p>N21 shows $C_0$, $D_0$ and the first subkeys for the textbook key $0f1571c947d9e859$.</p>
+
+<h3 id="t10">2.10 The avalanche effect</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §4.3</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A desirable property of an encryption algorithm: a change in <b>one bit of the plaintext or one bit of the key</b> should produce a change in <b>many bits of the ciphertext</b>. This is the <b>avalanche effect</b>. If the change were small, it could help an attacker shrink the plaintext or key space to be searched.</p></div>
+<h4>Example 1 (slides): one-bit change in the plaintext</h4>
+<p>Two plaintexts differing in one bit were used, with the same key:</p>
+<p style="font-family:monospace;font-size:.9em">P1 = 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000<br>P2 = 10000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000<br>K = 0000001 1001011 0100100 1100010 0011100 0011000 0011100 0110010</p>
+<!--FRAG:des_avalanche-->
+<!--FRAG:fig-avalanche-->
+<p>After just <b>three rounds, 21 bits differ</b>, and on completion the two ciphertexts differ in <b>34 bit positions</b>: about half of the 64 bits, as for two unrelated random blocks. (The script u2_calc.py recomputes this row from a real DES implementation and matches the slide exactly.)</p>
+<h4>Example 2 (slides): one-bit change in the key</h4>
+<p>The same plaintext $01101000\ 10000101\ 00101111\ 01111010\ 00010011\ 01110110\ 11101011\ 10100100$ is encrypted with two keys that differ in one bit position (the first bit, $1110010\ldots$ against $0110010\ldots$). About <b>half of the ciphertext bits differ</b>, and the effect is pronounced after just a few rounds.</p>
+<div class="box extra"><span class="tag">Extra: the textbook's version</span><p>Stallings Table 4.3 uses plaintext $02468aceeca86420$ and key $0f1571c947d9e859$ and flips the fourth plaintext bit: 18 bits differ after round 3 and 32 bits at the end. Flipping the fourth key bit instead gives 25 bits after round 3 and 30 at the end. Use the slide numbers in the exam; quote the textbook ones only as a second example.</p></div>
+<h4>Why DES shows avalanche</h4>
+<ul><li>The expansion E sends the same bit into two S-boxes.</li><li>Changing one S-box input bit changes at least two output bits.</li><li>The permutation P then scatters those bits into different S-boxes of the next round.</li></ul>
+<p>Result: after a few rounds the dependency has spread to every bit, satisfying Shannon's confusion and diffusion.</p>
+
+<h3 id="t11">2.11 The strength of DES</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §4.4</span></p>
+<p>Concerns about DES fall into three areas (slides).</p>
+<h4>1. The use of a 56-bit key</h4>
+<ul><li>There are $2^{56} \approx 7.2 \times 10^{16}$ possible keys.</li>
+<li>Slides: a single machine doing <b>one DES encryption per microsecond</b> would need more than a <b>thousand years</b> (an average search tries $2^{55}$ keys: about 1142 years).</li>
+<li>But today's processors, parallel machines and special hardware reduce this to hours or days (a machine doing $10^6$ encryptions per microsecond needs about 10 hours). So the 56-bit key is the most serious weakness; the answers were Triple DES and AES (128/192/256-bit keys).</li>
+<li>A brute-force attack also needs a way to recognise the correct plaintext. English text is easy to recognise; compressed or binary data is harder.</li></ul>
+<h4>2. The nature of the DES algorithm</h4>
+<ul><li>Attention centres on the <b>S-boxes</b>. Their design criteria were never made public, so people suspected a hidden weakness (a "trap door").</li>
+<li>Over the years a number of regularities and unexpected behaviours of the S-boxes have been discovered, but no fatal weakness has been published.</li></ul>
+<h4>3. Timing attacks</h4>
+<ul><li>An encryption or decryption algorithm often takes slightly <b>different amounts of time on different inputs</b>. By measuring these differences an attacker can gain information about the key or the plaintext.</li>
+<li>It is a side-channel attack, mainly studied for public-key algorithms but applicable to symmetric ciphers. DES appears fairly resistant, but implementations must still be careful.</li></ul>
+<div class="box tip"><span class="tag">Exam tip</span><p>Use the three headings above as your three marks-bearing parts. Add the number $2^{56}$ and the one-per-microsecond figure under the first heading, and "S-box design criteria not public" under the second.</p></div>
+
+<h3 id="t12">2.12 Block cipher design principles</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §4.5</span></p>
+<ul><li><b>Number of rounds.</b> The more rounds, the harder the cryptanalysis, even if F is weak. Choose the number so that the best known attack needs more effort than a brute-force search of the key. (If DES had 15 rounds instead of 16, differential cryptanalysis would be easier than brute force.)</li>
+<li><b>Design of function F.</b> F supplies the confusion. It must be <b>nonlinear</b> (a linear F would let the attacker solve equations), and it must have good <b>avalanche properties</b>: one input bit change should change about half the output bits. The strict avalanche criterion (SAC) states that each output bit changes with probability 1/2 when any one input bit is flipped. Bit independence criterion (BIC): output bits change independently.</li>
+<li><b>Key schedule algorithm.</b> Select subkeys so that it is as hard as possible to deduce individual subkeys and to work back to the main key; ideally the schedule gives avalanche and bit independence.</li></ul>
+<div class="box ex"><span class="tag">Exam link</span><p>QB Q5 asks exactly for these three principles. Add block size, key size, speed and ease of analysis from 2.4 as "other design considerations".</p></div>

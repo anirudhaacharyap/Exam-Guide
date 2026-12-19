@@ -1,0 +1,68 @@
+
+<h3 id="t13">2.13 AES: general structure</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §6.1–6.2</span></p>
+<div class="box def"><span class="tag">Definition</span><p>The <b>Advanced Encryption Standard (AES)</b> was published by NIST in 2001 (FIPS 197) as the replacement for DES. It encrypts a <b>128-bit block</b> with a key of <b>128, 192 or 256 bits</b>. It is not a Feistel cipher: it processes the whole block as a single 4 × 4 matrix of bytes.</p></div>
+<div class="box ex"><span class="tag">Everyday example</span><p>Think of a 4 × 4 tray of 16 coins. Each round: swap each coin for another by a fixed table (SubBytes), slide the rows sideways by different amounts (ShiftRows), mix the coins within each column (MixColumns), then stamp a secret pattern over the tray (AddRoundKey). Repeat 10 times.</p></div>
+<h4>Key facts from the slides</h4>
+<ul><li>The cipher takes a plaintext block of <b>128 bits = 16 bytes</b>. The key is 16, 24 or 32 bytes (128, 192 or 256 bits).</li>
+<li>The block is written as a <b>4 × 4 matrix of bytes</b> and copied into the <b>State</b> array. The State is changed by each stage; after the last stage it is copied to the output.</li>
+<li>The key is expanded into an array of <b>forty-four 32-bit words</b> $w[i]$ (for a 128-bit key).</li>
+<li>Four stages are used, <b>one permutation and three substitutions</b>: SubBytes, ShiftRows, MixColumns, AddRoundKey.</li>
+<li>The cipher <b>begins with AddRoundKey</b>, then 9 full rounds, then a final round with only three stages (<b>no MixColumns</b>). It ends with AddRoundKey.</li>
+<li>The other three stages alone give no security because they do not use the key; only AddRoundKey does. Each stage is easy to reverse.</li>
+<li>Decryption is <b>not identical</b> to encryption: it uses inverse functions (InvSubBytes, InvShiftRows, InvMixColumns) with the round keys in reverse order; the state is the same at each matching horizontal point.</li></ul>
+<div class="tw"><table><tbody><tr><th>Key size</th><th>Block</th><th>Rounds Nr</th><th>Key words</th><th>Round-key bytes</th></tr>
+<tr><td>128 bits</td><td>128 bits</td><td>10</td><td>44</td><td>176</td></tr>
+<tr><td>192 bits</td><td>128 bits</td><td>12</td><td>52</td><td>208</td></tr>
+<tr><td>256 bits</td><td>128 bits</td><td>14</td><td>60</td><td>240</td></tr></tbody></table></div>
+<!--FRAG:fig-aes-->
+<div class="box flag"><span class="tag">Column-major order</span><p>Input bytes $in_0, in_1, \dots, in_{15}$ fill the State <b>down the columns</b>: $s_{r,c} = in_{r + 4c}$. So the plaintext $00\,01\,02\,\dots\,0F$ becomes the matrix with first column $00, 01, 02, 03$ (not first row). The output is read the same way.</p></div>
+
+<h3 id="t14">2.14 AES: the four transformations</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §6.2</span></p>
+<!--FRAG:fig-aesround-->
+<h4 id="t14a">SubBytes (byte substitution)</h4>
+<ul><li>A simple table lookup using a 16 × 16 table of byte values called the <b>S-box</b>.</li>
+<li>Each State byte is replaced: the <b>leftmost 4 bits</b> (first hex digit) give the <b>row</b> and the <b>rightmost 4 bits</b> (second hex digit) give the <b>column</b>.</li>
+<li>Example (slides): $\{95\}$ uses row 9, column 5 of the S-box, which holds $\{2A\}$, so $\{95\} \to \{2A\}$.</li>
+<li><b>InvSubBytes</b> uses the inverse S-box.</li>
+<li><b>Why:</b> it is the only nonlinear stage, so it gives <b>confusion</b>. <span class="src s-extra">Extra</span> Each entry is the multiplicative inverse in $GF(2^8)$ followed by a fixed affine transformation, so the S-box has no fixed points and is hard to analyse.</li></ul>
+<!--FRAG:aes_sbox-->
+<h4 id="t14b">ShiftRows</h4>
+<ul><li>Row 0 of the State is <b>not altered</b>. Row 1: <b>1-byte circular left shift</b>. Row 2: <b>2-byte</b> circular left shift. Row 3: <b>3-byte</b> circular left shift.</li>
+<li><b>InvShiftRows</b> performs the shifts to the right.</li>
+<li><b>Rationale:</b> the State is read down columns, so a row shift moves a byte from one column to another, a distance that is a multiple of 4 bytes. It makes the four bytes of one column land in four different columns, which gives diffusion between columns.</li></ul>
+<!--FRAG:fig-shiftrows-->
+<h4 id="t14c">MixColumns</h4>
+<ul><li>Each byte of a column is replaced by a value that depends on <b>all four bytes</b> of that column. It works column by column, as a matrix multiplication in $GF(2^8)$:</li></ul>
+$$\begin{bmatrix} 02 & 03 & 01 & 01 \\ 01 & 02 & 03 & 01 \\ 01 & 01 & 02 & 03 \\ 03 & 01 & 01 & 02 \end{bmatrix}\begin{bmatrix} s_{0,c} \\ s_{1,c} \\ s_{2,c} \\ s_{3,c} \end{bmatrix} = \begin{bmatrix} s'_{0,c} \\ s'_{1,c} \\ s'_{2,c} \\ s'_{3,c} \end{bmatrix}$$
+<ul><li>In $GF(2^8)$, <b>addition is bitwise XOR</b>. <b>Multiplication by 02</b> (called xtime) is a <b>1-bit left shift</b>, followed by a <b>XOR with $0001\,1011$ (1B)</b> if the leftmost bit of the original byte was 1. <b>Multiplication by 03</b> is $(02 \cdot x) \oplus x$. Multiplication by 01 leaves the byte unchanged.</li>
+<li>The field is built from the irreducible polynomial $m(x) = x^8 + x^4 + x^3 + x + 1$.</li>
+<li>So the first output byte is $s'_{0,c} = (02 \cdot s_{0,c}) \oplus (03 \cdot s_{1,c}) \oplus s_{2,c} \oplus s_{3,c}$.</li>
+<li><b>InvMixColumns</b> uses the inverse matrix below; multiplying it by the forward matrix gives the identity.</li></ul>
+$$\begin{bmatrix} 0E & 0B & 0D & 09 \\ 09 & 0E & 0B & 0D \\ 0D & 09 & 0E & 0B \\ 0B & 0D & 09 & 0E \end{bmatrix}$$
+<p>Worked example with real numbers: N18 (the slides' problem "67 89 AB CD") and N19.</p>
+<h4 id="t14d">AddRoundKey</h4>
+<ul><li>The 128 bits of the State are <b>XORed with the 128 bits of the round key</b>: each column of the State with one 32-bit word $w[4r..4r+3]$ of the expanded key.</li>
+<li>Because XOR is its own inverse, <b>the inverse of AddRoundKey is the same operation</b>.</li>
+<li>It is the stage that makes the output depend on the key.</li></ul>
+<div class="box tip"><span class="tag">Order in one round</span><p>SubBytes → ShiftRows → MixColumns → AddRoundKey. Rounds 1–9 use all four; round 10 skips MixColumns. Before round 1 there is one extra AddRoundKey with $w[0..3]$ (the key itself).</p></div>
+
+<h3 id="t15">2.15 AES key expansion</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §6.2</span> <span class="src s-p26">Jan 2026 Q3c</span></p>
+<!--FRAG:fig-aeskey-->
+<div class="box def"><span class="tag">Algorithm</span><p>The 128-bit (16-byte) key is copied into the first four words $w[0], \dots, w[3]$. The remaining words are filled one at a time. Each new word $w[i]$ depends on the previous word $w[i-1]$ and the word four places back, $w[i-4]$.</p></div>
+<ul><li>In <b>three out of four cases</b> a simple XOR is used: $w[i] = w[i-4] \oplus w[i-1]$.</li>
+<li>For every word whose index is a <b>multiple of 4</b> the previous word first goes through the complex function $g$: $w[i] = w[i-4] \oplus g(w[i-1])$.</li></ul>
+<h4>The function g</h4>
+<ol><li><b>RotWord</b>: a one-byte circular left shift of the word: $[B_0, B_1, B_2, B_3] \to [B_1, B_2, B_3, B_0]$.</li>
+<li><b>SubWord</b>: a byte substitution on each of the 4 bytes, using the S-box.</li>
+<li>XOR the result with the <b>round constant</b> $Rcon[j]$.</li></ol>
+<p>The round constant is a word whose three rightmost bytes are always 0: $Rcon[j] = (RC[j], 0, 0, 0)$ with $RC[1] = 1$ and $RC[j] = 2 \cdot RC[j-1]$ in $GF(2^8)$.</p>
+<div class="tw"><table><tbody><tr><th>j</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr><tr><th>RC[j] (hex)</th><td>01</td><td>02</td><td>04</td><td>08</td><td>10</td><td>20</td><td>40</td><td>80</td><td>1B</td><td>36</td></tr></tbody></table></div>
+<div class="box ex"><span class="tag">Slide example</span><p>Suppose the round key for round 8 is $EA\,D2\,73\,21\ \ B5\,8D\,BA\,D2\ \ 31\,2B\,F5\,60\ \ 7F\,8D\,29\,2F$. The first word of round 9 is $w[36] = w[32] \oplus g(w[35])$: temp $= 7F\,8D\,29\,2F$; RotWord $= 8D\,29\,2F\,7F$; SubWord $= 5D\,A5\,15\,D2$; XOR with $Rcon[9] = 1B\,00\,00\,00$ gives $46\,A5\,15\,D2$; XOR with $w[32] = EA\,D2\,73\,21$ gives $\mathbf{AC\ 77\ 66\ F3}$.</p></div>
+<h4>Rationale (slides)</h4>
+<ul><li>Resistant to known cryptanalytic attacks; the round constant removes symmetry between the ways round keys are generated in different rounds.</li>
+<li>Knowing part of the cipher key or a round key does not let you compute many other round-key bits.</li>
+<li>An invertible transformation, fast on many processors, spreads key bits so they affect many round-key bits, with enough nonlinearity and a simple description.</li></ul>
+<div class="box tip"><span class="tag">Exam tip</span><p>For Q3c (6 marks): write the rule ($w[i] = w[i-4] \oplus g(w[i-1])$ when $i \bmod 4 = 0$, else $w[i] = w[i-4] \oplus w[i-1]$), the three steps of $g$, then the table: W(3) → RotWord → SubWord → XOR Rcon[1] → W(4), then W(5), W(6), W(7). N16 is the full model answer.</p></div>

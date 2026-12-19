@@ -1,0 +1,116 @@
+<h3 id="t6">1.6 X.800 security mechanisms</h3>
+<p><span class="src s-notes">Slides U1</span> <span class="src s-sb">Stallings §1.5, Table 1.4</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A <b>security mechanism</b> is a process (or a device that includes such a process) designed to <b>detect, prevent or recover</b> from a security attack. X.800 splits mechanisms into those implemented in a <b>specific protocol layer</b> (such as TCP or an application protocol) and those that are <b>not specific</b> to any protocol layer or security service (pervasive).</p></div>
+<h4>Specific security mechanisms (8)</h4>
+<div class="tw"><table><tbody><tr><th>Mechanism</th><th>Description</th></tr>
+<tr><td><b>Encipherment</b></td><td>Use of mathematical algorithms to transform data into a form that is not readily intelligible. Transformation and recovery depend on an algorithm and zero or more keys.</td></tr>
+<tr><td><b>Digital signature</b></td><td>Data appended to, or a cryptographic transformation of, a data unit that lets the receiver prove the source and integrity of the data and protects against forgery.</td></tr>
+<tr><td><b>Access control</b></td><td>A variety of mechanisms that enforce access rights to resources.</td></tr>
+<tr><td><b>Data integrity</b></td><td>A variety of mechanisms used to assure the integrity of a data unit or a stream of data units.</td></tr>
+<tr><td><b>Authentication exchange</b></td><td>A mechanism intended to ensure the identity of an entity by means of information exchange.</td></tr>
+<tr><td><b>Traffic padding</b></td><td>Insertion of bits into gaps in a data stream to frustrate traffic analysis.</td></tr>
+<tr><td><b>Routing control</b></td><td>Selection of physically secure routes for certain data, and routing changes when a breach of security is suspected.</td></tr>
+<tr><td><b>Notarization</b></td><td>Use of a trusted third party to assure certain properties of a data exchange.</td></tr></tbody></table></div>
+<h4>Pervasive security mechanisms (5)</h4>
+<div class="tw"><table><tbody><tr><th>Mechanism</th><th>Description</th></tr>
+<tr><td><b>Trusted functionality</b></td><td>That which is perceived to be correct with respect to some criteria, for example set by a security policy.</td></tr>
+<tr><td><b>Security label</b></td><td>The marking bound to a resource (which may be a data unit) that names or designates its security attributes.</td></tr>
+<tr><td><b>Event detection</b></td><td>Detection of security-relevant events.</td></tr>
+<tr><td><b>Security audit trail</b></td><td>Data collected and potentially used for a security audit, an independent review of system records and activities.</td></tr>
+<tr><td><b>Security recovery</b></td><td>Deals with requests from mechanisms such as event handling and management functions, and takes recovery actions.</td></tr></tbody></table></div>
+<h4>Reversible and irreversible encipherment</h4>
+<ul><li><b>Reversible encipherment:</b> an encryption algorithm that allows data to be encrypted and later decrypted (for example AES).</li>
+<li><b>Irreversible encipherment:</b> hash algorithms and message authentication codes, used in digital signatures and message authentication. The data cannot be recovered from the output.</li></ul>
+<div class="box tip"><span class="tag">Exam tip</span><p>Remember the counts: <b>8 specific + 5 pervasive</b>. Mnemonic for the 8: <b>E D A D A T R N</b> = Encipherment, Digital signature, Access control, Data integrity, Authentication exchange, Traffic padding, Routing control, Notarization. For the 5 pervasive: <b>T S E S S</b> = Trusted functionality, Security label, Event detection, Security audit trail, Security recovery.</p></div>
+<h3 id="t6a">Relationship between services and mechanisms</h3>
+<p><span class="src s-sb">Stallings Table 1.4 (from X.800)</span> A tick means the mechanism can provide that service.</p>
+<div class="tw"><table><tbody><tr><th>Service</th><th>Encipherment</th><th>Digital signature</th><th>Access control</th><th>Data integrity</th><th>Authentication exchange</th><th>Traffic padding</th><th>Routing control</th><th>Notarization</th></tr>
+<tr><td>Peer entity authentication</td><td>✔</td><td>✔</td><td></td><td></td><td>✔</td><td></td><td></td><td></td></tr>
+<tr><td>Data origin authentication</td><td>✔</td><td>✔</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Access control</td><td></td><td></td><td>✔</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Confidentiality</td><td>✔</td><td></td><td></td><td></td><td></td><td></td><td>✔</td><td></td></tr>
+<tr><td>Traffic-flow confidentiality</td><td>✔</td><td></td><td></td><td></td><td></td><td>✔</td><td>✔</td><td></td></tr>
+<tr><td>Data integrity</td><td>✔</td><td>✔</td><td></td><td>✔</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Nonrepudiation</td><td></td><td>✔</td><td></td><td>✔</td><td></td><td></td><td></td><td>✔</td></tr>
+<tr><td>Availability</td><td></td><td></td><td></td><td>✔</td><td>✔</td><td></td><td></td><td></td></tr></tbody></table></div>
+<p class="small">No single mechanism does everything, but encipherment and digital signature between them support most services.</p>
+
+<h3 id="t7">1.7 Model for network security</h3>
+<p><span class="src s-notes">Slides U1</span> <span class="src s-sb">Stallings §1.7</span></p>
+<div class="box def"><span class="tag">Idea</span><p>A message must travel from one party to another over an internet service. The two <b>principals</b> must cooperate. A logical <b>information channel</b> is set up by choosing a route from source to destination and by using protocols such as TCP/IP together. The opponent may threaten the confidentiality, authenticity or integrity of the data on that channel.</p></div>
+<div class="fig" id="fig-netmodel">@@fig:netmodel@@<figcaption>Figure 6 · Model for network security.</figcaption></div>
+<h4>Two components of every security technique</h4>
+<ul><li>A <b>security-related transformation</b> of the information to be sent: for example encrypting the message so the opponent cannot read it, or adding a code based on the message contents that proves who sent it.</li>
+<li>Some <b>secret information</b> shared by the two principals and, hopefully, unknown to the opponent: for example an encryption key.</li></ul>
+<p>A <b>trusted third party</b> may be needed: to distribute the secret information to both principals while keeping it from the opponent, or to arbitrate disputes about whether a message was genuine.</p>
+<h4>Four basic tasks in designing a security service</h4>
+<ol><li>Design an <b>algorithm</b> for the security-related transformation, so that an opponent cannot defeat its purpose.</li>
+<li><b>Generate the secret information</b> (keys) used with the algorithm.</li>
+<li>Develop methods to <b>distribute and share</b> the secret information.</li>
+<li>Specify a <b>protocol</b> that uses the algorithm and the secret information to achieve a particular security service.</li></ol>
+
+<h3 id="t8">1.8 Network access security model</h3>
+<p><span class="src s-notes">Slides U1</span> <span class="src s-sb">Stallings §1.7</span></p>
+<div class="box def"><span class="tag">Idea</span><p>This model reflects the concern of <b>protecting an information system from unwanted access</b>. The unwanted party may be a hacker who breaks in for the thrill, a disgruntled employee who wants to do damage, or a criminal after money (credit card numbers, illegal transfers). It can also be <b>software</b>: logic placed in the system that exploits weaknesses (viruses, worms).</p></div>
+<div class="fig" id="fig-access">@@fig:access@@<figcaption>Figure 7 · Network access security model.</figcaption></div>
+<h4>Two kinds of threat from such programs</h4>
+<ul><li><b>Information access threats:</b> intercept or modify data for users who should not have access.</li>
+<li><b>Service threats:</b> exploit flaws in services to stop legitimate users from using them.</li></ul>
+<p>Viruses and worms can arrive on a disk carrying unwanted logic in useful software, or across a network (the bigger worry for network security).</p>
+<h4>Two lines of defence</h4>
+<ol><li><b>Gatekeeper function (first line):</b> password-based login to deny access to all but authorised users, and screening logic that detects and rejects worms, viruses and similar attacks.</li>
+<li><b>Internal security controls (second line):</b> once an unwanted user or software gets in, internal controls monitor activity and analyse stored information to detect intruders.</li></ol>
+<div class="tw"><table><tbody><tr><th>Basis</th><th>Model for network security</th><th>Network access security model</th></tr>
+<tr><td>Concern</td><td>Protect a message in transit between two parties</td><td>Protect a system from unwanted access</td></tr>
+<tr><td>Key parts</td><td>Security-related transformation, secret information, trusted third party</td><td>Gatekeeper function, internal security controls</td></tr>
+<tr><td>Typical tools</td><td>Encryption, MACs, key distribution</td><td>Passwords, firewalls, virus screening, monitoring</td></tr></tbody></table></div>
+
+<h3 id="t9">1.9 Symmetric cipher model</h3>
+<p><span class="src s-notes">Slides U1</span> <span class="src s-notes">Class notes p.2</span> <span class="src s-sb">Stallings §3.1</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>Symmetric (conventional, secret-key, single-key) encryption</b> is a scheme in which the sender and the receiver use the <b>same secret key</b>. Cryptography is the study of such schemes; <b>plaintext</b> is the original message, <b>ciphertext</b> the scrambled one.</p></div>
+<div class="fig" id="fig-symm">@@fig:symm@@<figcaption>Figure 8 · Simplified model of conventional (symmetric) encryption.</figcaption></div>
+<h4>The five ingredients</h4>
+<ol><li><b>Plaintext</b> $X$: the original intelligible message fed to the algorithm.</li>
+<li><b>Encryption algorithm:</b> performs substitutions and transformations on the plaintext.</li>
+<li><b>Secret key</b> $K$: an input to the algorithm, independent of the plaintext and of the algorithm. The exact substitutions depend on it.</li>
+<li><b>Ciphertext</b> $Y$: the scrambled output. It depends on the plaintext and the key; two keys give two different ciphertexts.</li>
+<li><b>Decryption algorithm:</b> the encryption algorithm run in reverse. Takes $Y$ and $K$, gives back $X$.</li></ol>
+<p>$$Y = E(K, X) \qquad X = D(K, Y)$$</p>
+<h4>Two requirements for secure use</h4>
+<ul><li>A <b>strong encryption algorithm</b>: even if the opponent knows the algorithm and has several ciphertexts, he cannot decipher them or find the key.</li>
+<li>Sender and receiver must get the <b>secret key in a secure way</b> and keep it safe. If the key is found, all traffic under it is readable.</li></ul>
+<p>The algorithm need not be secret. That makes cheap chip implementations possible. The main problem becomes <b>keeping the key secret</b> and distributing it.</p>
+
+<h3 id="t10">1.10 Cryptography: three dimensions, block and stream ciphers</h3>
+<p><span class="src s-notes">Slides U1</span> <span class="src s-notes">Class notes p.8</span> <span class="src s-sb">Stallings §3.1</span></p>
+<p>Cryptographic systems are classified along three independent dimensions.</p>
+<div class="tw"><table><tbody><tr><th>Dimension</th><th>Types</th></tr>
+<tr><td><b>1. Type of operations</b> used to turn plaintext into ciphertext</td><td><b>Substitution</b> (each element is mapped to another element) and <b>transposition</b> (elements are rearranged). No information may be lost, so every operation is reversible. Most systems are <b>product systems</b>: several stages of both.</td></tr>
+<tr><td><b>2. Number of keys</b></td><td><b>Symmetric</b> (one key, shared by both parties) or <b>asymmetric</b> (two keys: public-key encryption).</td></tr>
+<tr><td><b>3. Way plaintext is processed</b></td><td><b>Block cipher</b>: one block of elements at a time, one output block per input block. <b>Stream cipher</b>: input elements processed continuously, one output element at a time.</td></tr></tbody></table></div>
+<div class="tw"><table><tbody><tr><th>Basis</th><th>Block cipher</th><th>Stream cipher</th></tr>
+<tr><td>Unit of processing</td><td>A fixed-size block of plaintext</td><td>One bit or byte at a time</td></tr>
+<tr><td>Output</td><td>A ciphertext block of equal length</td><td>One ciphertext element per input element</td></tr>
+<tr><td>Examples</td><td>DES (64-bit block), AES (128-bit block); also Playfair and Hill on letter blocks</td><td>Autokey Vigenère, Vernam cipher</td></tr>
+<tr><td>Padding</td><td>Message padded to a multiple of the block size</td><td>Not needed</td></tr>
+<tr><td>Typical use</td><td>Files, databases, bulk encryption</td><td>Real-time links, voice, continuous streams</td></tr></tbody></table></div>
+
+<h3 id="t11">1.11 Attacking a cipher, and kinds of security</h3>
+<p><span class="src s-notes">Slides U1</span> <span class="src s-sb">Stallings §3.1</span></p>
+<h4>Two general approaches</h4>
+<ul><li><b>Cryptanalysis:</b> depends on the nature of the algorithm plus some knowledge of the general characteristics of the plaintext, or even some plaintext-ciphertext pairs. It tries to find the plaintext or the key. If the key is found, all past and future messages under it are exposed.</li>
+<li><b>Brute-force attack:</b> try every possible key on the ciphertext until it turns into sensible plaintext. On average <b>half of all keys</b> must be tried: for $X$ keys, about $X/2$ attempts.</li></ul>
+<h4>Types of cryptanalytic attack (by what the attacker knows)</h4>
+<p>In every case the attacker is assumed to know the encryption algorithm.</p>
+<div class="tw"><table><tbody><tr><th>Type of attack</th><th>Known to the cryptanalyst</th></tr>
+<tr><td><b>Ciphertext only</b></td><td>Algorithm; the ciphertext to be decoded. The hardest case: only brute force or language statistics are available.</td></tr>
+<tr><td><b>Known plaintext</b></td><td>Algorithm; ciphertext; one or more plaintext-ciphertext pairs made with the secret key (for example a standard header or banner).</td></tr>
+<tr><td><b>Chosen plaintext</b></td><td>Algorithm; ciphertext; a plaintext <b>chosen by the analyst</b> with its ciphertext under the secret key.</td></tr>
+<tr><td><b>Chosen ciphertext</b></td><td>Algorithm; ciphertext; a purported ciphertext <b>chosen by the analyst</b> with its decrypted plaintext under the secret key.</td></tr>
+<tr><td><b>Chosen text</b></td><td>Algorithm; ciphertext; both a chosen plaintext with its ciphertext <b>and</b> a chosen ciphertext with its plaintext. The strongest position.</td></tr></tbody></table></div>
+<h4>Unconditional and computational security</h4>
+<div class="tw"><table><tbody><tr><th>Basis</th><th>Unconditionally secure</th><th>Computationally secure</th></tr>
+<tr><td>Meaning</td><td>The ciphertext does not contain enough information to determine the plaintext uniquely, however much ciphertext is available.</td><td>Either the <b>cost</b> of breaking exceeds the value of the information, or the <b>time</b> needed exceeds its useful lifetime.</td></tr>
+<tr><td>Attacker's power</td><td>Unlimited time and computing power still fail.</td><td>Secure only against realistic resources.</td></tr>
+<tr><td>Example</td><td>One-time pad (random key as long as the message, used once)</td><td>DES, AES, RSA: breakable in theory, not in practice</td></tr></tbody></table></div>
+<div class="box ex"><span class="tag">Brute-force numbers</span><p>Caesar has only <b>25</b> keys, so trying them all is easy. A monoalphabetic cipher has $26! \approx 4 \times 10^{26}$ keys, which is too many to try, but it still falls to letter-frequency analysis. Worked check: a 56-bit key has $2^{56}$ keys; at $10^9$ keys per second the average search ($2^{55}$ tries) takes about 1.14 years (see <a href="#p1-q9">practice</a>).</p></div>

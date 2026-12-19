@@ -1,0 +1,167 @@
+<nav class="toc" aria-label="Table of contents"><details id="tocd" open><summary>☰ Contents · Unit 4</summary>
+<a href="#how">0. How to use this guide</a>
+<a href="#map">1. Syllabus → sources → exam questions map</a>
+<div class="grp">Part A · Learn the concepts</div>
+<a href="#t1">4.1 Web security considerations and threats</a>
+<a class="l2" href="#t1a">Threat table (integrity, confidentiality, DoS, authentication)</a>
+<a class="l2" href="#t1b">Compromised web server</a>
+<a href="#t2">4.2 Web traffic security approaches</a>
+<a href="#t3">4.3 SSL architecture</a>
+<a href="#t4">4.4 SSL Record Protocol</a>
+<a href="#t5">4.5 Change Cipher Spec and Alert protocols</a>
+<a href="#t6">4.6 SSL Handshake Protocol</a>
+<a href="#t7">4.7 Cryptographic computations</a>
+<a href="#t8">4.8 Transport Layer Security (TLS)</a>
+<a class="l2" href="#t8a">SSL vs TLS differences</a>
+<a class="l2" href="#t8b">TLS PRF and P_hash</a>
+<a href="#t9">4.9 Implementing SSL on a website</a>
+<a href="#t10">4.10 HTTPS</a>
+<a href="#t11">4.11 Secure Shell (SSH)</a>
+<a class="l2" href="#t11a">Protocol stack</a>
+<a class="l2" href="#t11b">Transport layer: host keys, packet exchange</a>
+<a class="l2" href="#t11c">Packet formation</a>
+<a class="l2" href="#t11d">Key generation</a>
+<a class="l2" href="#t11e">User authentication</a>
+<a class="l2" href="#t11f">Connection protocol</a>
+<a class="l2" href="#t11g">Port forwarding</a>
+<a href="#t12">4.12 Wireless network threats</a>
+<a href="#t13">4.13 Wireless security measures</a>
+<a href="#t14">4.14 Mobile device security</a>
+<a href="#t15">4.15 IEEE 802 architecture and 802.11 MPDU</a>
+<a href="#t16">4.16 IEEE 802.11 components, architecture, services</a>
+<a href="#t17">4.17 IEEE 802.11i: RSN, services and elements</a>
+<a href="#t18">4.18 802.11i phases of operation</a>
+<a href="#t19">4.19 Key hierarchy, 4-way and group key handshakes</a>
+<a href="#t20">4.20 TKIP and CCMP</a>
+<a href="#t21">4.21 The 802.11i pseudorandom function</a>
+<div class="grp">Part B · Formulas</div>
+<a href="#partB">3. Formula reference (F1–F12)</a>
+<div class="grp">Part C · Numericals</div>
+<a href="#partC">4. Solved numericals (N1–N8)</a>
+<a class="l2" href="#nc1">SSL record and MAC (N1–N3)</a>
+<a class="l2" href="#nc2">TLS key material (N4)</a>
+<a class="l2" href="#nc3">SSH packets and keys (N5, N6)</a>
+<a class="l2" href="#nc4">802.11i keys and handshake (N7, N8)</a>
+<div class="grp">Part D · Exam questions</div>
+<a href="#partD">5. PYQ and question-bank answers</a>
+<a class="l2" href="#d1">D1 · Jan 2026 paper (Q7, Q8)</a>
+<a class="l2" href="#d2">D2 · Web security and SSL/TLS (QB 1–10)</a>
+<a class="l2" href="#d3">D3 · SSH (QB 11–14)</a>
+<a class="l2" href="#d4">D4 · Wireless, mobile and 802.11 (QB 15–22)</a>
+<a class="l2" href="#d5">D5 · Internals bank, Unit 4 questions</a>
+<a href="#prac">D+ · Exam-style practice</a>
+<div class="grp">Part E · Revise</div>
+<a href="#sheet">E1 Formula sheet</a><a href="#defs">E2 Definitions</a><a href="#repeat">E3 Most-asked topics</a><a href="#impqb">E4 Important bank questions</a><a href="#tested">E5 Commonly tested</a><a href="#mistakes">E6 Common mistakes</a><a href="#quick">E7 Quick revision</a><a href="#checklist">E8 Final checklist</a>
+<a href="#sources">8. Source notes and gaps</a>
+</details></nav>
+<main>
+<header class="hero"><h1>Cryptography and Network Security (22AMG73) · Unit 4<br>Transport-Level Security and Wireless Network Security</h1>
+<p>This guide teaches Unit 4 from zero. It covers web security, SSL and TLS, HTTPS and SSH, then wireless threats, mobile device security, IEEE 802.11 and IEEE 802.11i. It gives every formula, eight worked numericals, and every Jan 2026 and question-bank question answered in the faculty's scheme-of-evaluation format, with 22 diagrams you can redraw.</p>
+<div class="chips"><span>Web threats</span><span>SSL Record</span><span>Handshake</span><span>TLS PRF</span><span>HTTPS</span><span>SSH stack</span><span>Wireless threats</span><span>Mobile security</span><span>802.11 MPDU</span><span>802.11i phases</span><span>4-way handshake</span><span>TKIP and CCMP</span></div></header>
+
+<h2 class="sec" id="how">0. How to use this guide</h2>
+<div class="grid2">
+<div class="card"><h4 style="margin-top:0">Study order (you have about 2 days)</h4>
+<ol><li><b>Must-do first:</b> the four Jan 2026 questions: SSH stack (12 marks), 802.11i phases (12), mobile device security (8), SSL Record Protocol (8). Learn <a href="#t11">4.11</a>, <a href="#t18">4.18</a>, <a href="#t14">4.14</a>, <a href="#t4">4.4</a>, then redraw their diagrams from memory.</li>
+<li><b>Then read Part A</b> in order. Every topic has a definition, an example, the diagram and an exam tip.</li>
+<li><b>Practise Part C</b> (record sizes, SSH padding, PRF iterations, PTK split). These are the few real calculations in this unit.</li>
+<li><b>Finish with Part D and Part E</b>: the bank questions and the one-page revision sheets.</li></ol></div>
+<div class="card"><h4 style="margin-top:0">Marks rule</h4>
+<p>The exam has 100 marks in 3 hours, one question per unit with an OR choice.</p>
+<ul><li>Units 1 and 2: 8 (theory) + 6 + 6 (numericals).</li><li><b>Units 3 and 4: 8 + 12.</b> The 12-marker is an "Analyze …" question with a diagram.</li><li>Unit 5: 8 + 8 + 4.</li></ul>
+<p>In Unit 4 the 8-marker is a "Illustrate / Interpret" theory answer and the 12-marker is "Illustrate and analyze" with a diagram. Write bold part headings with marks, as in Part D. For 12 marks write 5 to 7 parts and always draw the figure.</p>
+<p class="small">Jan 2026 Unit 4: Q7a (8) mobile security architecture · Q7b (12) SSH stack · OR · Q8a (8) SSL Record Protocol · Q8b (12) IEEE 802.11i phases.</p></div></div>
+<div class="card"><b>Source badges</b><br>
+<span class="src s-p26">PYQ Jan 2026</span> the only past paper &nbsp; <span class="src s-notes">Slides U4</span> the faculty's lecture slides (the syllabus) &nbsp; <span class="src s-sb">Stallings §17–18</span> textbook, 7th ed. &nbsp; <span class="src s-extra">Extra</span> my addition, not in the slides or question bank.<br>
+<span class="small">When the slides and the book differ, this guide teaches the slides' version and notes the difference.</span></div>
+<div class="box flag"><span class="tag">Read this first</span><p>This unit has <b>no heavy numericals</b>. The "numericals" in Part C are size and counting exercises (record length, padding, number of hash iterations, key splits). They are Extra practice: the Jan 2026 paper did not ask any. The 12-mark questions are <b>diagram-plus-analysis theory</b>, so the diagrams in Part A are the most valuable thing here.</p></div>
+
+<h2 class="sec" id="map">1. Syllabus → sources → exam questions map</h2>
+<div class="tw"><table><tbody><tr><th>Topic</th><th>Your material</th><th>Exam questions</th></tr>
+<tr><td>Web security considerations, threats, compromised server</td><td>Slides U4 (Web Security Considerations, Threats); Stallings §17.1; <a href="#t1">4.1</a></td><td>QB 1, 2, 3</td></tr>
+<tr><td>Web traffic security approaches</td><td>Slides; Stallings Fig 17.1; <a href="#t2">4.2</a></td><td>QB 1 (part)</td></tr>
+<tr><td>SSL architecture, stack</td><td>Slides; Stallings §17.2; <a href="#t3">4.3</a></td><td>QB 6</td></tr>
+<tr><td>SSL Record Protocol</td><td>Slides; <a href="#t4">4.4</a></td><td><b>Q8a (8)</b>, QB 7</td></tr>
+<tr><td>Change Cipher Spec, Alert, Handshake</td><td>Slides; <a href="#t5">4.5</a>, <a href="#t6">4.6</a>, <a href="#t7">4.7</a></td><td>QB 8</td></tr>
+<tr><td>TLS, PRF</td><td>Slides; <a href="#t8">4.8</a></td><td>QB 5, 9</td></tr>
+<tr><td>SSL on an e-commerce site</td><td>QB answers (Extra); <a href="#t9">4.9</a></td><td>QB 4</td></tr>
+<tr><td>HTTPS</td><td>Slides; <a href="#t10">4.10</a></td><td>QB 10</td></tr>
+<tr><td>SSH stack, transport, authentication, connection</td><td>Slides; Stallings §17.4; <a href="#t11">4.11</a></td><td><b>Q7b (12)</b>, QB 11, 12, 13, 14</td></tr>
+<tr><td>Wireless threats and measures</td><td>Slides; Stallings §18.1; <a href="#t12">4.12</a>, <a href="#t13">4.13</a></td><td>QB 15, 16</td></tr>
+<tr><td>Mobile device security</td><td>Slides; Stallings §18.2; <a href="#t14">4.14</a></td><td><b>Q7a (8)</b>, QB 17, 18</td></tr>
+<tr><td>IEEE 802 architecture, 802.11 MPDU, components</td><td>Slides; Stallings §18.3; <a href="#t15">4.15</a>, <a href="#t16">4.16</a></td><td>QB 19, 20</td></tr>
+<tr><td>IEEE 802.11i phases, keys, TKIP/CCMP, PRF</td><td>Slides; Stallings §18.4; <a href="#t17">4.17</a> to <a href="#t21">4.21</a></td><td><b>Q8b (12)</b>, QB 21, 22</td></tr></tbody></table></div>
+@@FIG:story@@
+
+<h2 class="sec" id="partA">Part A · Learn the concepts (syllabus order)</h2>
+<p class="small">The faculty's slides for Unit 4 start with wireless security and then cover web security. This guide teaches web security and SSL/TLS first (it is the natural order and matches Stallings chapter 17), then wireless (chapter 18). Both are fully covered.</p>
+
+<h3 id="t1">4.1 Web security considerations and threats</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §17.1</span> <span class="src s-p26">QB 1, 2, 3</span></p>
+<div class="box def"><span class="tag">Definition</span><p>The World Wide Web is fundamentally a <b>client/server application</b> running over the Internet and TCP/IP intranets. <b>Web security</b> is the set of measures that protect the web server, the web browser and the traffic between them from attack.</p></div>
+<div class="box ex"><span class="tag">Everyday example</span><p>You pay for a train ticket on IRCTC. Your browser (client) talks to IRCTC's web server. Someone on the same café Wi-Fi may read your card number (confidentiality), a fake site may pretend to be IRCTC (authentication), or someone may change the amount in transit (integrity).</p></div>
+<h4>Why the web needs tailored security tools</h4>
+<ul><li><b>Complex software.</b> Browsers are easy to use, servers are easy to configure and content is easy to write, but the software underneath is extraordinarily complex. That hides many security flaws.</li>
+<li><b>Launching pad.</b> A web server can be a launching pad into the whole corporate or agency computer complex. Once it is subverted, the attacker may reach data and systems that are not part of the web itself but are connected locally.</li>
+<li><b>Casual, untrained users.</b> Many clients are ordinary users who do not know the risks and have no tools or knowledge to take countermeasures.</li></ul>
+<h4 id="t1a">Web security threats (Stallings Table 17.1)</h4>
+<p>Two ways to group the threats:</p>
+<ul><li><b>Passive vs active.</b> Passive: eavesdropping on traffic between browser and server, and getting at restricted information on a site. Active: impersonating another user, altering messages in transit, altering information on a site.</li>
+<li><b>By location.</b> Web server, web browser, and the network traffic between them. Server and browser issues belong to computer system security; the traffic issue is network security, which this chapter addresses.</li></ul>
+<div class="tw"><table><tbody><tr><th>Threat</th><th>Examples</th><th>Consequences</th><th>Countermeasures</th></tr>
+<tr><td><b>Integrity</b></td><td>Modification of user data; Trojan horse browser; modification of memory; modification of message traffic in transit</td><td>Loss of information; compromise of machine; vulnerability to all other threats</td><td>Cryptographic checksums (MAC, hash)</td></tr>
+<tr><td><b>Confidentiality</b></td><td>Eavesdropping on the net; theft of info from server; theft of data from client; info about network configuration; info about which client talks to the server</td><td>Loss of information; loss of privacy</td><td>Encryption, Web proxies</td></tr>
+<tr><td><b>Denial of service</b></td><td>Killing of user threads; flooding the machine with bogus requests; filling up disk or memory; isolating the machine by DNS attacks</td><td>Disruptive; annoying; prevents users from getting work done</td><td>Difficult to prevent</td></tr>
+<tr><td><b>Authentication</b></td><td>Impersonation of legitimate users; data forgery</td><td>Misrepresentation of the user; belief that false information is valid</td><td>Cryptographic techniques (certificates, signatures)</td></tr></tbody></table></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>QB 3 ("threats and consequences, list countermeasures") is this table. Reproduce all four rows and add the passive/active grouping line for full marks.</p></div>
+
+<h4 id="t1b">Impact of a compromised web server (QB 2)</h4>
+<ul><li><b>Pivot into the network.</b> The server is reachable from the Internet and also from inside, so the attacker uses it as a launching pad to reach databases, file servers and admin systems.</li>
+<li><b>Attacks that can spread:</b> data theft (customer records), defacement and malicious content injected into pages (visitors get infected), malware and backdoors, credential theft and lateral movement, use of the server for DoS or spam, and sniffing of internal traffic.</li>
+<li><b>Underlying causes:</b> complex software with unpatched flaws, misconfiguration and default accounts, weak input validation (SQL injection, XSS), the web server sitting on the same network as internal systems with no segmentation, and over-privileged service accounts.</li>
+<li><b>Mitigation:</b> a DMZ with firewalls, least privilege, patching, hardening, input validation, logging and monitoring.</li></ul>
+<div class="box extra"><span class="tag">Extra</span><p>The impact list beyond "launching pad" is standard security practice, not in the slides. The slides say only that a subverted server may give access to data and systems not part of the web itself.</p></div>
+
+<h3 id="t2">4.2 Web traffic security approaches</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §17.1, Fig 17.1</span></p>
+<p>Several approaches exist. They provide similar services but differ in <b>where they sit</b> in the TCP/IP stack.</p>
+@@FIG:web-approaches@@
+<div class="tw"><table><tbody><tr><th>Level</th><th>Example</th><th>Advantage</th><th>Drawback</th></tr>
+<tr><td>(a) Network (IP) level</td><td>IPsec</td><td>Transparent to end users and applications; general-purpose solution</td><td>One policy for all traffic; applications cannot choose</td></tr>
+<tr><td>(b) Transport level (just above TCP)</td><td>SSL / TLS</td><td>General-purpose; built into browsers and servers; applications such as HTTP use it unchanged</td><td>Each application must be written to use SSL/TLS</td></tr>
+<tr><td>(c) Application level</td><td>Kerberos, S/MIME (e-mail)</td><td>Can be tailored to the specific needs of that application</td><td>Must be built separately for every application</td></tr></tbody></table></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>Draw the three stacks side by side (the figure above). "IPsec = transparent; SSL/TLS = just above TCP; application = tailored" is the one-line summary.</p></div>
+
+<h3 id="t3">4.3 SSL architecture</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §17.2</span> <span class="src s-p26">QB 6</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>Secure Sockets Layer (SSL)</b> is a protocol designed to use TCP to provide a <b>reliable end-to-end secure service</b>. It is not a single protocol but <b>two layers of protocols</b>: the SSL Record Protocol below, and three higher-layer protocols (Handshake, Change Cipher Spec, Alert) above it.</p></div>
+<div class="box ex"><span class="tag">Everyday example</span><p>Think of a bank locker room. The <b>Handshake</b> is the identity check and agreeing the lock type at the counter. The <b>Record Protocol</b> is the sealed, tamper-proof bag in which every item is carried afterwards. <b>Alert</b> is the staff warning bell, and <b>Change Cipher Spec</b> is the moment you say "from now on we use the new lock".</p></div>
+@@FIG:ssl-stack@@
+<h4>The protocols</h4>
+<ul><li><b>SSL Record Protocol:</b> provides basic security services (confidentiality and message integrity) to the higher layers. HTTP can run on top of it.</li>
+<li><b>Handshake Protocol:</b> lets client and server authenticate each other and agree on the encryption and MAC algorithms and keys.</li>
+<li><b>Change Cipher Spec Protocol:</b> a single message that makes the new parameters take effect.</li>
+<li><b>Alert Protocol:</b> carries SSL-related warnings and errors to the peer.</li></ul>
+<h4>Connection and session</h4>
+<div class="tw"><table><tbody><tr><th></th><th>Connection</th><th>Session</th></tr>
+<tr><td>What it is</td><td>A transport (OSI sense) that provides a suitable type of service. Peer-to-peer; transient</td><td>An association between a client and a server, created by the Handshake Protocol</td></tr>
+<tr><td>Relationship</td><td>Every connection belongs to one session</td><td>A session may include many connections</td></tr>
+<tr><td>Purpose</td><td>Carries the application data with the current keys</td><td>Avoids the expensive negotiation of new security parameters for each connection</td></tr></tbody></table></div>
+<p>Between a pair of parties there may be multiple secure connections, and in theory multiple simultaneous sessions. Once a session is established there is a <b>current operating state</b> for both read and write. During the handshake <b>pending read and write states</b> are created, and when the handshake succeeds the pending states become the current states.</p>
+<h4>Session state parameters</h4>
+<div class="tw"><table><tbody><tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td>Session identifier</td><td>An arbitrary byte sequence chosen by the server to identify an active or resumable session</td></tr>
+<tr><td>Peer certificate</td><td>An X.509v3 certificate of the peer (may be null)</td></tr>
+<tr><td>Compression method</td><td>Algorithm used to compress data before encryption</td></tr>
+<tr><td>Cipher spec</td><td>Bulk data encryption algorithm (null, DES, …), MAC algorithm (MD5 or SHA-1) and attributes such as hash size</td></tr>
+<tr><td>Master secret</td><td>48-byte secret shared between client and server</td></tr>
+<tr><td>Is resumable</td><td>A flag showing whether the session can start new connections</td></tr></tbody></table></div>
+<h4>Connection state parameters</h4>
+<div class="tw"><table><tbody><tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td>Server and client random</td><td>Byte sequences chosen by server and client for each connection</td></tr>
+<tr><td>Server write MAC secret</td><td>Secret key used in MAC operations on data sent by the server</td></tr>
+<tr><td>Client write MAC secret</td><td>Secret key used in MAC operations on data sent by the client</td></tr>
+<tr><td>Server write key / client write key</td><td>Symmetric encryption keys for data sent by the server / client</td></tr>
+<tr><td>Initialization vectors</td><td>For CBC mode; initialised by the handshake, afterwards the last ciphertext block is used</td></tr>
+<tr><td>Sequence numbers</td><td>Each party keeps separate numbers for sent and received messages; reset to 0 when a change_cipher_spec is sent or received; may not exceed 2<sup>64</sup> − 1</td></tr></tbody></table></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>For QB 6 draw the stack with Handshake, Change Cipher Spec, Alert and HTTP above the Record Protocol, then TCP, then IP, and add 3 lines on what each protocol does. For 12 marks add the connection/session tables.</p></div>

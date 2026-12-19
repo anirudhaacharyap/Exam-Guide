@@ -1,0 +1,179 @@
+
+<h3 id="t13">5.13 Encapsulating Security Payload (ESP)</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §20.3</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>ESP</b> (RFC 4303, IP protocol number 50) is the IPsec protocol that provides <b>confidentiality</b>, <b>data-origin authentication</b>, <b>connectionless integrity</b>, an <b>anti-replay service</b> (a form of partial sequence integrity) and <b>limited traffic-flow confidentiality</b>. The set of services depends on the options chosen when the SA is set up and on where ESP is implemented in the network. It works with many encryption and authentication algorithms, including authenticated-encryption algorithms such as <b>GCM</b>.</p></div>
+
+<h3 id="t13a">ESP format</h3>
+{{FIG:fig-esp-format}}
+<div class="tw"><table><tbody><tr><th>Field</th><th>Size</th><th>Purpose</th></tr>
+<tr><td><b>Security Parameters Index (SPI)</b></td><td>32 bits</td><td>Identifies the security association (with destination address and protocol).</td></tr>
+<tr><td><b>Sequence number</b></td><td>32 bits</td><td>Monotonically increasing counter; gives the anti-replay function.</td></tr>
+<tr><td><b>Payload data</b></td><td>variable</td><td>The transport-level segment (transport mode) or the whole IP packet (tunnel mode), protected by encryption. An IV (if the cipher needs one) is carried at its start.</td></tr>
+<tr><td><b>Padding</b></td><td>0 to 255 bytes</td><td>Aligns the plaintext to the cipher block size and the 32-bit word; may also hide the true length.</td></tr>
+<tr><td><b>Pad length</b></td><td>8 bits</td><td>Number of pad bytes immediately before this field.</td></tr>
+<tr><td><b>Next header</b></td><td>8 bits</td><td>Type of data in the payload, found from its first header (an IPv6 extension header, or TCP, UDP, or IP in tunnel mode).</td></tr>
+<tr><td><b>Integrity check value (ICV)</b></td><td>variable (whole 32-bit words)</td><td>Authentication data computed over the ESP packet <i>minus</i> the ICV itself. Optional: present only if the integrity service is selected.</td></tr></tbody></table></div>
+<p>Two more things may appear inside the payload: an <b>initialisation value (IV)</b> or nonce if the cipher needs one, and, in tunnel mode, <b>TFC padding</b> after the payload data and before the Padding field to hide the packet length pattern. With combined-mode algorithms (such as GCM) the cipher gives both decryption and the integrity result, and the ICV may be omitted or hidden inside the ciphertext.</p>
+
+<h3 id="t13b">Algorithms and padding</h3>
+<ul><li><b>What is encrypted:</b> Payload Data, Padding, Pad Length and Next Header. SPI and Sequence Number stay in clear because the receiver needs them first. A carried IV is usually not encrypted.</li>
+<li><b>ICV is computed after encryption</b>, over the ciphertext. Advantages: the receiver can quickly <b>reject replayed or bogus packets before decrypting</b>, which reduces the effect of denial-of-service attacks; and decryption can run <b>in parallel</b> with the integrity check.</li></ul>
+<h4>Why padding? (three purposes)</h4>
+<ol><li>If the cipher needs plaintext in whole blocks, padding extends Payload + Padding + Pad Length + Next Header to a multiple of the block size.</li>
+<li>ESP needs Pad Length and Next Header to be <b>right-aligned</b> in a 32-bit word, i.e. the ciphertext must be a multiple of 32 bits. (Padding ensures this.)</li>
+<li>Extra padding can hide the real payload length, giving <b>partial traffic-flow confidentiality</b>.</li></ol>
+<p>The default pad bytes are 1, 2, 3, ... up to the pad length (RFC 4303, Extra). N2 works out a packet.</p>
+
+<h3 id="t13c">Anti-replay service</h3>
+<div class="box def"><span class="tag">Definition</span><p>A <b>replay attack</b> is one in which an attacker records an authenticated packet and sends it again later. A duplicate authenticated packet can disrupt a service (for example, repeat a payment). The <b>Sequence Number</b> field and the receiver's <b>anti-replay window</b> defeat it.</p></div>
+<h4>Sender</h4>
+<ul><li>When an SA is created the sender sets its sequence counter to <b>0</b>. Each packet sent increments the counter and puts it in the Sequence Number field, so the first packet carries <b>1</b>.</li>
+<li>With anti-replay on (the default) the counter must <b>never wrap</b> from 2<sup>32</sup> − 1 to 0; otherwise two valid packets would have the same number. At the limit, the sender must end the SA and negotiate a new SA with a new key.</li></ul>
+<h4>Receiver: the window</h4>
+<p>The receiver keeps a window of size <b>W</b> (default 64, never less than 32). The <b>right edge</b> is the highest sequence number N received and authenticated so far; slots N − W + 1 to N are marked if that number has been received.</p>
+<ol><li><b>Inside the window and new</b> (not marked): check the ICV. If it passes, <b>mark</b> the slot; otherwise discard.</li>
+<li><b>Inside the window and already marked</b> (a duplicate): <b>discard</b>.</li>
+<li><b>To the right of the window</b> (new highest): check the ICV. If it passes, <b>slide the window</b> so this number is the new right edge and mark it.</li>
+<li><b>To the left of the window</b>, or ICV fails: <b>discard</b> (and log an auditable event).</li></ol>
+{{FIG:fig-replay}}
+<div class="box tip"><span class="tag">Exam tip</span><p>Work one tiny example (N2 uses W = 8 with nine packets). Examiners like "window = 13 to 20; packet 12 is left of the window, so it is rejected".</p></div>
+<p class="small">Extra: IPsec can also use a 64-bit extended sequence number (only the low 32 bits are sent). Not in your slides.</p>
+
+<h3 id="t14">5.14 Transport-mode and tunnel-mode ESP</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §20.3, Fig 20.7 and 20.8</span></p>
+<p>Two ways to use ESP (Fig 20.7): <b>host to host</b> with a transport-mode SA, and a <b>VPN</b> where gateways terminate tunnel-mode SAs so that hosts need no IPsec software.</p>
+<h4>Transport mode ESP</h4>
+<p>Used to encrypt (and optionally authenticate) the data carried by IP, for example a TCP segment.</p>
+<ul><li><b>IPv4:</b> the ESP header is inserted into the IP packet <b>just before the transport-layer header</b> (TCP, UDP, ICMP). The ESP trailer (padding, pad length, next header) goes after the data; if authentication is chosen the ESP authentication data (ICV) follows the trailer. <b>Encryption</b> covers the transport segment plus the ESP trailer; <b>authentication</b> covers the ESP header plus the ciphertext. The IP header is <b>not</b> protected.</li>
+<li><b>IPv6:</b> ESP is treated as an <b>end-to-end payload</b>, so intermediate routers do not process it. The ESP header comes after the IPv6 base header and the hop-by-hop, routing and fragment headers. The destination options header may be before or after ESP. Encryption covers the transport segment, the ESP trailer, and the destination options header if it sits after ESP; authentication covers the ESP header and the ciphertext.</li></ul>
+{{FIG:fig-esp-transport}}
+<ol><li><b>Source:</b> the block (ESP trailer + transport segment) is encrypted and replaced by its ciphertext; authentication data is added if chosen.</li>
+<li><b>Routers:</b> examine the IP header and plaintext extension headers only; they never need the ciphertext.</li>
+<li><b>Destination:</b> processes the IP header, then uses the SPI in the ESP header to pick the SA, decrypts and recovers the transport segment.</li></ol>
+<p><b>Drawback:</b> the real source and destination addresses stay visible, so traffic analysis is still possible. Transport mode suits hosts that both support ESP.</p>
+<h4>Tunnel mode ESP</h4>
+<p>Encrypts the <b>entire IP packet</b>. The ESP header is put in front of the packet, then packet plus ESP trailer are encrypted. This counters <b>traffic analysis</b>.</p>
+<p><b>Why encapsulation is needed:</b> the inner IP header holds the destination address and maybe source-routing and hop-by-hop options. Once encrypted, routers cannot read it, so the encrypted packet cannot be sent on its own. The whole block (ESP header, ciphertext, authentication data) is therefore wrapped in a <b>new IP header</b> that carries only what routing needs, not enough for traffic analysis.</p>
+{{FIG:fig-esp-tunnel}}
+<h4>Tunnel mode with a security gateway or firewall</h4>
+<p>An external host talks to an internal host protected by a firewall; ESP runs in the external host and in the firewall.</p>
+<ol><li>The source builds an inner IP packet addressed to the internal host, prefixes an ESP header, encrypts packet + trailer, may add authentication data, and wraps the result in a new IP header addressed to the <b>firewall</b> (the outer packet).</li>
+<li>Routers on the way look only at the outer IP header (and outer extension headers).</li>
+<li>The destination firewall processes the outer header, uses the SPI to select the SA, decrypts and recovers the inner packet, and sends it into the internal network.</li>
+<li>The inner packet is routed through zero or more internal routers to the destination host.</li></ol>
+<ul><li>Encryption is typically between an external host and the gateway, or between two gateways, so <b>internal hosts do no encryption</b>.</li>
+<li>It <b>simplifies key distribution</b>: only the gateways need SA keys, so far fewer keys exist (QB 3 counts them).</li>
+<li>It <b>hinders traffic analysis</b>, because an observer sees only the gateway addresses, not the real endpoints.</li></ul>
+<div class="tw"><table><tbody><tr><th></th><th>Transport mode ESP</th><th>Tunnel mode ESP</th></tr>
+<tr><td>Protects</td><td>Transport segment (payload)</td><td>Entire inner IP packet</td></tr>
+<tr><td>IP header</td><td>Original header kept, in clear</td><td>New outer header; original header encrypted</td></tr>
+<tr><td>Typical endpoints</td><td>Host to host</td><td>Gateway involved (gateway to gateway, host to gateway)</td></tr>
+<tr><td>Overhead</td><td>ESP header + trailer + ICV (N2: 46 bytes)</td><td>The same plus a new IP header (N2: 62 bytes)</td></tr>
+<tr><td>Traffic analysis</td><td>Possible (real addresses visible)</td><td>Hindered (only gateway addresses visible)</td></tr></tbody></table></div>
+
+<h3 id="t15">5.15 Combining security associations</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §20.4</span></p>
+<div class="box def"><span class="tag">Definition</span><p>An individual SA can implement AH <i>or</i> ESP, never both. A traffic flow may need both, or different protection between hosts and between gateways. A <b>security association bundle</b> is a sequence of SAs through which traffic must be processed to get the wanted set of IPsec services. The SAs of a bundle may end at different endpoints or at the same ones.</p></div>
+<h4>Two ways to build a bundle</h4>
+<ul><li><b>Transport adjacency:</b> more than one security protocol applied to the same IP packet <b>without tunnelling</b>. Only <b>one level</b> of combination is possible.</li>
+<li><b>Iterated tunnelling:</b> several layers of security protocols by IP tunnelling. It allows <b>multiple levels of nesting</b>, since each tunnel can begin or end at a different IPsec site on the path.</li></ul>
+<p>The two can be mixed, for example a transport SA between hosts carried inside a tunnel SA between gateways.</p>
+<h4>Authentication plus confidentiality between hosts</h4>
+<div class="tw"><table><tbody><tr><th>Approach</th><th>How it works</th></tr>
+<tr><td><b>ESP with authentication option</b></td><td>Apply ESP to the data, then append the authentication field. <i>Transport-mode ESP:</i> authentication and encryption cover the IP payload, the IP header is not protected. <i>Tunnel-mode ESP:</i> authentication covers the whole packet delivered to the outer destination; the inner packet is encrypted for the inner destination. In both, authentication is on the <b>ciphertext</b>.</td></tr>
+<tr><td><b>Transport adjacency</b></td><td>Two bundled transport SAs: inner = ESP (without its auth option), outer = AH. The AH then covers the ESP and the original IP header (except mutable fields), including source and destination addresses. Drawback: the overhead of two SAs instead of one.</td></tr>
+<tr><td><b>Transport-tunnel bundle</b></td><td>Inner = AH transport SA, outer = ESP tunnel SA. Authentication is applied first to the IP payload and header (except mutable fields); ESP tunnel mode then encrypts the whole authenticated packet and adds a new outer IP header.</td></tr></tbody></table></div>
+<div class="box why"><span class="tag">Why authenticate before encrypting?</span><p>(1) The authentication data is protected by the encryption, so nobody can alter it without detection. (2) The receiver may want to <b>store the authentication data</b> with the plaintext message for later checking, which is easier if it is made on the unencrypted message and needs no re-encryption.</p></div>
+{{FIG:fig-sa-cases}}
+<h4>Basic combinations of SAs (four cases)</h4>
+<div class="tw"><table><tbody><tr><th>Case</th><th>Where security is provided</th><th>Allowed SAs</th></tr>
+<tr><td><b>1</b></td><td>End to end between hosts that both implement IPsec</td><td>(a) AH transport; (b) ESP transport; (c) ESP followed by AH in transport mode (ESP SA inside an AH SA); (d) any of a, b, c inside an AH or ESP tunnel SA</td></tr>
+<tr><td><b>2</b></td><td>Between gateways only (routers, firewalls); no host implements IPsec</td><td>A single tunnel SA (AH, ESP, or ESP with authentication) protects all traffic between the sites: a simple VPN</td></tr>
+<tr><td><b>3</b></td><td>Case 2 plus end-to-end security</td><td>The same combinations as cases 1 and 2; the gateway tunnel protects all inter-site traffic and the host SAs add per-host protection</td></tr>
+<tr><td><b>4</b></td><td>A remote host reaches an organisation's firewall over the Internet, then a server or workstation behind it</td><td>Only tunnel mode is required between the remote host and the firewall; one or two SAs may be used between the remote host and the local host</td></tr></tbody></table></div>
+
+<h3 id="t16">5.16 Internet Key Exchange (IKE)</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §20.5</span></p>
+
+<h3 id="t16a">Manual vs automated; ISAKMP/Oakley</h3>
+<p>Key management in IPsec is the determination and distribution of secret keys. A typical need is <b>four keys</b> for two communicating applications: a transmit and a receive key for integrity, and a transmit and a receive key for confidentiality. The IPsec architecture requires support for two kinds of key management.</p>
+<div class="tw"><table><tbody><tr><th></th><th>Manual</th><th>Automated</th></tr>
+<tr><td>How</td><td>An administrator configures each system with its own keys and the keys of its peers</td><td>On-demand creation of keys for SAs by a protocol</td></tr>
+<tr><td>Suits</td><td>Small, relatively <b>static</b> environments</td><td><b>Large, distributed</b> systems with an evolving configuration</td></tr>
+<tr><td>Issues</td><td>Does not scale; no automatic key change; typing errors</td><td>Needs a key-exchange protocol and authentication (IKE)</td></tr></tbody></table></div>
+<p>The default automated protocol is <b>ISAKMP/Oakley</b>, made of two parts:</p>
+<ul><li><b>Oakley Key Determination Protocol:</b> a key-exchange protocol based on <b>Diffie-Hellman</b> but with added security.</li>
+<li><b>ISAKMP (Internet Security Association and Key Management Protocol):</b> the framework for Internet key management, with the formats and the protocol support to negotiate security attributes. It has message types that allow <b>different key-exchange algorithms</b> and does not fix one; Oakley is the algorithm mandated for the first version.</li></ul>
+<p>In <b>IKEv2</b> (the version in the slides) the names Oakley and ISAKMP are not used and there are some differences from IKEv1, but the basic function is the same.</p>
+
+<h3 id="t16b">Weaknesses of Diffie-Hellman and the fixes</h3>
+<p>Diffie-Hellman (DH): each user picks a private key, computes a public key and sends it, then both compute the same shared session key. It has attractive features: keys are created <b>on demand</b> and little infrastructure is needed. But it has weaknesses, which IKE key determination repairs.</p>
+<div class="tw"><table><tbody><tr><th>Weakness of plain DH</th><th>How IKE / Oakley fixes it</th></tr>
+<tr><td>Gives <b>no information about the identities</b> of the parties</td><td>The exchange is <b>authenticated</b> (digital signatures, public-key encryption or a pre-shared symmetric key), and ID payloads are exchanged</td></tr>
+<tr><td>Subject to a <b>man-in-the-middle</b> attack</td><td><b>Authenticated DH exchange</b> (the attacker cannot sign or authenticate the fake public values)</td></tr>
+<tr><td><b>Computationally intensive</b>, so open to a <b>clogging attack</b> (the attacker asks for many keys; the victim wastes CPU on useless modular exponentiation)</td><td><b>Cookies</b> (the cookie exchange)</td></tr>
+<tr><td>Fixed parameters: one group for everyone</td><td><b>Group negotiation</b> (the two sides agree on the DH group)</td></tr>
+<tr><td>Replay of old messages</td><td><b>Nonces</b></td></tr></tbody></table></div>
+<h4>Man-in-the-middle attack on DH</h4>
+{{FIG:fig-dh-mitm}}
+<ol><li>Alice and Bob agree on q and α. Darth (the attacker) creates two private values and two public values.</li>
+<li>Alice sends her public value Y<sub>A</sub>; Darth intercepts it and sends Bob a <b>fake value Y<sub>D1</sub></b> pretending to be Alice.</li>
+<li>Bob replies with Y<sub>B</sub>; Darth intercepts it and sends Alice a <b>fake value Y<sub>D2</sub></b> pretending to be Bob.</li>
+<li>Alice now shares a key K1 with Darth; Bob shares a different key K2 with Darth. Darth decrypts each message with one key and re-encrypts with the other. Neither victim notices (N5 has numbers).</li></ol>
+<h4>Clogging attack and the cookie exchange</h4>
+<p>An opponent forges the source address of a legitimate user and sends a DH public value to the victim. The victim performs a modular exponentiation to compute the secret key; repeated messages <b>clog the victim with useless work</b>. A clogging attack is a type of denial-of-service attack.</p>
+{{FIG:fig-cookie}}
+<p>The <b>cookie exchange</b> makes each side send a pseudorandom number, the <b>cookie</b>, in the first message; the other side acknowledges it, and the acknowledgment must be repeated in the first DH message. If the source address was forged, the attacker gets no answer, so it can only make the victim send acknowledgments, not do the DH calculation.</p>
+<h4>IKE cookie requirements</h4>
+<ol><li>The cookie must <b>depend on the specific parties</b> (so an attacker cannot reuse a cookie obtained from a real address and port).</li>
+<li>Only the <b>issuing entity</b> can generate cookies it will accept: it uses local secret information, so it does not need to store them.</li>
+<li>Generating and verifying cookies must be <b>fast</b>, or the defence itself becomes the attack surface. (Recommended method: a fast hash such as MD5 over the IP source and destination addresses, the UDP ports and a local secret value; N5 computes one.)</li></ol>
+<h4>Features of IKE key determination (five)</h4>
+<ol><li>It uses <b>cookies</b> to thwart clogging attacks.</li>
+<li>It lets the two parties <b>negotiate a group</b>, which fixes the global DH parameters (q and α). Groups: 768-bit, 1024-bit and 1536-bit modular exponentiation, and two elliptic-curve groups (over 2<sup>155</sup> and 2<sup>185</sup>).</li>
+<li>It uses <b>nonces</b> (locally generated pseudorandom numbers) to protect against replay attacks; they appear in responses and are encrypted in certain parts of the exchange.</li>
+<li>It lets the parties <b>exchange DH public values</b>.</li>
+<li>It <b>authenticates</b> the DH exchange to thwart man-in-the-middle attacks, with one of three methods: <b>digital signatures</b> (sign a hash of IDs and nonces), <b>public-key encryption</b> (encrypt IDs and nonces) or <b>symmetric-key encryption</b> (a key obtained out of band).</li></ol>
+
+<h3 id="t16c">IKEv2 exchanges, header, payloads</h3>
+<p>IKEv2 sends messages in <b>request/response pairs</b>. The first two pairs are the <b>initial exchanges</b>.</p>
+{{FIG:fig-ike-exch}}
+<ul><li><b>Exchange 1 (IKE_SA_INIT):</b> the peers agree on cryptographic algorithms and security parameters, and swap nonces and DH values. Result: the <b>IKE SA</b>, a secure channel between the peers, protecting all later IKE messages.</li>
+<li><b>Exchange 2 (IKE_AUTH):</b> the peers authenticate each other and set up the <b>first IPsec SA</b> (placed in the SAD) to protect ordinary traffic. So four messages create the first SA.</li>
+<li><b>CREATE_CHILD_SA:</b> establishes further SAs.</li>
+<li><b>Informational exchange:</b> management information, IKEv2 error messages, notifications.</li></ul>
+<h4>IKE header format <span class="src s-notes">Slides U5</span></h4>
+<p>An IKE message is an IKE header followed by one or more payloads, carried over <b>UDP</b> (port 500).</p>
+{{FIG:fig-ike-header}}
+<div class="tw"><table><tbody><tr><th>Field</th><th>Size</th><th>Meaning</th></tr>
+<tr><td>Initiator SPI</td><td>64 bits</td><td>Chosen by the initiator to identify a unique IKE SA</td></tr>
+<tr><td>Responder SPI</td><td>64 bits</td><td>Chosen by the responder to identify a unique IKE SA</td></tr>
+<tr><td>Next Payload</td><td>8 bits</td><td>Type of the first payload in the message</td></tr>
+<tr><td>Major Version</td><td>4 bits</td><td>Major version of IKE in use</td></tr>
+<tr><td>Minor Version</td><td>4 bits</td><td>Minor version in use</td></tr>
+<tr><td>Exchange Type</td><td>8 bits</td><td>Type of exchange (IKE_SA_INIT, IKE_AUTH, CREATE_CHILD_SA, INFORMATIONAL)</td></tr>
+<tr><td>Flags</td><td>8 bits</td><td>Options. Three bits are defined: <b>initiator</b> (sent by the SA initiator), <b>version</b> (sender can use a higher major version), <b>response</b> (a reply to a message with the same message ID)</td></tr>
+<tr><td>Message ID</td><td>32 bits</td><td>Controls retransmission of lost packets and matches requests with responses</td></tr>
+<tr><td>Length</td><td>32 bits</td><td>Length of the whole message (header plus all payloads), in octets</td></tr></tbody></table></div>
+<h4>IKE payload types</h4>
+<p>Every payload begins with the same <b>generic payload header</b> (see <a href="#fig-ike-header">the header figure</a>): <b>Next Payload</b> (0 if this is the last payload, otherwise the type of the next), a <b>Critical bit</b>, 7 reserved bits, and <b>Payload Length</b> (octets, including this header). The critical bit is <b>0</b> if the sender wants the receiver to <i>skip</i> a payload type it does not understand, and <b>1</b> if the receiver must <i>reject the whole message</i>.</p>
+<div class="tw"><table><tbody><tr><th>Payload type</th><th>Fields (parameters)</th><th>Purpose</th></tr>
+<tr><td><b>Security Association (SA)</b></td><td>Proposals</td><td>Begins SA establishment. Hierarchical: proposals contain protocols; protocols contain transforms; transforms contain attributes (e.g. key length)</td></tr>
+<tr><td><b>Key Exchange (KE)</b></td><td>DH group #, key-exchange data</td><td>Carries data to generate a session key; works for Oakley, DH, or the RSA-based exchange of PGP</td></tr>
+<tr><td><b>Identification (ID)</b></td><td>ID type, ID data</td><td>Identity of the peer (often an IPv4/IPv6 address); helps judge authenticity</td></tr>
+<tr><td><b>Certificate (CERT)</b></td><td>Cert encoding, certificate data</td><td>Transfers a public-key certificate</td></tr>
+<tr><td><b>Certificate Request</b></td><td>Cert encoding, certification authority</td><td>Asks for the other entity's certificate; may list acceptable types and CAs</td></tr>
+<tr><td><b>Authentication (AUTH)</b></td><td>Auth method, authentication data</td><td>Data used for message authentication (RSA signature, shared-key MIC, DSS signature)</td></tr>
+<tr><td><b>Nonce</b></td><td>Nonce data</td><td>Random data guaranteeing liveness and protecting against replay</td></tr>
+<tr><td><b>Notify</b></td><td>Protocol ID, SPI size, notify message type, SPI, notification data</td><td>Error or status information for this SA or negotiation</td></tr>
+<tr><td><b>Delete</b></td><td>Protocol ID, SPI size, number of SPIs, SPI(s)</td><td>Lists SAs the sender has deleted, now invalid</td></tr>
+<tr><td><b>Vendor ID</b></td><td>Vendor ID</td><td>Vendor-defined constant to recognise one's own implementation and try new features</td></tr>
+<tr><td><b>Traffic Selector (TS)</b></td><td>Number of TSs, traffic selectors</td><td>Lets peers identify packet flows for IPsec processing</td></tr>
+<tr><td><b>Encrypted (SK)</b></td><td>IV, encrypted IKE payloads, padding, pad length, ICV</td><td>Holds other payloads in encrypted form (format like ESP)</td></tr>
+<tr><td><b>Configuration (CP)</b></td><td>CFG type, configuration attributes</td><td>Exchanges configuration information between peers</td></tr>
+<tr><td><b>EAP</b></td><td>EAP message</td><td>Lets IKE SAs be authenticated using the Extensible Authentication Protocol</td></tr></tbody></table></div>
+<h4>Notify messages <span class="src s-sb">Stallings §20.5</span></h4>
+<div class="tw"><table><tbody><tr><th>Error messages</th><th>Status messages</th></tr>
+<tr><td>Unsupported Critical Payload, Invalid IKE SPI, Invalid Major Version, Invalid Syntax, Invalid Payload Type, Invalid Message ID, Invalid SPI, No Proposal Chosen, Invalid KE Payload, Authentication Failed, Single Pair Required, No Additional SAs, Internal Address Failure, Failed CP Required, TS Unacceptable, Invalid Selectors</td>
+<td>Initial Contact, Set Window Size, Additional TS Possible, IPCOMP Supported, NAT Detection Source IP, NAT Detection Destination IP, Cookie, Use Transport Mode, HTTP Cert Lookup Supported, Rekey SA, ESP TFC Padding Not Supported, Non First Fragments Also</td></tr></tbody></table></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>For "IKE format with a diagram" (Q9b) draw the 28-byte header and the 4-byte generic payload header (<a href="#fig-ike-header">figure above</a>), list the nine header fields with sizes, then name the main payloads and say how IKE_SA_INIT and IKE_AUTH use them (SA, KE, Nonce, ID, CERT, AUTH, TS).</p></div>

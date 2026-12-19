@@ -1,0 +1,99 @@
+
+<h2 class="sec" id="partB">Part B · Formula reference (F1–F16)</h2>
+<p>Every formula and rule of Unit 2, with symbols, when to use it, conditions and a memory hook.</p>
+
+<div class="card" id="F1"><h4 style="margin-top:2px"><span class="pill">F1</span> Ideal block cipher key size <span class="src s-notes">Slides U2</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\text{key length} = n \times 2^{n}\ \text{bits}$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$n$</td><td>block size in bits</td></tr><tr><td>$2^n$</td><td>number of possible plaintext blocks (and of table entries)</td></tr></tbody></table></div>
+<p><b>When and why:</b> to show that an ideal (arbitrary reversible) block cipher is impractical: the key is the whole substitution table of $2^n$ entries of $n$ bits.</p><p><b>Conditions:</b> the mapping must be reversible, so each plaintext block has a unique ciphertext block.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "n times two to the n": you would have to mail the whole phone directory as the key.<br>✅ <b>Clean shortcut:</b> $n=4$ gives 64 bits; $n=64$ gives about $1.2\times10^{21}$ bits.</p></div></div>
+
+<div class="card" id="F2"><h4 style="margin-top:2px"><span class="pill">F2</span> Feistel round equations <span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings eq. 4.1</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$L_i = R_{i-1} \qquad R_i = L_{i-1} \oplus F(R_{i-1}, K_i)$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$L_{i-1}, R_{i-1}$</td><td>left and right halves entering round $i$</td></tr><tr><td>$K_i$</td><td>subkey of round $i$, derived from the key $K$</td></tr><tr><td>$F$</td><td>round function (not required to be invertible)</td></tr><tr><td>$\oplus$</td><td>bitwise XOR</td></tr></tbody></table></div>
+<p><b>When and why:</b> every Feistel round, including DES and S-DES. After the last round the halves are swapped once more.</p><p><b>Conditions:</b> halves have equal length ($w$ bits each; $w = 32$ in DES, 4 in S-DES).</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Left becomes Right's old self; Right becomes Left XOR the Fun."<br>✅ <b>Clean shortcut:</b> new left = old right; new right = old left ⊕ F(old right, key).</p></div></div>
+
+<div class="card" id="F3"><h4 style="margin-top:2px"><span class="pill">F3</span> Feistel decryption (round reversal) <span class="src s-notes">Slides U2</span> <span class="src s-notes">hw9</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$LD_{16-i} = RE_i \qquad RD_{16-i} = LE_i \qquad (LD_0 = RE_{16},\ RD_0 = LE_{16})$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$LE_i, RE_i$</td><td>halves after encryption round $i$</td></tr><tr><td>$LD_i, RD_i$</td><td>halves after decryption round $i$</td></tr></tbody></table></div>
+<p><b>When and why:</b> to prove that decryption is encryption with reversed keys. The key step is $A \oplus B \oplus B = A$.</p><p><b>Conditions:</b> decryption feeds the ciphertext in and uses $K_{16}, K_{15}, \dots, K_1$.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Walk back the same corridor, backwards, holding the keys in reverse."<br>✅ <b>Clean shortcut:</b> decryption round output = encryption round output with halves swapped.</p></div></div>
+
+<div class="card" id="F4"><h4 style="margin-top:2px"><span class="pill">F4</span> DES function F <span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings Fig. 4.5</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$F(R, K) = P\big(S(E(R) \oplus K)\big)$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$R$</td><td>32-bit right half</td></tr><tr><td>$E$</td><td>expansion 32 → 48 bits</td></tr><tr><td>$K$</td><td>48-bit subkey</td></tr><tr><td>$S$</td><td>eight S-boxes, 6 bits in, 4 bits out each (48 → 32)</td></tr><tr><td>$P$</td><td>32-bit permutation</td></tr></tbody></table></div>
+<p><b>When and why:</b> the only non-trivial part of a DES round; the S-boxes give the nonlinearity.</p><p><b>Conditions:</b> 32 → 48 → 48 → 32 → 32 bits.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Expand, Xor, Squeeze, Permute: E-X-S-P."<br>✅ <b>Clean shortcut:</b> 32 → 48 (E), ⊕ key, 48 → 32 (S-boxes), permute (P).</p></div></div>
+
+<div class="card" id="F5"><h4 style="margin-top:2px"><span class="pill">F5</span> S-box lookup rule <span class="src s-notes">Slides U2</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\text{DES: row} = b_1 b_6,\ \text{column} = b_2 b_3 b_4 b_5 \qquad \text{S-DES: row} = b_1 b_4,\ \text{column} = b_2 b_3$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$b_1 \dots b_6$</td><td>the 6-bit input of a DES S-box (left to right)</td></tr><tr><td>$b_1 \dots b_4$</td><td>the 4-bit input of an S-DES S-box</td></tr></tbody></table></div>
+<p><b>When and why:</b> every S-box step. DES S-box: 4 rows × 16 columns, entry 0–15 → 4 bits. S-DES S-box: 4 × 4, entry 0–3 → 2 bits. Example: S1 input $011001$ → row $01 = 1$, column $1100 = 12$ → 9 → $1001$.</p><p><b>Conditions:</b> rows and columns count from 0.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Outer bits pick the row, inner bits pick the column: like choosing a floor, then a flat."<br>✅ <b>Clean shortcut:</b> outer = row, middle = column, count from 0.</p></div></div>
+
+<div class="card" id="F6"><h4 style="margin-top:2px"><span class="pill">F6</span> S-DES keys and encryption <span class="src s-notes">Slides U2</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$K_1 = P8(LS_1(P10(K))) \qquad K_2 = P8(LS_2(LS_1(P10(K))))$$$$C = IP^{-1}\big(f_{K_2}(SW(f_{K_1}(IP(P))))\big) \qquad f_K(L,R) = \big(L \oplus F(R,K),\ R\big)$$$$F(R, K) = P4\big(S0, S1\ \text{of}\ (E/P(R) \oplus K)\big)$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$K$</td><td>10-bit key</td></tr><tr><td>$LS_1, LS_2$</td><td>circular left shift by 1 and by 2 on each 5-bit half</td></tr><tr><td>$P$ / $C$</td><td>8-bit plaintext / ciphertext</td></tr></tbody></table></div>
+<p><b>When and why:</b> all S-DES problems. Decryption: swap $K_1$ and $K_2$.</p><p><b>Conditions:</b> LS-2 is applied to the already LS-1-shifted halves.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "IP, Fix, Swap, Fix, IP-back."<br>✅ <b>Clean shortcut:</b> IP → fK1 → SW → fK2 → IP⁻¹; keys: P10, shift, P8.</p></div></div>
+
+<div class="card" id="F7"><h4 style="margin-top:2px"><span class="pill">F7</span> DES key space and brute-force time <span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings Table 4.5</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\text{keys} = 2^{56} \approx 7.2\times10^{16} \qquad \text{average time} = \frac{2^{55}}{\text{encryptions per second}}$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$2^{56}$</td><td>number of DES keys</td></tr><tr><td>$2^{55}$</td><td>average number of trials (half the key space)</td></tr></tbody></table></div>
+<p><b>When and why:</b> the "strength of DES" answer. One encryption per microsecond ($10^6$ per second): $2^{55}/10^6$ s $\approx$ 1142 years. $10^6$ per microsecond: about 10 hours (N22).</p><p><b>Conditions:</b> assumes the correct plaintext can be recognised.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Fifty-six bits fell from 1000 years to a long lunch."<br>✅ <b>Clean shortcut:</b> a key of $k$ bits needs $2^{k-1}$ trials on average.</p></div></div>
+
+<div class="card" id="F8"><h4 style="margin-top:2px"><span class="pill">F8</span> AES parameters and AddRoundKey <span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §6.2</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$N_r = N_k + 6 \qquad \text{key-expansion words} = 4(N_r + 1) \qquad S' = S \oplus RoundKey$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$N_k$</td><td>key length in 32-bit words (4, 6 or 8)</td></tr><tr><td>$N_r$</td><td>number of rounds (10, 12 or 14)</td></tr><tr><td>$S$</td><td>128-bit State (4 × 4 bytes, filled by columns)</td></tr></tbody></table></div>
+<p><b>When and why:</b> counting rounds and words (128-bit key: $N_k = 4$, $N_r = 10$, 44 words, 11 round keys). AddRoundKey is a byte-wise XOR and is its own inverse.</p><p><b>Conditions:</b> the last round has no MixColumns.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "10, 12, 14: keys 4, 6, 8 words, plus six."<br>✅ <b>Clean shortcut:</b> rounds = key words + 6; words = 4 × (rounds + 1).</p></div></div>
+
+<div class="card" id="F9"><h4 style="margin-top:2px"><span class="pill">F9</span> AES key expansion <span class="src s-notes">Slides U2</span> <span class="src s-p26">Jan 2026 Q3c</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$w[i] = \begin{cases} w[i-4] \oplus g(w[i-1]) & i \bmod 4 = 0 \\ w[i-4] \oplus w[i-1] & \text{otherwise}\end{cases}$$$$g(w) = SubWord(RotWord(w)) \oplus Rcon[i/4]$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$w[i]$</td><td>the $i$-th 32-bit word of the expanded key</td></tr><tr><td>RotWord</td><td>$[B_0,B_1,B_2,B_3] \to [B_1,B_2,B_3,B_0]$</td></tr><tr><td>SubWord</td><td>S-box on each byte</td></tr><tr><td>$Rcon[j]$</td><td>$(RC[j],0,0,0)$, $RC$ = 01 02 04 08 10 20 40 80 1B 36</td></tr></tbody></table></div>
+<p><b>When and why:</b> to compute round keys, for example $W(4)$ to $W(7)$ from the first key.</p><p><b>Conditions:</b> $w[0..3]$ = the key; the Rcon index is $i/4$.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Rot, Sub, Rcon: the g-spot every fourth word."<br>✅ <b>Clean shortcut:</b> every 4th word: rotate, substitute, XOR Rcon, then XOR with the word 4 back.</p></div></div>
+
+<div class="card" id="F10"><h4 style="margin-top:2px"><span class="pill">F10</span> AES MixColumns and GF(2⁸) multiplication <span class="src s-notes">Slides U2</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\begin{bmatrix} s'_0 \\ s'_1 \\ s'_2 \\ s'_3 \end{bmatrix} = \begin{bmatrix} 02 & 03 & 01 & 01 \\ 01 & 02 & 03 & 01 \\ 01 & 01 & 02 & 03 \\ 03 & 01 & 01 & 02 \end{bmatrix}\begin{bmatrix} s_0 \\ s_1 \\ s_2 \\ s_3 \end{bmatrix}$$$$02 \cdot x = (x \ll 1) \oplus \begin{cases} 1B & \text{if the top bit of } x \text{ was } 1 \\ 00 & \text{otherwise}\end{cases} \qquad 03 \cdot x = (02 \cdot x) \oplus x$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$s_0 \dots s_3$</td><td>one column of the State</td></tr><tr><td>$\oplus$</td><td>addition in $GF(2^8)$ (XOR)</td></tr><tr><td>$1B$</td><td>$0001\,1011$ from $m(x) = x^8 + x^4 + x^3 + x + 1$</td></tr></tbody></table></div>
+<p><b>When and why:</b> the diffusion step of an AES round. Example: $s'_0 = (02 \cdot s_0) \oplus (03 \cdot s_1) \oplus s_2 \oplus s_3$.</p><p><b>Conditions:</b> round 10 skips it.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Shift, and if a bit falls off, XOR 1B to pay the fine."<br>✅ <b>Clean shortcut:</b> ×2 = shift left, XOR 1B if the top bit was 1; ×3 = ×2 then XOR the original.</p></div></div>
+
+<div class="card" id="F11"><h4 style="margin-top:2px"><span class="pill">F11</span> Public-key services <span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings Figs. 9.2–9.4</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\text{Confidentiality: } Y = E(PU_b, X),\ X = D(PR_b, Y)$$$$\text{Authentication: } Y = E(PR_a, X),\ X = D(PU_a, Y)$$$$\text{Both: } Y = E(PU_b, E(PR_a, X)),\ X = D(PU_a, D(PR_b, Y))$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$PU, PR$</td><td>public key and private key</td></tr><tr><td>$a, b$</td><td>sender A and receiver B</td></tr><tr><td>$X, Y$</td><td>plaintext and ciphertext</td></tr></tbody></table></div>
+<p><b>When and why:</b> choose the key pair according to the goal: secrecy (receiver's public key) or signature (sender's private key).</p><p><b>Conditions:</b> "both" needs the two keys to commute (requirement 6).</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "To keep a secret, lock with THEIR public key. To prove it's you, lock with YOUR private key."<br>✅ <b>Clean shortcut:</b> secrecy = receiver's public; signature = sender's private; both = sign then encrypt.</p></div></div>
+
+<div class="card" id="F12"><h4 style="margin-top:2px"><span class="pill">F12</span> RSA key generation <span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings Fig. 9.5</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$n = p\,q \qquad \phi(n) = (p-1)(q-1) \qquad \gcd(e, \phi(n)) = 1 \qquad d \equiv e^{-1} \pmod{\phi(n)}$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$p, q$</td><td>two distinct primes</td></tr><tr><td>$n$</td><td>modulus (public)</td></tr><tr><td>$\phi(n)$</td><td>Euler's totient of $n$</td></tr><tr><td>$e, d$</td><td>public and private exponents, $1 < e < \phi(n)$</td></tr></tbody></table></div>
+<p><b>When and why:</b> first step of any RSA problem. Public key $\{e, n\}$, private key $\{d, n\}$. Check $d \cdot e \bmod \phi(n) = 1$.</p><p><b>Conditions:</b> $\gcd(e, \phi(n)) = 1$ is mandatory; if $\gcd \ne 1$ no $d$ exists.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "p-q makes n, minus-one-minus-one makes phi, e is picked, d is e's mod-inverse."<br>✅ <b>Clean shortcut:</b> n = pq; φ = (p−1)(q−1); pick e coprime to φ; d·e ≡ 1 (mod φ).</p></div></div>
+
+<div class="card" id="F13"><h4 style="margin-top:2px"><span class="pill">F13</span> RSA encryption and decryption <span class="src s-notes">Slides U2</span> <span class="src s-p26">Jan 2026 Q3b</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$C = M^{e} \bmod n \qquad M = C^{d} \bmod n$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$M$</td><td>plaintext integer, $M < n$</td></tr><tr><td>$C$</td><td>ciphertext integer</td></tr></tbody></table></div>
+<p><b>When and why:</b> encrypt with the public key, decrypt with the private key. It works because $ed \equiv 1 \pmod{\phi(n)}$ and Euler's theorem.</p><p><b>Conditions:</b> $M < n$; reduce mod $n$ at every multiplication.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Raise to e on the way out, raise to d on the way in."<br>✅ <b>Clean shortcut:</b> C = Mᵉ mod n; M = Cᵈ mod n.</p></div></div>
+
+<div class="card" id="F14"><h4 style="margin-top:2px"><span class="pill">F14</span> Square-and-multiply (fast modular exponentiation) <span class="src s-extra">Extra</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$a^{b} \bmod n = \prod_{i:\ b_i = 1} \left(a^{2^i} \bmod n\right) \bmod n \qquad a^{2^{i+1}} \bmod n = \left(a^{2^i} \bmod n\right)^2 \bmod n$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$b_i$</td><td>the $i$-th bit of the exponent $b$ (bit 0 is the rightmost)</td></tr><tr><td>$a^{2^i} \bmod n$</td><td>repeated squares of $a$</td></tr></tbody></table></div>
+<p><b>When and why:</b> RSA ($M^e$, $C^d$) and Diffie–Hellman ($\alpha^X$, $Y^X$) with exponents like 97 or 233, where $\alpha^{233}$ cannot be computed in full. Example: $23 = 10111_2 = 16 + 4 + 2 + 1$.</p><p><b>Conditions:</b> reduce mod $n$ after each squaring and each multiplication.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Square, square, square; keep only the squares whose bit is a 1."<br>✅ <b>Clean shortcut:</b> write the exponent in binary, square repeatedly, multiply the squares where the bit is 1.</p></div></div>
+
+<div class="card" id="F15"><h4 style="margin-top:2px"><span class="pill">F15</span> Diffie–Hellman exchange <span class="src s-notes">Slides U2</span> <span class="src s-p26">Jan 2026 Q4b</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$Y_A = \alpha^{X_A} \bmod q \qquad Y_B = \alpha^{X_B} \bmod q \qquad K = (Y_B)^{X_A} \bmod q = (Y_A)^{X_B} \bmod q = \alpha^{X_A X_B} \bmod q$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$q$</td><td>public prime</td></tr><tr><td>$\alpha$</td><td>public primitive root of $q$, $\alpha < q$</td></tr><tr><td>$X_A, X_B$</td><td>private keys, each $< q$</td></tr><tr><td>$Y_A, Y_B$</td><td>public keys</td></tr><tr><td>$K$</td><td>shared secret key</td></tr></tbody></table></div>
+<p><b>When and why:</b> to agree a key over an open channel. If $Y_A$ is given, find $X_A$ by the discrete logarithm (look up the power table of $\alpha$).</p><p><b>Conditions:</b> $\alpha$ must be a primitive root of $q$.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Mix your paint, swap the pots, add your own colour again: same shade for both."<br>✅ <b>Clean shortcut:</b> Y = αˣ; K = (other's Y)^(my X), all mod q.</p></div></div>
+
+<div class="card" id="F16"><h4 style="margin-top:2px"><span class="pill">F16</span> Primitive root and discrete logarithm <span class="src s-notes">Slides U2</span> <span class="src s-notes">hw15</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\alpha \text{ is a primitive root of } q \iff \{\alpha^1, \alpha^2, \dots, \alpha^{q-1}\} \bmod q = \{1, 2, \dots, q-1\} \qquad b \equiv \alpha^{i} \pmod q \Rightarrow i = \operatorname{dlog}_{\alpha,q}(b)$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$\alpha^i \bmod q$</td><td>the powers of $\alpha$; all $q-1$ values must be different</td></tr><tr><td>$i$</td><td>the discrete logarithm of $b$, $0 \le i \le q-1$</td></tr></tbody></table></div>
+<p><b>When and why:</b> to pick or check $\alpha$ (list powers until 1 appears; if 1 appears before the exponent $q-1$, it is not a primitive root), and to get $X$ from $Y$. Example: powers of 2 mod 7 repeat after 3 steps (2, 4, 1), so 2 is not a primitive root of 7; 3 is.</p><p><b>Conditions:</b> $q$ prime.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "A primitive root visits every flat in the building before coming home to 1."<br>✅ <b>Clean shortcut:</b> list the powers; all of 1…q−1 must appear, and 1 only at the exponent q−1.</p></div></div>

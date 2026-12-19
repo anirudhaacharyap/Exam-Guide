@@ -1,0 +1,227 @@
+
+<h2 class="sec" id="prac">D+ · Exam-style practice (Unit 2)</h2>
+<div class="box flag"><span class="tag">Read this first</span><p>Every question here is practice I wrote in the style of the Jan 2026 paper, not from a paper or the question bank. All numbers are computed by <code>cns/tools/u2_calc.py</code>. Try each one on paper first, then compare. Q1–Q14 are numericals; Q15–Q18 are theory.</p></div>
+
+<div class="card" id="p2-q1"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">In an RSA system, two primes are $p = 7$ and $q = 13$ and the public exponent is $e = 5$. Find the private key $d$. Encrypt the plaintext $M = 10$ and decrypt the result.</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> $n = pq$, $\phi(n) = (p-1)(q-1)$, $d \cdot e \equiv 1 \pmod{\phi(n)}$, $C = M^e \bmod n$, $M = C^d \bmod n$.</p>
+<p><b>Substitution (2 marks).</b> $n = 7 \times 13 = 91$; $\phi(n) = 6 \times 12 = 72$; $\gcd(5, 72) = 1$.</p>
+<p><b>Working (2 marks).</b> Extended Euclid for $d$:</p><!--FRAG:rsa_pr1_euclid-->
+<p>The row with remainder 1 has $t = 29$, so $d = 29$ (check: $29 \times 5 = 145 = 2 \times 72 + 1$ ✓). Encryption $C = 10^5 \bmod 91$:</p><!--FRAG:rsa_pr1_enc-->
+<p>Decryption $M = 82^{29} \bmod 91$:</p><!--FRAG:rsa_pr1_dec-->
+<p><b>Final answer (1 mark).</b> Therefore $d = 29$ (private key $\{29, 91\}$), $C = 82$, and decryption returns $M = 10$.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q2"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">User Meena chooses the primes $p = 5$ and $q = 11$ and the encryption key $e = 7$. Compute her decryption key, the ciphertext for $M = 8$ and verify by decrypting.</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> Same RSA rules (F12, F13).</p>
+<p><b>Substitution (2 marks).</b> $n = 55$, $\phi(n) = 4 \times 10 = 40$, $\gcd(7, 40) = 1$.</p>
+<p><b>Working (2 marks).</b></p><!--FRAG:rsa_pr2_euclid-->
+<p>$d = t \bmod 40$ in the row with remainder 1: $-17 + 40 = 23$ (check: $23 \times 7 = 161 = 4 \times 40 + 1$ ✓).</p><!--FRAG:rsa_pr2_enc-->
+<p>$C = 2$. Decryption $M = 2^{23} \bmod 55$:</p><!--FRAG:rsa_pr2_dec-->
+<p><b>Final answer (1 mark).</b> Therefore $d = 23$, $C = 2$, and $M = 8$ is recovered.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q3"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">Apply RSA with $p = 7$, $q = 11$, $e = 13$ to the message $M = 8$. Find $n$, $\phi(n)$, $d$, the ciphertext, and decrypt.</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> F12 and F13.</p>
+<p><b>Substitution (2 marks).</b> $n = 77$, $\phi(n) = 6 \times 10 = 60$, $\gcd(13, 60) = 1$.</p>
+<p><b>Working (2 marks).</b></p><!--FRAG:rsa_pr3_euclid-->
+<p>$d = -23 + 60 = 37$ (check: $37 \times 13 = 481 = 8 \times 60 + 1$ ✓). Encryption $C = 8^{13} \bmod 77$:</p><!--FRAG:rsa_pr3_enc-->
+<p>$C = 50$. Decryption $M = 50^{37} \bmod 77$:</p><!--FRAG:rsa_pr3_dec-->
+<p><b>Final answer (1 mark).</b> Therefore $n = 77$, $\phi(n) = 60$, $d = 37$, $C = 50$, decrypted $M = 8$.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q4"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">Given $p = 3$, $q = 7$, $e = 5$ and $M = 10$, compute the RSA public and private keys, encrypt $M$ and decrypt it.</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> F12 and F13.</p>
+<p><b>Substitution (2 marks).</b> $n = 21$; $\phi(n) = 2 \times 6 = 12$; $\gcd(5, 12) = 1$.</p>
+<p><b>Working (2 marks).</b> Trying $d$: $5 \times 5 = 25 = 2 \times 12 + 1$, so $d = 5$. Encryption $C = 10^5 \bmod 21$:</p><!--FRAG:rsa_pr4_enc-->
+<p>Decryption $M = 19^5 \bmod 21$:</p><!--FRAG:rsa_pr4_dec-->
+<p><b>Final answer (1 mark).</b> Therefore public key $\{5, 21\}$, private key $\{5, 21\}$, $C = 19$, $M = 10$.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q5"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">An attacker sees the RSA public key $\{e, n\} = \{5, 91\}$ and the ciphertext $C = 82$. Show how to break the system and recover the plaintext.</span></div>
+<div class="ans"><p><b>Method (1 mark).</b> RSA security rests on factoring $n$. Factor $n$, find $\phi(n)$, then $d$ from $e$.</p>
+<p><b>Factoring (2 marks).</b> $91 = 7 \times 13$, so $p = 7$, $q = 13$ and $\phi(n) = 6 \times 12 = 72$.</p>
+<p><b>Working (2 marks).</b> $d = 5^{-1} \bmod 72 = 29$ (since $5 \times 29 = 145 = 2 \times 72 + 1$). Then $M = 82^{29} \bmod 91$ (table in Q1) $= 10$.</p>
+<p><b>Conclusion (1 mark).</b> The plaintext is $M = 10$. With a small modulus factoring is trivial, which is why real RSA uses primes of hundreds of digits.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q6"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">Users A and B use Diffie–Hellman with $q = 19$ and primitive root $\alpha = 2$. If $X_A = 5$ and $X_B = 7$, find $Y_A$, $Y_B$ and the shared secret key.</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> $Y_A = \alpha^{X_A} \bmod q$, $Y_B = \alpha^{X_B} \bmod q$, $K = (Y_B)^{X_A} \bmod q = (Y_A)^{X_B} \bmod q$.</p>
+<p><b>Substitution (2 marks).</b> $Y_A = 2^5 \bmod 19$; $Y_B = 2^7 \bmod 19$; $K = (Y_B)^5 \bmod 19$.</p>
+<p><b>Working (2 marks).</b> $2^5 = 32 = 1 \times 19 + 13$, so $Y_A = 13$. $2^7 = 128 = 6 \times 19 + 14$, so $Y_B = 14$. $14^2 = 196 \equiv 6$; $14^4 \equiv 36 \equiv 17$; $14^5 \equiv 17 \times 14 = 238 \equiv 10 \pmod{19}$, so $K = 10$. Check from B: $13^2 = 169 \equiv 17$; $13^4 \equiv 289 \equiv 4$; $13^7 = 13^4 \cdot 13^2 \cdot 13 \equiv 4 \times 17 \times 13 = 884 \equiv 10$ ✓.</p>
+<p><b>Final answer (1 mark).</b> Therefore $Y_A = 13$, $Y_B = 14$ and $K = 10$.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q7"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">In a Diffie–Hellman scheme with $q = 13$ and $\alpha = 2$, A's public key is $Y_A = 3$ and B's public key is $Y_B = 7$. Show that 2 is a primitive root of 13, find $X_A$, $X_B$ and the shared key $K$.</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> $Y = \alpha^X \bmod q$ (discrete logarithm); $K = (Y_B)^{X_A} \bmod q$.</p>
+<p><b>Substitution and primitive-root test (2 marks).</b> Powers of 2 mod 13 for $i = 1 \dots 12$: 2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7, 1. All twelve values 1 to 12 appear once, so 2 is a primitive root of 13.</p>
+<p><b>Working (2 marks).</b> $2^4 = 16 \equiv 3$, so $X_A = 4$. $2^{11} \equiv 7$ (11th value), so $X_B = 11$. $K = 7^4 \bmod 13$: $7^2 = 49 \equiv 10$, $7^4 \equiv 100 \equiv 9$. Check from B: $3^{11} \bmod 13$: $3^3 = 27 \equiv 1$, so $3^{11} = 3^9 \cdot 3^2 \equiv 9$ ✓.</p>
+<p><b>Final answer (1 mark).</b> Therefore $X_A = 4$, $X_B = 11$ and $K = 9$.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q8"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">Alice and Bob use Diffie–Hellman with $q = 17$ and $\alpha = 3$. Alice's private key is 4 and Bob's is 6. Find both public keys and the shared secret. Is 3 a primitive root of 17?</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> F15.</p>
+<p><b>Substitution (2 marks).</b> $Y_A = 3^4 \bmod 17$; $Y_B = 3^6 \bmod 17$; $K = (Y_B)^4 \bmod 17$. Powers of 3 mod 17: 3, 9, 10, 13, 5, 15, 11, 16, 14, 8, 7, 4, 12, 2, 6, 1: sixteen different values, so 3 is a primitive root.</p>
+<p><b>Working (2 marks).</b> $3^4 = 81 = 4 \times 17 + 13$, so $Y_A = 13$. $3^6 = 729 = 42 \times 17 + 15$, so $Y_B = 15$. $15^2 = 225 \equiv 4$; $15^4 \equiv 16$. So $K = 16$. Check: $13^2 = 169 \equiv 16$; $13^6 = 16^3 \equiv 16$ ✓.</p>
+<p><b>Final answer (1 mark).</b> Therefore $Y_A = 13$, $Y_B = 15$, $K = 16$.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q9"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 8 marks</span><span class="wording">Using S-DES with the key $1100011110$, find the subkeys $K_1$ and $K_2$ and encrypt the plaintext $01101011$. Show the result after each function.</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> $K_1 = P8(LS_1(P10(K)))$, $K_2 = P8(LS_2(LS_1(P10(K))))$; $C = IP^{-1}(f_{K_2}(SW(f_{K_1}(IP(P)))))$.</p>
+<p><b>Key generation (2 marks).</b> $P10(1100011110) = 0011001111$ (L = $00110$, R = $01111$). LS-1: $01100\ 11110$; P8 gives $K_1 = 11101001$. LS-2 of those halves: $10001\ 11011$; P8 gives $K_2 = 10100111$.</p>
+<p><b>Encryption (4 marks).</b></p><!--FRAG:sdes_pr_enc-->
+<p><b>Final answer (1 mark).</b> Therefore $K_1 = 11101001$, $K_2 = 10100111$ and the ciphertext is $10000001$. (Decrypting with $K_2$ first returns $01101011$.)</p><p class="small">Total: 8 marks.</p></div></div>
+
+<div class="card" id="p2-q10"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">Generate the S-DES subkeys for the key $1111100000$ (use the P10 and P8 of the slides).</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> $K_1 = P8(LS_1(P10(K)))$, $K_2 = P8(LS_2(LS_1(P10(K))))$.</p>
+<p><b>Substitution (2 marks).</b> $P10 = 3\,5\,2\,7\,4\,10\,1\,9\,8\,6$ applied to $1111100000$: bits 3, 5, 2, 7, 4, 10, 1, 9, 8, 6 = $1,1,1,0,1,0,1,0,0,0$, so $P10(K) = 1110101000$; L = $11101$, R = $01000$.</p>
+<p><b>Working (2 marks).</b> LS-1: $11011$ and $10000$, joined $1101110000$. P8 (bits 6, 3, 7, 4, 8, 5, 10, 9) gives $K_1 = 10010100$. LS-2 of the halves: $01111$ and $00010$, joined $0111100010$; P8 gives $K_2 = 01010101$.</p>
+<p><b>Final answer (1 mark).</b> Therefore $K_1 = 10010100$ and $K_2 = 01010101$.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q11"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">AES-128 uses the key $2B7E1516\ 28AED2A6\ ABF71588\ 09CF4F3C$. Calculate the round-1 key words $W(4)$ to $W(7)$. (Use $Rcon[1] = 01$ and the AES S-box.)</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> $W(4) = W(0) \oplus g(W(3))$ with $g$ = RotWord, SubWord, XOR $Rcon[1]$; $W(i) = W(i-4) \oplus W(i-1)$ for $i = 5, 6, 7$.</p>
+<p><b>Substitution (2 marks).</b> $W(3) = 09\,CF\,4F\,3C$. RotWord: $CF\,4F\,3C\,09$. SubWord (S-box: $CF \to 8A$, $4F \to 84$, $3C \to EB$, $09 \to 01$): $8A\,84\,EB\,01$. XOR $Rcon[1] = 01\,00\,00\,00$: $8B\,84\,EB\,01$.</p>
+<p><b>Working (2 marks).</b></p><!--FRAG:pr_keyexp_fips-->
+<p><b>Final answer (1 mark).</b> Therefore $W(4) = A0\,FA\,FE\,17$, $W(5) = 88\,54\,2C\,B1$, $W(6) = 23\,A3\,39\,39$, $W(7) = 2A\,6C\,76\,05$ (these match FIPS-197).</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q12"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">For the 128-bit AES key $01\,01\,01\,\dots\,01$ (sixteen bytes of 01), compute $W(4)$ to $W(7)$.</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> As in F9.</p>
+<p><b>Substitution (2 marks).</b> $W(3) = 01\,01\,01\,01$; RotWord gives $01\,01\,01\,01$; SubWord ($01 \to 7C$) gives $7C\,7C\,7C\,7C$; XOR $Rcon[1]$: $7D\,7C\,7C\,7C$.</p>
+<p><b>Working (2 marks).</b></p><!--FRAG:pr_keyexp_ones-->
+<p><b>Final answer (1 mark).</b> Therefore $W(4) = 7C\,7D\,7D\,7D$, $W(5) = 7D\,7C\,7C\,7C$, $W(6) = 7C\,7D\,7D\,7D$, $W(7) = 7D\,7C\,7C\,7C$ (this is the round key used in N17).</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q13"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">For the 128-bit AES key $FF\,FF\,\dots\,FF$ (all ones), compute $W(4)$ to $W(7)$.</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> As in F9.</p>
+<p><b>Substitution (2 marks).</b> $W(3) = FF\,FF\,FF\,FF$; RotWord unchanged; SubWord ($FF \to 16$) gives $16\,16\,16\,16$; XOR $Rcon[1]$: $17\,16\,16\,16$.</p>
+<p><b>Working (2 marks).</b></p><!--FRAG:pr_keyexp_ff-->
+<p><b>Final answer (1 mark).</b> Therefore $W(4) = E8\,E9\,E9\,E9$, $W(5) = 17\,16\,16\,16$, $W(6) = E8\,E9\,E9\,E9$, $W(7) = 17\,16\,16\,16$.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q14"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">The State at the start of an AES round is (rows) $19\,A0\,9A\,E9$ / $3D\,F4\,C6\,F8$ / $E3\,E2\,8D\,48$ / $BE\,2B\,2A\,08$. Show the State after SubBytes, ShiftRows and MixColumns.</span></div>
+<div class="ans"><p><b>Formula (1 mark).</b> SubBytes: S-box lookup (row = first hex digit, column = second); ShiftRows: row $r$ rotated left by $r$; MixColumns: matrix product with $[02\,03\,01\,01; \dots]$ in $GF(2^8)$.</p>
+<p><b>Start State and SubBytes (2 marks).</b> (e.g. $19 \to D4$, $A0 \to E0$, $3D \to 27$, $F4 \to BF$)</p><div class="grid2"><div><!--FRAG:pr_state_start--></div><div><!--FRAG:pr_state_sub--></div></div>
+<p><b>ShiftRows (1 mark).</b></p><!--FRAG:pr_state_sr-->
+<p><b>MixColumns (1 mark).</b> For example, column 0 is $[D4, BF, 5D, 30]$: $02 \cdot D4 \oplus 03 \cdot BF \oplus 5D \oplus 30 = B3 \oplus DA \oplus 5D \oplus 30 = 04$.</p><!--FRAG:pr_state_mc-->
+<p><b>Final answer (1 mark).</b> Therefore the State after MixColumns is rows $04\,E0\,48\,28$ / $66\,CB\,F8\,06$ / $81\,19\,D3\,26$ / $E5\,9A\,7A\,4C$ (this agrees with FIPS-197 Appendix B).</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q15"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 8 marks</span><span class="wording">Explain the AES encryption process with a neat diagram, listing the transformation used in each round.</span></div>
+<div class="ans"><p><b>Introduction (1 mark).</b> AES is the NIST standard (2001) that replaced DES. It processes a 128-bit block with a 128-, 192- or 256-bit key in 10, 12 or 14 rounds. It is not a Feistel cipher.</p>
+<p><b>Structure (2 marks).</b> The 16 input bytes fill a 4 × 4 State column by column. The key is expanded into 44 words (11 round keys for AES-128). The cipher starts with AddRoundKey, then 9 full rounds, then a final round without MixColumns.</p>
+<p><b>Diagram (2 marks).</b> See <a href="#t13">the AES structure figure in 2.13</a> and the single-round figure in <a href="#t14">2.14</a>.</p>
+<p><b>Transformations (2 marks).</b> <b>SubBytes</b>: each byte replaced through the 16 × 16 S-box (confusion). <b>ShiftRows</b>: row $r$ rotated left by $r$ bytes (diffusion between columns). <b>MixColumns</b>: each column multiplied by the fixed matrix in $GF(2^8)$ (diffusion within columns). <b>AddRoundKey</b>: XOR with the round key (the only key-dependent step).</p>
+<p><b>Decryption and conclusion (1 mark).</b> Decryption is not identical: it uses InvSubBytes, InvShiftRows, InvMixColumns and the round keys in reverse order; AddRoundKey is its own inverse.</p><p class="small">Total: 8 marks.</p></div></div>
+
+<div class="card" id="p2-q16"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">Compare DES and AES.</span></div>
+<div class="ans"><p><b>Table of differences (4 marks).</b></p>
+<div class="tw"><table><tbody><tr><th>Basis</th><th>DES</th><th>AES</th></tr><tr><td>Block size</td><td>64 bits</td><td>128 bits</td></tr><tr><td>Key size</td><td>56 bits (64 with parity)</td><td>128, 192 or 256 bits</td></tr><tr><td>Rounds</td><td>16</td><td>10, 12 or 14</td></tr><tr><td>Structure</td><td>Feistel network: halves, swap</td><td>Whole block as a 4 × 4 byte State (substitution–permutation structure)</td></tr><tr><td>Operations</td><td>IP, E, XOR, S-boxes (8), P, IP⁻¹</td><td>SubBytes, ShiftRows, MixColumns, AddRoundKey</td></tr><tr><td>Decryption</td><td>Same algorithm, subkeys reversed</td><td>Inverse functions, round keys reversed</td></tr><tr><td>Security</td><td>56-bit key can be brute-forced</td><td>No practical attack; standard</td></tr></tbody></table></div>
+<p><b>Conclusion (2 marks).</b> AES has a larger block and key, is faster in software, and replaced DES because of DES's short key; DES survives only as Triple DES.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q17"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">With a diagram, explain how a man-in-the-middle attack breaks Diffie–Hellman key exchange and how it can be prevented.</span></div>
+<div class="ans"><p><b>Definition (1 mark).</b> A man-in-the-middle attack is one in which the attacker intercepts the communication of two users and can read and change it without their knowledge. The basic Diffie–Hellman exchange does not authenticate the public values.</p>
+<p><b>Diagram (2 marks).</b> See <a href="#fig-mitm">the figure in 2.22</a>: Alice – Darth – Bob with $Y_A$, $Y_{D2}$, $Y_{D1}$, $Y_B$ and the two keys $K_1$, $K_2$.</p>
+<p><b>Steps (2 marks).</b> Darth intercepts $Y_A$ and sends $Y_{D1}$ to Bob; intercepts $Y_B$ and sends $Y_{D2}$ to Alice. Alice computes $K_1 = (Y_{D2})^{X_A}$, Bob computes $K_2 = (Y_{D1})^{X_B}$, and Darth can compute both. He decrypts each message, reads or changes it, and re-encrypts it for the other side. Example ($q = 11$, $\alpha = 2$, $X_A = 8$, $X_B = 4$, $X_{D1} = 5$, $X_{D2} = 7$): $K_1 = 9$, $K_2 = 1$.</p>
+<p><b>Prevention (1 mark).</b> Authenticate the public values with digital signatures or certificates.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p2-q18"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">List and explain the possible attacks on the RSA algorithm.</span></div>
+<div class="ans"><p><b>Introduction (1 mark).</b> RSA's strength rests on the difficulty of factoring $n = pq$. Five approaches are listed in the slides.</p>
+<p><b>The five attacks (5 marks).</b> (1) <b>Brute force:</b> try all private keys; defeated by a large key space. (2) <b>Mathematical attacks:</b> factor $n$ into $p$ and $q$, or find $\phi(n)$ or $d$ directly; defeated by a large modulus. (3) <b>Timing attacks:</b> decryption time depends on the key bits; countered by constant-time exponentiation, random delays or blinding. (4) <b>Hardware fault-based attack:</b> faults induced in the processor that generates a signature leak the key. (5) <b>Chosen ciphertext attacks:</b> exploit algebraic properties of RSA ($E(M_1) \times E(M_2) = E(M_1 M_2)$); countered by padding such as OAEP.</p><p class="small">Total: 6 marks.</p></div></div>
+
+<h2 class="sec" id="partE">Part E · Exam-oriented revision</h2>
+<h3 id="sheet">E1 · Formula sheet</h3>
+<div class="tw"><table><tbody><tr><th>Formula</th><th>Card</th></tr>
+<tr><td>Ideal block cipher key: $n \cdot 2^n$ bits</td><td><a href="#F1">F1</a></td></tr>
+<tr><td>Feistel: $L_i = R_{i-1}$, $R_i = L_{i-1} \oplus F(R_{i-1}, K_i)$</td><td><a href="#F2">F2</a></td></tr>
+<tr><td>Feistel decryption: $LD_{16-i} = RE_i$, $RD_{16-i} = LE_i$</td><td><a href="#F3">F3</a></td></tr>
+<tr><td>DES: $F(R, K) = P(S(E(R) \oplus K))$</td><td><a href="#F4">F4</a></td></tr>
+<tr><td>S-box row = outer bits, column = inner bits</td><td><a href="#F5">F5</a></td></tr>
+<tr><td>S-DES: $C = IP^{-1}(f_{K_2}(SW(f_{K_1}(IP(P)))))$; $K_1$, $K_2$ from P10, LS, P8</td><td><a href="#F6">F6</a></td></tr>
+<tr><td>DES key space $2^{56}$; time $= 2^{55}/\text{rate}$</td><td><a href="#F7">F7</a></td></tr>
+<tr><td>AES: $N_r = N_k + 6$; words $= 4(N_r+1)$</td><td><a href="#F8">F8</a></td></tr>
+<tr><td>AES key expansion: $w[i] = w[i-4] \oplus g(w[i-1])$ every 4th word</td><td><a href="#F9">F9</a></td></tr>
+<tr><td>MixColumns matrix; $02 \cdot x$ = shift, XOR $1B$</td><td><a href="#F10">F10</a></td></tr>
+<tr><td>Public-key services: $E(PU_b, X)$; $E(PR_a, X)$; both</td><td><a href="#F11">F11</a></td></tr>
+<tr><td>RSA keys: $n = pq$, $\phi = (p-1)(q-1)$, $d \cdot e \equiv 1$</td><td><a href="#F12">F12</a></td></tr>
+<tr><td>RSA: $C = M^e \bmod n$, $M = C^d \bmod n$</td><td><a href="#F13">F13</a></td></tr>
+<tr><td>Square-and-multiply</td><td><a href="#F14">F14</a></td></tr>
+<tr><td>DH: $Y = \alpha^X \bmod q$, $K = (Y_{other})^{X_{own}} \bmod q$</td><td><a href="#F15">F15</a></td></tr>
+<tr><td>Primitive root; discrete logarithm</td><td><a href="#F16">F16</a></td></tr></tbody></table></div>
+
+<h3 id="defs">E2 · Definitions</h3>
+<div class="tw"><table><tbody><tr><th>Term</th><th>Definition</th></tr>
+<tr><td>Block cipher</td><td>Treats a block of plaintext as a whole and produces a ciphertext block of equal length (64–128 bits).</td></tr>
+<tr><td>Stream cipher</td><td>Processes the message a bit or byte at a time (Vernam, autokeyed Vigenère).</td></tr>
+<tr><td>Reversible (nonsingular)</td><td>Each plaintext block maps to a different ciphertext block.</td></tr>
+<tr><td>Confusion</td><td>Make the relation between key and ciphertext as complex as possible (substitution).</td></tr>
+<tr><td>Diffusion</td><td>Spread the plaintext statistics over the ciphertext (permutation).</td></tr>
+<tr><td>Feistel cipher</td><td>Rounds of: F on the right half, XOR into the left half, swap halves.</td></tr>
+<tr><td>Avalanche effect</td><td>A one-bit change of plaintext or key changes many ciphertext bits.</td></tr>
+<tr><td>S-box</td><td>Substitution table; the nonlinear part of DES (6 → 4 bits) and S-DES (4 → 2 bits).</td></tr>
+<tr><td>Timing attack</td><td>Uses small differences in run time to learn about the key.</td></tr>
+<tr><td>State (AES)</td><td>4 × 4 byte matrix holding the 128-bit block, filled by columns.</td></tr>
+<tr><td>Rcon</td><td>Round constant $(RC[j], 0, 0, 0)$ used in AES key expansion.</td></tr>
+<tr><td>Public-key cryptography</td><td>One key to encrypt, a different related key to decrypt.</td></tr>
+<tr><td>Trap-door one-way function</td><td>Easy forward; inverse easy only with the secret trap door $k$.</td></tr>
+<tr><td>Digital signature</td><td>Message (or hash) encrypted with the sender's private key.</td></tr>
+<tr><td>Primitive root</td><td>$\alpha$ whose powers mod a prime $q$ give all of $1 \dots q-1$.</td></tr>
+<tr><td>Discrete logarithm</td><td>The exponent $i$ with $\alpha^i \equiv b \pmod q$.</td></tr>
+<tr><td>Man-in-the-middle</td><td>Attacker intercepts and impersonates both parties of an unauthenticated exchange.</td></tr></tbody></table></div>
+
+<h3 id="repeat">E3 · Most-asked topics (⭐ = priority)</h3>
+<div class="tw"><table><tbody><tr><th>Topic</th><th>Priority</th><th>Asked in</th></tr>
+<tr><td>RSA: keys, $C$, decrypt</td><td>⭐⭐⭐ numerical</td><td>Jan 2026 Q3b; QB Q12–Q14; slides example; class notes</td></tr>
+<tr><td>Diffie–Hellman: $Y$, $K$, find $X$</td><td>⭐⭐⭐ numerical</td><td>Jan 2026 Q4b; QB Q15, Q16; class notes (q = 7, 11, 23)</td></tr>
+<tr><td>AES key expansion and State operations</td><td>⭐⭐⭐ numerical</td><td>Jan 2026 Q3c, Q4c; slide problems 5.4 and MixColumns</td></tr>
+<tr><td>DES single round with diagram</td><td>⭐⭐⭐ 8 marks</td><td>Jan 2026 Q3a; QB Q2</td></tr>
+<tr><td>Feistel structure and decryption proof</td><td>⭐⭐⭐ 8 marks</td><td>Jan 2026 Q4a; QB Q1</td></tr>
+<tr><td>S-DES subkeys and encryption</td><td>⭐⭐ numerical</td><td>Slide problems 1 and 2</td></tr>
+<tr><td>Public-key encryption vs authentication, ingredients</td><td>⭐⭐ theory</td><td>QB Q7–Q10; class notes</td></tr>
+<tr><td>Strength of DES; design principles; S-boxes; avalanche</td><td>⭐⭐ theory</td><td>QB Q3–Q6</td></tr>
+<tr><td>Conventional vs public-key; applications</td><td>⭐ theory</td><td>QB Q9, Q11</td></tr>
+<tr><td>Man-in-the-middle; RSA attacks</td><td>⭐ theory</td><td>Slides; QB Q15</td></tr></tbody></table></div>
+
+<h3 id="impqb">E4 · Important question-bank questions, ranked</h3>
+<ol><li><a href="#qb-1">Q1</a> Feistel network (also the base of Jan Q4a).</li><li><a href="#qb-2">Q2</a> single round of DES (same as Jan Q3a).</li><li><a href="#qb-12">Q12</a>–<a href="#qb-14">Q14</a> RSA examples.</li><li><a href="#qb-15">Q15</a>, <a href="#qb-16">Q16</a> Diffie–Hellman.</li><li><a href="#qb-8">Q8</a>, <a href="#qb-10">Q10</a> encryption versus authentication (with diagrams).</li><li><a href="#qb-7">Q7</a> six ingredients.</li><li><a href="#qb-4">Q4</a>, <a href="#qb-5">Q5</a> strength and design.</li><li><a href="#qb-3">Q3</a> avalanche, <a href="#qb-6">Q6</a> S-boxes, <a href="#qb-9">Q9</a>, <a href="#qb-11">Q11</a>.</li></ol>
+
+<h3 id="tested">E5 · Commonly tested</h3>
+<ul><li>"Illustrate / neat diagram": DES round, Feistel enc/dec, AES, public-key services, DH, MITM. All are in Part A.</li>
+<li>Numericals with new values: RSA with another $p, q$; DH with another $q$ (check that $\alpha$ is a primitive root); AES key expansion with another key; AES State after the first steps; S-DES with another key.</li>
+<li>"Analyze / describe": strength of DES (three headings), design principles (three headings), RSA attacks (five).</li></ul>
+
+<h3 id="mistakes">E6 · Common mistakes</h3>
+<ul><li><b>AES State filled by rows.</b> It is filled by columns: bytes 00 01 02 03 form column 0.</li>
+<li><b>Skipping SubBytes</b> in a "round" or forgetting that Jan Q4c's ShiftRows comes straight after AddRoundKey: state the remark and give both.</li>
+<li><b>Wrong Rcon index.</b> $W(4)$ uses $Rcon[1]$, $W(8)$ uses $Rcon[2]$ (index $= i/4$). RotWord comes before SubWord.</li>
+<li><b>MixColumns:</b> forgetting to XOR $1B$ when the top bit shifts out; using ordinary addition instead of XOR.</li>
+<li><b>S-box lookup:</b> DES row = first and last bits (not the first two); S-DES row = bits 1 and 4; counting rows and columns from 1 instead of 0.</li>
+<li><b>S-DES:</b> applying LS-2 to the original P10 output instead of the LS-1 output; wrong P8 positions; forgetting SW between the two $f_K$.</li>
+<li><b>Feistel decryption:</b> using the keys in the same order; forgetting the final swap.</li>
+<li><b>RSA:</b> computing $d$ modulo $n$ instead of $\phi(n)$; choosing $e$ not coprime to $\phi(n)$; not reducing mod $n$ at each step; plaintext larger than $n$.</li>
+<li><b>Diffie–Hellman:</b> $\alpha$ not a primitive root (2 is not one for 7 or 23); using $Y^{X}$ with the wrong $X$ (use the receiver's own private key); not checking $K$ from both sides.</li>
+<li><b>Public-key services:</b> encrypting with the sender's public key; saying signatures give confidentiality.</li></ul>
+
+<h3 id="quick">E7 · Quick revision</h3>
+<ul><li>Block: 64–128 bits (DES 64, AES 128). Stream: bit or byte at a time.</li>
+<li>Ideal block cipher key $= n \cdot 2^n$ bits. Feistel approximates it with rounds of substitution and permutation.</li>
+<li>Feistel round: $L_i = R_{i-1}$, $R_i = L_{i-1} \oplus F(R_{i-1}, K_i)$. Decrypt with keys reversed; decryption round output = encryption output with halves swapped.</li>
+<li>S-DES: 8-bit block, 10-bit key, 2 rounds, $K_1$ and $K_2$ (8 bits). IP, $f_K$, SW, $f_K$, IP⁻¹.</li>
+<li>DES: 64-bit block, 56-bit key, 16 rounds, 48-bit subkeys. $F = P(S(E(R) \oplus K))$: 32 → 48 → 32.</li>
+<li>Avalanche (slides): 21 bits differ after round 3; 34 at the end. DES strength: 56-bit key, S-boxes, timing.</li>
+<li>Design: rounds, nonlinear $F$ with avalanche (SAC, BIC), key schedule.</li>
+<li>AES: 128-bit block; 10/12/14 rounds; SubBytes, ShiftRows, MixColumns, AddRoundKey; no MixColumns in the last round; 44 words for 128 bits.</li>
+<li>Public key: six ingredients; secrecy = receiver's public key; signature = sender's private key.</li>
+<li>RSA: $n = pq$, $\phi = (p-1)(q-1)$, $de \equiv 1$; $C = M^e$, $M = C^d$. Five attacks.</li>
+<li>DH: $Y = \alpha^X$, $K = Y_{other}^{X}$; needs a primitive root; MITM breaks it.</li></ul>
+
+<h3 id="checklist">E8 · Final checklist</h3>
+<ul><li>☐ I can redo N1 (RSA) with the Euclid table and the squaring table.</li>
+<li>☐ I can redo N7 (Diffie–Hellman) including the table of powers of 2 mod 11.</li>
+<li>☐ I can write $W(4)$ to $W(7)$ for any key (N16) and the AES State steps (N17).</li>
+<li>☐ I can draw the DES round and the Feistel enc/dec figures and write the proof.</li>
+<li>☐ I can do an S-DES key schedule and an encryption (N14, N15).</li>
+<li>☐ I know the three headings of the strength of DES and of the design principles.</li>
+<li>☐ I know encryption versus authentication with their keys.</li>
+<li>☐ I did the practice questions Q1–Q14 on paper.</li></ul>
+
+<h2 class="sec" id="sources">8. Source notes and gaps</h2>
+<div class="tw"><table><tbody><tr><th>Source</th><th>Used for</th><th>Status</th></tr>
+<tr><td>Jan 2026 paper, Unit II (Q3a–c, Q4a–c)</td><td>Parts C and D</td><td>All six questions answered (N1, N7, N16, N17 and the two 8-markers)</td></tr>
+<tr><td>Unit 2 slides</td><td>The syllabus: Part A, all slide problems</td><td>Text used. Many slide figures (S-box tables, S-DES S0/S1, AES example numbers, MixColumns worked values) are images with no text; the values were recomputed in Python and agree with the official examples.</td></tr>
+<tr><td>Question bank Q1–Q16 and model answers</td><td>Part D</td><td>All 16 answered or pointed to a worked numerical</td></tr>
+<tr><td>Handwritten notes hw8–hw16</td><td>Block vs stream, Feistel figure, public-key figures, RSA and DH examples</td><td>Covered. Note: in hw16 the notes use $\alpha = 2$ for $q = 23$, but 2 is not a primitive root of 23 (see N11).</td></tr>
+<tr><td>Stallings, 7th ed., ch. 4, 6, 9, 10</td><td>Checks, DES tables, textbook DES and AES examples</td><td>Used to verify; where slide and book differ (avalanche example) the slides are taught and the book is noted in 2.10.</td></tr>
+<tr><td><code>cns/tools/u2_calc.py</code></td><td>Every number in Part C and D+</td><td>Run it to reproduce them. S-DES checked against the known example 01110010 → 01110111 with key 1010000010; DES against two test vectors; AES against FIPS-197 and the textbook.</td></tr></tbody></table></div>
+<div class="box flag"><span class="tag">Gaps and doubtful points</span><ul><li>The S-DES S-box entries and the DES S-box tables are standard values entered from memory and verified by the test vectors above (any mistake would break the vectors); compare with your slides' images once.</li>
+<li>The slide problem 2 lists "P10: 3 5 2 7 4 10 1 9" (cut off). The complete P10 is 3 5 2 7 4 10 1 9 8 6, as in problem 1.</li>
+<li>The slides do not give the AES S-box or the S-DES S-boxes as text; the exam will give them or expects you to know the lookup rule.</li>
+<li>Jan 2026 Q4c omits SubBytes between AddRoundKey and ShiftRows; N17 answers both ways.</li></ul></div>
+</main>

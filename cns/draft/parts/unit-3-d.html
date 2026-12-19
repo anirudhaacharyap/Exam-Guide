@@ -1,0 +1,111 @@
+
+<h3 id="t13">3.13 Distribution of public keys</h3>
+<p><span class="src s-notes">Slides U3 41–46</span> <span class="src s-sb">Stallings §14.3</span> <span class="src s-p26">Jan 2026 Q6a (8 marks)</span></p>
+<div class="box def"><span class="tag">The problem</span><p>Public-key encryption solves the key-distribution problem in two ways: (1) <b>distribution of public keys</b> and (2) use of public-key encryption to distribute secret keys. The public key is public, but a receiver must be sure it <b>really belongs</b> to the claimed owner. The schemes fall into four groups: <b>public announcement, publicly available directory, public-key authority, public-key certificates</b>.</p></div>
+<h4 id="t13a">1. Public announcement</h4>
+<p>Users send their public key to recipients or broadcast it to the community, for example by appending a PGP key to e-mails or posting it to a news group or mailing list.</p>
+{{fig:fig-pk-announce}}
+<ul><li><b>Advantage:</b> simple and convenient.</li><li><b>Major weakness: forgery.</b> Anyone can create a key claiming to be someone else and broadcast it. Until the forgery is discovered, the forger can read mail meant for A and masquerade as A.</li></ul>
+<h4 id="t13b">2. Publicly available directory</h4>
+<p>A trusted entity keeps a dynamic public directory. The scheme has these elements: (1) the authority keeps a {name, public key} entry for each participant; (2) each participant registers a key in person or by secure authenticated communication; (3) a participant may replace the key at any time (key used too long, or private key compromised); (4) participants access the directory electronically over a secure authenticated channel.</p>
+{{fig:fig-pk-dir}}
+<ul><li><b>Better than announcement,</b> but still vulnerable: if an adversary gets the authority's private key, or tampers with the directory records, he can pass out counterfeit keys.</li></ul>
+<h4 id="t13c">3. Public-key authority</h4>
+<p>Tighter control: a central authority keeps a dynamic directory of all keys and each user knows the authority's public key (only the authority knows the private key). Users interact with the authority to get any key securely; this needs <b>real-time access</b> to the authority each time.</p>
+{{fig:fig-pk-auth}}
+<ol><li>A sends a <b>timestamped request</b> to the authority for B's current public key.</li>
+<li>The authority replies with a message encrypted with its <b>private key PR<sub>auth</sub></b>: PU<sub>b</sub>, the original request and the original timestamp. A decrypts it with PU<sub>auth</sub>, so A knows it came from the authority; the request lets A match it and the timestamp shows it is not old.</li>
+<li>A stores PU<sub>b</sub> and sends B a message E(PU<sub>b</sub>, [ID<sub>A</sub> ‖ N<sub>1</sub>]) with a nonce N<sub>1</sub>.</li>
+<li>and 5. B gets A's public key from the authority in the same way.</li>
+<li>B replies E(PU<sub>a</sub>, [N<sub>1</sub> ‖ N<sub>2</sub>]): N<sub>1</sub> proves to A that the other party is B.</li>
+<li>A returns E(PU<sub>b</sub>, N<sub>2</sub>), proving to B that the other party is A.</li></ol>
+<p>Messages 1 to 5 are used rarely because keys are <b>cached</b>; users should refresh them now and then. <b>Drawbacks:</b> the authority is a bottleneck (every user must ask it for every key), and its directory is still open to tampering.</p>
+<h4 id="t13d">4. Public-key certificates</h4>
+<p>Certificates let users exchange keys <b>without contacting the authority in real time</b>. A certificate binds an identity to a public key, usually with other information such as the period of validity and rights of use, with all contents <b>signed by a trusted certificate authority (CA)</b>. Anyone who knows the CA's public key can verify it. Requirements of the scheme:</p>
+<ol><li>Any participant can read a certificate to learn the owner's name and public key.</li>
+<li>Any participant can verify that it came from the CA and is not counterfeit.</li>
+<li>Only the CA can create and update certificates.</li>
+<li>Any participant can verify the currency (time validity) of the certificate (Denning's addition).</li></ol>
+<p>A applies to the CA with PU<sub>a</sub> (in person or by secure channel) and receives <b>C<sub>A</sub> = E(PR<sub>auth</sub>, [T ‖ ID<sub>A</sub> ‖ PU<sub>a</sub>])</b>. A passes C<sub>A</sub> to B, who computes D(PU<sub>auth</sub>, C<sub>A</sub>) to get T, ID<sub>A</sub> and PU<sub>a</sub>. The timestamp T acts like an expiry date and stops an old certificate being replayed after A's key was compromised.</p>
+{{fig:fig-pk-cert}}
+<div class="tw"><table><tbody><tr><th>Scheme</th><th>Who vouches for the key</th><th>Real-time contact</th><th>Main weakness</th></tr>
+<tr><td>Public announcement</td><td>Nobody</td><td>No</td><td>Forgery</td></tr>
+<tr><td>Public directory</td><td>Directory authority</td><td>Lookup (not for every message)</td><td>Tampering; authority key theft</td></tr>
+<tr><td>Public-key authority</td><td>Authority signs every reply</td><td>Yes, every new key</td><td>Bottleneck; directory tampering</td></tr>
+<tr><td>Public-key certificate</td><td>CA signature on the certificate</td><td>No</td><td>Must handle revocation (CRL)</td></tr></tbody></table></div>
+<div class="box tip"><span class="tag">Exam tip (Q6a, 8 marks)</span><p>One diagram per scheme (4 × 1 mark), plus 1 mark each for the working and weakness. Name the weakness of each: forgery, tampering, bottleneck, revocation.</p></div>
+
+<h3 id="t14">3.14 X.509 certificates</h3>
+<p><span class="src s-notes">Slides U3 47–60</span> <span class="src s-sb">Stallings §14.4</span></p>
+<div class="box def"><span class="tag">What X.509 is</span><p><b>ITU-T recommendation X.509</b> is part of the X.500 series that defines a <b>directory service</b>: a server, or distributed set of servers, that keeps a database of information about users (names, network addresses, attributes). X.509 gives a framework for authentication services by the directory; the directory may serve as a repository of <b>public-key certificates</b>. Each certificate holds the public key of a user and is <b>signed with the private key of a trusted CA</b>. X.509 is used in S/MIME, IPsec and SSL/TLS (e.g. the padlock in your browser).</p></div>
+<p>X.509 is based on public-key cryptography and digital signatures. It does not fix a signature algorithm (RSA is recommended) or a hash function; the signature is made by hashing the certificate and signing the hash with the CA's private key.</p>
+{{fig:fig-cert-flow}}
+<h4 id="t14a">Certificate format and notation</h4>
+{{fig:fig-x509}}
+<div class="tw"><table><tbody><tr><th>Field</th><th>Significance</th></tr>
+<tr><td><b>Version</b></td><td>Which format: default 1; 2 if unique identifiers are present; 3 if extensions are present.</td></tr>
+<tr><td><b>Serial number</b></td><td>An integer unique within the issuing CA; identifies this certificate (used in the CRL).</td></tr>
+<tr><td><b>Signature algorithm identifier</b></td><td>The algorithm (and parameters) the CA used to sign the certificate.</td></tr>
+<tr><td><b>Issuer name</b></td><td>X.500 name of the CA that created and signed it.</td></tr>
+<tr><td><b>Period of validity</b></td><td>Two dates: not before and not after, the first and last dates on which the certificate is valid.</td></tr>
+<tr><td><b>Subject name</b></td><td>The user (or device) to whom the certificate refers; holds the matching private key.</td></tr>
+<tr><td><b>Subject's public-key information</b></td><td>The public key, the algorithm it is for, and any parameters.</td></tr>
+<tr><td><b>Issuer unique identifier</b> (v2)</td><td>Optional bit string to identify the issuing CA if its X.500 name is reused by different entities. Rarely used.</td></tr>
+<tr><td><b>Subject unique identifier</b> (v2)</td><td>Same, for the subject. Rarely used.</td></tr>
+<tr><td><b>Extensions</b> (v3)</td><td>One or more extension fields (see 3.14e).</td></tr>
+<tr><td><b>Signature</b></td><td>Covers all the other fields: the hash of them encrypted with the CA's private key; includes the algorithm identifier.</td></tr></tbody></table></div>
+<p>The standard's notation for "the certificate of user A issued by CA":</p>
+$$CA\ll A\gg\;=\;CA\{V,\,SN,\,AI,\,CA,\,UCA,\,A,\,UA,\,A_p,\,T_A\}$$
+<div class="tw"><table><tbody><tr><th style="width:16%">Symbol</th><th>Meaning</th></tr>
+<tr><td>Y&lt;&lt;X&gt;&gt;</td><td>certificate of user X issued by certification authority Y</td></tr>
+<tr><td>Y{I}</td><td>the signing of I by Y: I with an encrypted hash code appended</td></tr>
+<tr><td>V, SN, AI</td><td>version, serial number, identifier of the signing algorithm</td></tr>
+<tr><td>CA, UCA</td><td>name of the CA and its optional unique identifier</td></tr>
+<tr><td>A, UA, A<sub>p</sub></td><td>name of user A, its optional unique identifier, and A's public key</td></tr>
+<tr><td>T<sub>A</sub></td><td>period of validity of the certificate</td></tr></tbody></table></div>
+<h4 id="t14b">Obtaining a user's certificate; chains of certificates</h4>
+<p>Certificates made by a CA have these properties: any user who knows the CA's public key can verify the certified user key; and <b>no one other than the CA can change a certificate</b> without being detected. So certificates can be kept in a public directory without special protection.</p>
+<p><b>Steps from request to use</b> <span class="src s-extra">Extra</span> (the standard process behind QB Q15):</p>
+<ol><li>The user <b>generates a key pair</b> (the private key stays on the device).</li>
+<li>The user sends a <b>certificate request</b> with identity details and the public key to the CA (directly or through a registration authority), in person or by an authenticated channel, with proof of identity.</li>
+<li>The CA <b>verifies</b> the identity, fills in the fields (version, serial number, algorithm, issuer, validity, subject, public key), <b>hashes them and signs the hash</b> with its private key.</li>
+<li>The CA <b>returns the certificate</b> to the user and/or <b>posts it in the directory</b>.</li>
+<li>The user <b>installs</b> it on the device (browser, server, key store) next to the private key.</li>
+<li>Others who receive it verify it with the CA's public key and also <b>check that it has not been revoked</b> (CRL).</li></ol>
+<p><b>Chain of certificates.</b> With a large community not everyone can use the same CA. Suppose A has a certificate from CA X<sub>1</sub> and B from CA X<sub>2</sub>. If the two CAs have securely exchanged public keys, A gets B's key like this:</p>
+<ol><li>A gets from the directory the certificate of X<sub>2</sub> signed by X<sub>1</sub>. A knows X<sub>1</sub>'s public key, so it can verify this and obtain X<sub>2</sub>'s public key.</li>
+<li>A gets from the directory B's certificate signed by X<sub>2</sub>, and verifies it with X<sub>2</sub>'s key to obtain B's public key.</li></ol>
+$$X_1\ll X_2\gg\;X_2\ll B\gg\qquad\text{(and the reverse chain for B: }X_2\ll X_1\gg\;X_1\ll A\gg\text{)}$$
+<p>The chain can be longer. In the hierarchy figure, the directory entry for each CA holds two kinds of certificates: <b>forward certificates</b> (certificates of X made by other CAs) and <b>reverse certificates</b> (certificates made by X for other CAs). To get B's key, A uses the path X&lt;&lt;W&gt;&gt; W&lt;&lt;V&gt;&gt; V&lt;&lt;Y&gt;&gt; Y&lt;&lt;Z&gt;&gt; Z&lt;&lt;B&gt;&gt;. B reaches A through the reverse path Z&lt;&lt;Y&gt;&gt; Y&lt;&lt;V&gt;&gt; V&lt;&lt;W&gt;&gt; W&lt;&lt;X&gt;&gt; X&lt;&lt;A&gt;&gt;.</p>
+{{fig:fig-x509-hier}}
+<h4 id="t14c">Authentication procedures</h4>
+<p>X.509 also has three authentication procedures, all using signed messages and certificates:</p>
+<div class="tw"><table><tbody><tr><th>Procedure</th><th>Messages</th><th>Establishes</th></tr>
+<tr><td><b>One-way</b></td><td>A → B</td><td>The identity of A and that the message is from A; that it was intended for B; its integrity and originality. The message includes a <b>timestamp, a nonce and B's identity</b>, and is <b>signed by A</b>.</td></tr>
+<tr><td><b>Two-way</b></td><td>A → B, B → A</td><td>All of the above, plus the identity of B and that the reply is from B and intended for A; integrity and originality of the reply. The reply carries A's original nonce plus B's own timestamp and nonce.</td></tr>
+<tr><td><b>Three-way</b></td><td>A → B, B → A, A → B</td><td>The same without <b>synchronised clocks</b>. The final message from A to B holds a signed copy of B's nonce, so timestamps need not be checked or relied on.</td></tr></tbody></table></div>
+<h4 id="t14d">Revocation of certificates and the CRL</h4>
+<p>A certificate has a validity period (like a credit card); normally a new one is issued just before the old one expires. A certificate may have to be <b>revoked before it expires</b> for these reasons:</p>
+<ol><li>The <b>user's private key</b> is assumed to be <b>compromised</b>.</li>
+<li>The <b>user is no longer certified</b> by this CA. Reasons include: the subject's <b>name has changed</b>, the certificate is <b>superseded</b>, or the certificate was <b>not issued in conformance with the CA's policies</b>.</li>
+<li>The <b>CA's own certificate</b> (private key) is assumed to be <b>compromised</b>.</li></ol>
+<p>Other reason codes that a CA can record in practice <span class="src s-extra">Extra</span>: affiliation changed, cessation of operation, certificate hold (temporary), privilege withdrawn, unspecified.</p>
+<p>Each CA keeps a list of all <b>revoked but not yet expired</b> certificates it issued, to users and to other CAs, and posts it in the directory. Each <b>certificate revocation list (CRL)</b> is <b>signed by the issuer</b> and contains:</p>
+{{fig:fig-crl}}
+<div class="tw"><table><tbody><tr><th>CRL field</th><th>Significance</th></tr>
+<tr><td>Signature algorithm identifier</td><td>Algorithm (and parameters) used to sign the CRL.</td></tr>
+<tr><td>Issuer name</td><td>The CA that issued and signed the list.</td></tr>
+<tr><td>This update date</td><td>When this list was created.</td></tr>
+<tr><td>Next update date</td><td>When the next CRL is scheduled; tells users how fresh the list must be.</td></tr>
+<tr><td>Revoked certificate entries</td><td>One per certificate: its <b>user certificate serial number</b> (unique within the CA, so enough to identify it) and its <b>revocation date</b>.</td></tr>
+<tr><td>Signature</td><td>The issuer's signature over the list, so nobody can add or remove entries.</td></tr></tbody></table></div>
+<p>When a certificate arrives, the user should check that it is not on the CRL. To avoid directory delays, users keep a <b>local cache</b> of certificates and CRLs.</p>
+<h4 id="t14e">X.509 version 3</h4>
+<p>Version 2 does not carry everything that practice shows is needed: (1) the subject field cannot convey the identity of the key owner well; (2) it does not fit applications that use e-mail addresses or URLs; (3) it cannot show security policy information (for IPsec etc.); (4) there is no way to limit the damage from a faulty or malicious CA by constraining a certificate; (5) there is no way to tell apart different keys of the same owner over time (key life cycle).</p>
+<p>Instead of adding fixed fields, <b>version 3 adds optional extensions</b>. Each extension has an <b>extension identifier, a criticality indicator and an extension value</b>. The <b>criticality indicator</b> says whether an extension can be safely ignored: if TRUE and the software does not recognise the extension, it must treat the certificate as <b>invalid</b>. Extensions fall into three groups:</p>
+<div class="tw"><table><tbody><tr><th>Category</th><th>Fields</th></tr>
+<tr><td><b>Key and policy information</b><br>(about subject and issuer keys, and certificate policy: a named set of rules for a community or class of application)</td><td>Authority key identifier · Subject key identifier · <b>Key usage</b> (signature, non-repudiation, key encryption, data encryption, key agreement, CA signature on certificates or CRLs) · Private-key usage period · <b>Certificate policies</b> · Policy mappings (CA-to-CA certificates)</td></tr>
+<tr><td><b>Subject and issuer attributes</b><br>(alternative names and extra details such as postal address, position, picture)</td><td><b>Subject alternative name</b> (e-mail, URL, IP; used by e-mail, EDI, IPsec) · Issuer alternative name · Subject directory attributes</td></tr>
+<tr><td><b>Certification path constraints</b><br>(limits in certificates a CA issues to other CAs)</td><td><b>Basic constraints</b> (may the subject act as a CA; maximum path length) · Name constraints (name space allowed) · Policy constraints (require explicit policy, inhibit policy mapping)</td></tr></tbody></table></div>
+<div class="box ex"><span class="tag">Example</span><p>A bank website's certificate: subject = the bank's domain name, issuer = a CA your browser already trusts, key usage = digital signature and key encryption, subject alternative name = the other domain names of the bank. The browser checks the signature chain, the validity dates, and the revocation status before showing the padlock.</p></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>For "illustrate the fields of an X.509 certificate" (QB Q13) draw the format figure with the v1/v2/v3 braces and give one line of significance per field. For the CRL (Q14) draw the CRL figure. Both are 6 to 8 marks and nearly always come with a diagram.</p></div>

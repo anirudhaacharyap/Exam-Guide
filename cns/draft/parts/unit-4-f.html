@@ -1,0 +1,133 @@
+<h3 id="t15">4.15 IEEE 802 protocol architecture and the 802.11 MPDU</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §18.3</span> <span class="src s-p26">QB 19</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>IEEE 802</b> is the committee that develops LAN standards. In 1990 it formed the <b>802.11</b> working group to define protocol and transmission specifications for <b>wireless LANs (WLANs)</b>. The <b>Wi-Fi Alliance</b> certifies products: "Wi-Fi" for 802.11b, "Wi-Fi5" for 802.11a, and <b>WPA / WPA2</b> for the security standards (WPA2 includes all features of IEEE 802.11i).</p></div>
+@@FIG:802-arch@@
+<h4>The three layers</h4>
+<ul><li><b>Physical layer:</b> encoding and decoding of signals, bit transmission and reception, and the transmission medium. For 802.11 it also defines the frequency bands and antenna characteristics.</li>
+<li><b>Media Access Control (MAC) layer:</b> controls access to the shared medium so the capacity is used in an orderly way. It receives a block of data from the higher layer (normally LLC) called the <b>MAC service data unit (MSDU)</b>. <b>On transmission</b> it assembles the data into a frame, the <b>MAC protocol data unit (MPDU)</b>, with address and error-detection fields. <b>On reception</b> it disassembles the frame and performs address recognition and error detection. It also governs access to the LAN medium.</li>
+<li><b>Logical Link Control (LLC) layer:</b> in a usual data-link protocol, one entity both detects errors (CRC) and recovers by retransmitting. In the LAN architecture these jobs are split. The <b>MAC layer detects errors and discards bad frames</b>; the <b>LLC layer optionally keeps track of frames received successfully and retransmits unsuccessful ones</b>.</li></ul>
+<h4>MPDU format</h4>
+@@FIG:mpdu@@
+<div class="tw"><table><tbody><tr><th>Field</th><th>Meaning</th></tr>
+<tr><td>MAC control</td><td>Protocol control information needed by the MAC protocol (for example a priority level)</td></tr>
+<tr><td>Destination MAC address</td><td>Destination physical address on the LAN for this MPDU</td></tr>
+<tr><td>Source MAC address</td><td>Source physical address on the LAN</td></tr>
+<tr><td>MAC service data unit (MSDU)</td><td>The data from the next higher layer (LLC)</td></tr>
+<tr><td>CRC (frame check sequence)</td><td>Error-detecting code computed over all bits of the MPDU by the sender and re-computed by the receiver; a mismatch means one or more bits changed in transit</td></tr></tbody></table></div>
+<p>The fields before the MSDU are the <b>MAC header</b>; the field after it is the <b>MAC trailer</b>. In the full 802.11 frame the MAC control is expanded into Frame control, Duration/ID, up to four address fields, Sequence control and optional QoS control (the figure's part (b) <span class="src s-extra">Extra</span>; the slides show only the general format).</p>
+
+<h3 id="t16">4.16 IEEE 802.11 network components and architectural model</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §18.3</span> <span class="src s-p26">QB 20</span></p>
+<div class="box def"><span class="tag">Definition</span><p>The smallest building block of a wireless LAN is the <b>basic service set (BSS)</b>: wireless <b>stations</b> that run the same MAC protocol and compete for the same shared wireless medium. A BSS may be isolated, or connect to a backbone <b>distribution system (DS)</b> through an <b>access point (AP)</b>.</p></div>
+@@FIG:bss-ess@@
+<ul><li><b>Access point (AP):</b> acts as a <b>bridge and relay point</b>. In a BSS, client stations do <b>not</b> communicate directly: the frame goes from the sender to the AP and then from the AP to the receiver. A frame to a remote station goes to the AP, which relays it over the DS.</li>
+<li><b>BSS</b> corresponds to a "cell". The <b>DS</b> can be a switch, a wired network or a wireless network.</li>
+<li><b>Independent BSS (IBSS):</b> all stations are mobile and communicate directly, with no AP (ad hoc).</li>
+<li><b>Overlapping BSSs:</b> two BSSs can overlap geographically so one station may take part in more than one BSS.</li>
+<li><b>Extended service set (ESS):</b> two or more BSSs joined by a DS. To the LLC layer it appears as a single logical LAN.</li>
+<li><b>Portal:</b> the logical point where an integrated wired LAN (802.x) connects to the 802.11 network; it does the address translation and media conversion (the integration service).</li></ul>
+<h4>IEEE 802.11 services</h4>
+<p>Nine services; the provider is either a <b>station</b> or the <b>distribution system</b>. Three are used to control LAN access and confidentiality; six support delivery of MSDUs between stations (a large MSDU can be fragmented into several MPDUs).</p>
+<div class="tw"><table><tbody><tr><th>Service</th><th>Provider</th><th>Used to support</th><th>What it does</th></tr>
+<tr><td>Association</td><td>DS</td><td>MSDU delivery</td><td>Establishes the initial association between a station and an AP, so its identity and address are known</td></tr>
+<tr><td>Reassociation</td><td>DS</td><td>MSDU delivery</td><td>Transfers an established association from one AP to another (station moves between BSSs)</td></tr>
+<tr><td>Disassociation</td><td>DS</td><td>MSDU delivery</td><td>Notification that an existing association ends (from station or AP)</td></tr>
+<tr><td>Distribution</td><td>DS</td><td>MSDU delivery</td><td>Primary service to exchange MPDUs that must cross the DS from one BSS to another</td></tr>
+<tr><td>Integration</td><td>DS</td><td>MSDU delivery</td><td>Transfer between a station on 802.11 and one on an integrated 802.x LAN, with address translation</td></tr>
+<tr><td>MSDU delivery</td><td>Station</td><td>MSDU delivery</td><td>The basic service: delivery of data units</td></tr>
+<tr><td>Authentication</td><td>Station</td><td>LAN access and security</td><td>Establishes identity before association</td></tr>
+<tr><td>Deauthentication</td><td>Station</td><td>LAN access and security</td><td>Ends an authentication</td></tr>
+<tr><td>Privacy</td><td>Station</td><td>LAN access and security</td><td>Encryption of the contents of frames</td></tr></tbody></table></div>
+<p><b>Distribution example:</b> STA 2 in BSS 1 sends to STA 7 in BSS 2. The frame goes from STA 2 to AP 1; AP 1 hands it to the DS; the DS directs it to AP 2, the AP of the target BSS; AP 2 forwards it to STA 7.</p>
+<p><b>Mobility types:</b> <b>no transition</b> (stationary or within one BSS); <b>BSS transition</b> (moving between BSSs of the same ESS: addressing must recognise the new location); <b>ESS transition</b> (moving to a different ESS: only the movement is supported; upper-layer connections are likely to be disrupted).</p>
+
+<h3 id="t17">4.17 IEEE 802.11i: RSN, services and elements</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §18.4</span> <span class="src s-p26">PYQ Jan 2026 Q8b</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>IEEE 802.11i</b> is the WLAN security standard. Its final form is called the <b>Robust Security Network (RSN)</b>. The Wi-Fi Alliance's interim <b>WPA</b> removed most weaknesses of the original 802.11 security (WEP), and WPA2 implements all of 802.11i.</p></div>
+<h4>Why wireless needs more security than wired</h4>
+<ul><li>To <b>transmit</b> on a wired LAN a station must be physically connected, which is a form of authentication. On a wireless LAN any station within radio range can transmit.</li>
+<li>To <b>receive</b> on a wired LAN a station must be attached. On a wireless LAN any station in range can receive, so wired LANs give some privacy that wireless LANs do not.</li>
+<li>The original 802.11 had weak privacy and authentication (WEP). The Wi-Fi Alliance issued <b>WPA</b> to speed up strong security; the final form is the 802.11i <b>RSN</b>.</li></ul>
+<h4>802.11i services (3)</h4>
+<ul><li><b>Authentication:</b> a protocol exchange between a user and an authentication server (AS) that gives <b>mutual authentication</b> and generates temporary keys for the client–AP link.</li>
+<li><b>Access control:</b> enforces the use of the authentication function, routes messages properly and helps key exchange.</li>
+<li><b>Privacy with message integrity:</b> MAC-level data (an LLC PDU) is encrypted together with a message integrity code so changes are detected.</li></ul>
+@@FIG:80211i-elements@@
+<p>Protocols supporting these services: <b>IEEE 802.1X</b> (port-based access control), <b>EAP</b> (authentication and key generation), and <b>TKIP</b> and <b>CCMP</b> (confidentiality, data origin authentication, integrity, replay protection). Algorithms: TKIP uses <b>RC4</b> and the <b>Michael</b> MIC; CCMP uses <b>AES in CTR mode</b> and <b>CBC-MAC</b>; keys are generated with <b>HMAC-SHA-1</b> (the PRF). NIST Key Wrap protects keys being distributed, and HMAC-SHA-1 or HMAC-MD5 gives the integrity code on key-exchange frames.</p>
+<p><b>Scope:</b> 802.11i secures communication only between the <b>STA and its AP</b>. Across a distribution system, end-to-end security (if needed) must come from a higher layer.</p>
+
+<h3 id="t18">4.18 IEEE 802.11i phases of operation</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §18.4</span> <span class="src s-p26">PYQ Jan 2026 Q8b (12 marks)</span> <span class="src s-p26">QB 21</span></p>
+<p>The operation of an RSN breaks into <b>five phases</b>. The actors are the <b>STA</b> (station), the <b>AP</b> (access point) and the <b>AS</b> (authentication server, on the wired side).</p>
+@@FIG:80211i-phases@@
+<div class="tw"><table><tbody><tr><th>Phase</th><th>What happens</th><th>Between</th></tr>
+<tr><td>1. Discovery</td><td>The AP advertises its security policy using Beacons and Probe Responses; the STA finds an AP, and they agree capabilities and associate</td><td>STA ↔ AP</td></tr>
+<tr><td>2. Authentication</td><td>STA and AS prove their identities to each other; the AP blocks all but authentication traffic until it succeeds</td><td>STA ↔ AS (via AP)</td></tr>
+<tr><td>3. Key generation and distribution</td><td>Keys are generated and installed on the AP and STA (4-way handshake, group key handshake)</td><td>STA ↔ AP</td></tr>
+<tr><td>4. Protected data transfer</td><td>Frames are exchanged between the STA and the end station through the AP; protected by TKIP or CCMP only between STA and AP</td><td>STA ↔ AP ↔ end station</td></tr>
+<tr><td>5. Connection termination</td><td>The secure connection is torn down and the connection returns to the original state</td><td>STA ↔ AP</td></tr></tbody></table></div>
+<h4>Phase 1: Discovery</h4>
+<p><b>Purpose:</b> STA and AP recognise each other, agree on security capabilities and establish an association. They decide: the confidentiality and integrity protocol for unicast traffic, the authentication method, and the key management approach. Multicast protection is dictated by the AP (all STAs in a group must use the same). A protocol with its key length is a <b>cipher suite</b>: <b>WEP</b> (40- or 104-bit, for backward compatibility), <b>TKIP</b>, <b>CCMP</b> or vendor-specific. The <b>authentication and key management (AKM)</b> suites: <b>IEEE 802.1X</b>, <b>pre-shared key</b> (no explicit authentication; mutual authentication is implied by sharing a secret) or vendor-specific.</p>
+<p><b>Three exchanges:</b> (1) <b>Network and security capability discovery:</b> the AP broadcasts its capabilities in the <b>RSN information element</b> in Beacon frames, or answers a station's Probe Request with a Probe Response; the STA either listens passively or probes every channel. (2) <b>Open system authentication:</b> offers no security; kept only for backward compatibility with the 802.11 state machine (the two devices just swap identifiers). (3) <b>Association:</b> the STA sends an Association Request naming <b>one authentication and key management suite, one pairwise cipher suite and one group-key cipher suite</b> from the AP's list. If nothing matches, the AP refuses.</p>
+<h4>Phase 2: Authentication (IEEE 802.1X)</h4>
+<p>Gives <b>mutual authentication</b> between the STA and the AS, so only authorised stations use the network and the STA knows it is talking to a legitimate network. It uses <b>IEEE 802.1X Port-Based Network Access Control</b> and the <b>Extensible Authentication Protocol (EAP)</b>. 802.1X names three parties: the <b>supplicant</b> (STA), the <b>authenticator</b> (AP) and the <b>authentication server (AS)</b>, usually a separate device reachable over the DS.</p>
+<ul><li>Before authentication the authenticator passes only authentication messages between supplicant and AS: the <b>uncontrolled port</b> is open and carries these PDUs, while the <b>controlled port</b> (the 802.11 data channel) is <b>blocked</b>. After authentication and key delivery the controlled port allows data to flow.</li>
+<li><b>MPDU exchange:</b> (a) <b>connect to AS:</b> the STA asks its AP for connection to the AS; the AP sends an access request to the AS. (b) <b>EAP exchange:</b> mutual authentication by one of several EAP methods. (c) <b>Secure key delivery:</b> the AS generates the <b>master session key (MSK)</b>, also called the <b>AAA key</b>, and delivers it to the STA (and AP).</li>
+<li><b>EAP exchange (EAPOL and RADIUS):</b> (1) the AP sends <b>EAP-Request/Identity</b>; (2) the STA replies <b>EAP-Response/Identity</b> over the uncontrolled port, and the AP forwards it to the RADIUS server as <b>RADIUS Access-Request</b>; (3) the server sends <b>RADIUS Access-Challenge</b>, passed on to the STA as an EAP-Request; (4) the STA sends an EAP-Response, which the AP translates into an Access-Request (steps 3 and 4 repeat, 10 to 20 round trips for TLS tunnel methods); (5) the server grants access with <b>Access-Accept</b> and the AP issues <b>EAP-Success</b>.</li>
+<li>For an IBSS (no AP) 802.11i uses a more complex pairwise authentication between stations.</li></ul>
+<h4>Phase 3: Key management</h4>
+<p>Two kinds of keys: <b>pairwise keys</b> (STA to AP) and <b>group keys</b> (multicast). Derived from the PMK in the 4-way handshake and delivered by the group key handshake; the key hierarchy is in <a href="#t19">4.19</a>. At the end the controlled port opens.</p>
+<h4>Phase 4: Protected data transfer</h4>
+<p>Two schemes protect the data in 802.11 MPDUs: <b>TKIP</b> (software update for old WEP hardware) and <b>CCMP</b> (AES hardware). Details in <a href="#t20">4.20</a>. Security covers only the STA-to-AP hop.</p>
+<h4>Phase 5: Connection termination</h4>
+<p>The AP and STA exchange frames to tear down the secure connection and return to the original state; keys are discarded and the controlled port blocks again.</p>
+<div class="box tip"><span class="tag">Exam tip (Jan 2026 Q8b, 12 marks)</span><p>Draw the five-phase figure, write 2 to 3 lines per phase, and state explicitly the role of each phase: <b>authentication</b> (phase 2: 802.1X/EAP, MSK), <b>key management</b> (phase 3: PMK, PTK, GTK, 4-way handshake) and <b>encryption</b> (phase 4: TKIP/CCMP). Then a closing paragraph on how they work together. Full answer: <a href="#p26-8b">p26-8b</a>.</p></div>
+
+<h3 id="t19">4.19 Key hierarchy, 4-way handshake and group key handshake</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §18.4</span></p>
+<h4>Pairwise keys</h4>
+<ul><li>At the top is either a <b>pre-shared key (PSK)</b> installed outside 802.11i, or the <b>master session key (MSK / AAAK)</b> generated by 802.1X during authentication. Either way there is a unique key shared by the AP with each STA, so everything derived from it is unique per STA.</li>
+<li>The <b>pairwise master key (PMK)</b> comes from the master key: with a PSK, the PSK is the PMK; with an MSK, the PMK is the MSK truncated if necessary (256 bits). At the end of authentication (EAP-Success) both sides hold the PMK.</li>
+<li>The <b>pairwise transient key (PTK)</b> is generated from the PMK with HMAC-SHA-1, using the <b>MAC addresses of the STA and AP and nonces</b>. Using the addresses protects against session hijacking and impersonation; the nonces add fresh randomness. The PTK has three parts: <b>EAPOL-KCK</b> (key confirmation key: integrity and origin authenticity of STA-to-AP control frames; proof of possession of the PMK), <b>EAPOL-KEK</b> (key encryption key: confidentiality of keys and other data in association procedures), and <b>TK</b> (temporal key: protects user traffic).</li></ul>
+@@FIG:keyhier@@
+<div class="tw"><table><tbody><tr><th>Key</th><th>Size</th><th>Purpose</th></tr>
+<tr><td>PSK / MSK (AAAK)</td><td>256 bits</td><td>Top-level master key (out-of-band, or from EAP)</td></tr>
+<tr><td>PMK</td><td>256 bits</td><td>Pairwise master key from which the PTK is made</td></tr>
+<tr><td>PTK</td><td>384 bits (CCMP), 512 bits (TKIP)</td><td>Contains KCK + KEK + TK</td></tr>
+<tr><td>EAPOL-KCK</td><td>128 bits</td><td>MIC on EAPOL-Key frames</td></tr>
+<tr><td>EAPOL-KEK</td><td>128 bits</td><td>Encrypts the GTK and key data</td></tr>
+<tr><td>TK</td><td>128 bits (CCMP), 256 bits (TKIP)</td><td>Encrypts and protects data frames</td></tr>
+<tr><td>GMK, GTK</td><td>GTK 256 bits (TKIP), 128 bits (CCMP)</td><td>Group master key; group temporal key for multicast</td></tr></tbody></table></div>
+<h4>Group keys</h4>
+<p>Group keys protect multicast traffic (one STA sends to many). The <b>group master key (GMK)</b> is a key-generating key used with other inputs to derive the <b>group temporal key (GTK)</b>. Unlike the PTK, the GTK is generated by the <b>AP alone</b> and sent to the STAs, protected by the already-established pairwise keys; it is changed whenever a device leaves the network.</p>
+<h4>Pairwise key distribution: the 4-way handshake</h4>
+@@FIG:4way@@
+<p>The STA and AP use it to <b>confirm the existence of the PMK, verify the selection of the cipher suite and derive a fresh PTK</b> for the data session.</p>
+<ol><li><b>AP → STA:</b> message includes the AP's MAC address and a nonce (<b>ANonce</b>).</li>
+<li><b>STA → AP:</b> the STA sends its MAC address and <b>SNonce</b> (with a MIC), so the AP can generate the same PTK. The STA already derived the PTK from ANonce and its own nonce.</li>
+<li><b>AP → STA:</b> the AP now generates the PTK and sends the same information as message 1, this time with a <b>MIC</b> (and the encrypted GTK).</li>
+<li><b>STA → AP:</b> an acknowledgement, again protected by a MIC; the keys are installed.</li></ol>
+<h4>Group key distribution</h4>
+<p>Two messages per STA: (1) <b>AP → STA</b> includes the <b>GTK</b>, encrypted with RC4 (TKIP) or AES (CCMP) using the KEK, with a MIC; (2) <b>STA → AP</b> acknowledges, with a MIC.</p>
+
+<h3 id="t20">4.20 TKIP and CCMP (protected data transfer)</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §18.4</span></p>
+<div class="tw"><table><tbody><tr><th></th><th>TKIP (Temporal Key Integrity Protocol)</th><th>CCMP (Counter Mode-CBC MAC Protocol)</th></tr>
+<tr><td>Aim</td><td>Needs only <b>software changes</b> to devices built for the old WEP; an interim fix</td><td>For newer 802.11 devices with AES hardware; the full RSN solution</td></tr>
+<tr><td>Message integrity</td><td>A <b>message integrity code (MIC)</b> (Michael) added after the data field of the 802.11 MAC frame</td><td><b>CBC-MAC</b> (cipher block chaining message authentication code)</td></tr>
+<tr><td>Confidentiality</td><td>MPDU plus MIC encrypted with <b>RC4</b></td><td><b>CTR</b> block cipher mode with <b>AES</b></td></tr>
+<tr><td>Keys</td><td>256-bit TK: two 64-bit Michael keys (one each direction) + 128-bit RC4 key</td><td>The <b>same 128-bit AES key</b> is used for both integrity and confidentiality</td></tr>
+<tr><td>Replay protection</td><td>TKIP sequence counter (TSC) per frame, protected by the MIC; mixed with the TK to give a different RC4 key for every MPDU</td><td>A <b>48-bit packet number</b> is used to build the nonce</td></tr></tbody></table></div>
+
+<h3 id="t21">4.21 The IEEE 802.11i pseudorandom function (PRF)</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §18.4</span> <span class="src s-p26">QB 22</span></p>
+<div class="box def"><span class="tag">Definition</span><p>The 802.11i <b>PRF</b> is a pseudorandom function built on <b>HMAC-SHA-1</b>. It is used to <b>generate nonces, expand pairwise keys, and generate the GTK</b>. Using one general PRF is efficient, while different inputs (the text string A) keep the different streams separate. HMAC-SHA-1 takes a message and a key of at least 160 bits and gives a 160-bit hash. Changing a single input bit gives a totally unrelated hash: that is the basis of pseudorandom generation.</p></div>
+<p>It takes four inputs: $PRF(K, A, B, Len)$ where $K$ is a secret key, $A$ a text string specific to the application (for example "Pairwise key expansion"), $B$ data specific to each case, and $Len$ the number of pseudorandom bits wanted.</p>
+@@FIG:prf@@
+<ul><li>The HMAC key input is $K$. The message input is four items joined: $A$, a byte with value 0, $B$ and a counter $i$ (the counter starts at 0).</li>
+<li>HMAC is run once to give 160 bits. If more bits are needed, it is run again with $i$ increased by 1, until enough bits are made. The blocks are joined and cut to $Len$ bits. Number of runs $= \lceil Len / 160 \rceil$.</li></ul>
+<div class="tw"><table><tbody><tr><th>Use</th><th>Call</th></tr>
+<tr><td>PTK (CCMP)</td><td>PRF(PMK, "Pairwise key expansion", min(AP-Addr, STA-Addr) ‖ max(AP-Addr, STA-Addr) ‖ min(Anonce, Snonce) ‖ max(Anonce, Snonce), 384)</td></tr>
+<tr><td>Nonce</td><td>PRF(Random Number, "InitCounter", MAC ‖ Time, 256)</td></tr>
+<tr><td>GTK</td><td>PRF(GMK, "Group key expansion", MAC ‖ Gnonce, 256)</td></tr></tbody></table></div>
+<p>Examples with sizes: <a href="#F9">F9</a>, <a href="#N7">N7</a>, <a href="#N8">N8</a>.</p>

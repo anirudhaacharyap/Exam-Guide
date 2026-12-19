@@ -1,0 +1,99 @@
+
+<h3 id="t6">5.6 Segmentation and summary of PGP</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §19.3, Table 19.2</span></p>
+<div class="box def"><span class="tag">Segmentation and reassembly</span><p>E-mail systems often limit message length (commonly 50,000 octets). PGP automatically <b>splits</b> a message that is too long into segments small enough to e-mail. Segmentation is done <b>after all other processing, including radix-64</b>, so the session-key and signature blocks appear only in the first segment. The receiver strips every e-mail header and <b>reassembles</b> the segments before decrypting (N3 shows a worked split).</p></div>
+<h4>Summary of PGP services <span class="src s-sb">Table 19.2</span></h4>
+<div class="tw"><table><tbody><tr><th>Function</th><th>Algorithms</th><th>Description</th></tr>
+<tr><td>Digital signature</td><td>DSS/SHA or RSA/SHA</td><td>A hash code of the message is made with SHA-1 and encrypted with the sender's private key; included with the message.</td></tr>
+<tr><td>Message encryption</td><td>CAST, IDEA or 3DES with Diffie-Hellman or RSA</td><td>The message is encrypted with a one-time session key; the key is encrypted with the receiver's public key and included.</td></tr>
+<tr><td>Compression</td><td>ZIP</td><td>The message may be compressed for storage or transmission.</td></tr>
+<tr><td>E-mail compatibility</td><td>Radix-64 conversion</td><td>Encrypted data is converted to ASCII text for e-mail.</td></tr>
+<tr><td>Segmentation</td><td>(none)</td><td>Long messages are broken into e-mailable pieces.</td></tr></tbody></table></div>
+
+<h3 id="t6a">Transmission and reception flow</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings Fig 19.2 "Transmission and reception of PGP messages"</span></p>
+<p>The figure joins everything above. Signature and encryption are <b>optional</b>; compression and radix-64 are always applied. A message with neither service is simply compressed and converted to text.</p>
+{{FIG:fig-pgp-flow}}
+<ol><li><b>Transmission (A).</b> (i) If a signature is wanted: hash M with SHA-1, encrypt the hash with PR<sub>a</sub>, prepend it. (ii) Compress with ZIP. (iii) If confidentiality is wanted: generate K<sub>s</sub>, encrypt the compressed block with it (EC), encrypt K<sub>s</sub> with PU<sub>b</sub> (EP) and prepend it. (iv) Convert to radix-64 and send (segmented if needed).</li>
+<li><b>Reception (B).</b> (i) Convert back from radix-64. (ii) If encrypted: recover K<sub>s</sub> with PR<sub>b</sub> and decrypt the message. (iii) Decompress. (iv) If signed: recover the hash with PU<sub>a</sub>, hash the message, and compare.</li></ol>
+<div class="box ex"><span class="tag">Key rings (Extra)</span><p><span class="src s-extra">Extra</span> A PGP user keeps two "key rings": a <b>private-key ring</b> (his own key pairs, each private key protected by a passphrase) and a <b>public-key ring</b> (other people's public keys). Each message carries the <i>key ID</i> of the public key used, so the receiver can pick the right private key. This is not in your slides, so do not spend time on it.</p></div>
+
+<h3 id="t7">5.7 SMTP / RFC 5322 and its limitations</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §19.4</span></p>
+<div class="box def"><span class="tag">RFC 5322</span><p><b>RFC 5322 (Internet Message Format)</b>, the successor of RFC 822, defines the format of text messages sent by e-mail. A message has an <b>envelope</b> (what is needed for transmission and delivery) and <b>contents</b> (the object delivered to the recipient). The standard applies only to the contents, but it defines header fields that mail systems can use to build the envelope. <b>SMTP</b> (RFC 821) is the protocol that moves these messages between mail servers.</p></div>
+<ul><li><b>Structure:</b> some header lines, then a blank line, then the body (unrestricted text). Everything is ASCII text.</li>
+<li><b>Header line:</b> keyword, colon, arguments (a long line may be folded). Common keywords: <b>From, To, Subject, Date</b>, and <b>Message-ID</b>, a unique identifier of the message.</li></ul>
+<h4>Limitations of the SMTP / RFC 5322 scheme <span class="src s-notes">Slides U5 (MIME slide)</span></h4>
+<div class="tw"><table><tbody><tr><th>#</th><th>Limitation</th></tr>
+<tr><td>1</td><td>SMTP cannot transmit executable files or other <b>binary objects</b> directly. Ad-hoc conversions to text (UNIX uuencode/uudecode) exist, but none is a standard.</td></tr>
+<tr><td>2</td><td>SMTP cannot carry text with <b>8-bit codes above 127</b> (national-language characters): it is limited to 7-bit ASCII.</td></tr>
+<tr><td>3</td><td>SMTP servers may <b>reject messages over a certain size</b>.</td></tr>
+<tr><td>4</td><td>SMTP gateways translating between ASCII and EBCDIC use <b>inconsistent mappings</b>.</td></tr>
+<tr><td>5</td><td>SMTP gateways to X.400 mail networks cannot handle the <b>nontextual data</b> in X.400 messages.</td></tr>
+<tr><td>6</td><td>Some SMTP implementations do not follow RFC 821 fully. Typical faults: deleting, adding or reordering <b>CR and LF</b>; truncating or wrapping lines longer than <b>76 characters</b>; removing trailing white space (tabs, spaces); padding lines to the same length; converting <b>tabs into several spaces</b>.</td></tr></tbody></table></div>
+<div class="box extra"><span class="tag">Security limitations <span class="src s-extra">Extra</span></span><p>The question (Jan 2026 Q10c) says "limitations in email communication and security". RFC 5322 itself has no security: the text travels in <b>plaintext</b> (no confidentiality), the <b>From</b> field can be forged (no sender authentication), and nothing detects modification (no integrity). This is why PGP and S/MIME are added on top.</p></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>For 4 marks: one line on RFC 5322, four or five limitations from the table (always include binary files, 8-bit data, size limit, line-length/CRLF problems), and one line on how MIME fixes them.</p></div>
+
+<h3 id="t8">5.8 MIME</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §19.4</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>Multipurpose Internet Mail Extensions (MIME)</b> extends the RFC 5322 format so that e-mail can carry multimedia and non-ASCII content without changing SMTP. It adds three things: (1) <b>five new header fields</b>, (2) <b>content formats</b> (types) for multimedia, and (3) <b>transfer encodings</b> that turn any content into a form mail systems will not alter.</p></div>
+<h4>The five MIME header fields</h4>
+<div class="tw"><table><tbody><tr><th>Field</th><th>Purpose</th></tr>
+<tr><td><b>MIME-Version</b></td><td>Must be <code>1.0</code>. Says the message follows RFCs 2045 and 2046.</td></tr>
+<tr><td><b>Content-Type</b></td><td>Describes the body (type/subtype) in enough detail for the receiving program to pick the right way to show or handle it.</td></tr>
+<tr><td><b>Content-Transfer-Encoding</b></td><td>The transformation used to make the body acceptable for mail transport.</td></tr>
+<tr><td><b>Content-ID</b></td><td>Identifies MIME entities uniquely across contexts.</td></tr>
+<tr><td><b>Content-Description</b></td><td>Text description of the body; useful if the object is unreadable, such as audio.</td></tr></tbody></table></div>
+<h4>Content types <span class="src s-sb">Table 19.3</span></h4>
+<div class="tw"><table><tbody><tr><th>Type</th><th>Subtypes (examples)</th><th>Meaning</th></tr>
+<tr><td>Text</td><td>plain, enriched</td><td>Unformatted or formatted text</td></tr>
+<tr><td>Multipart</td><td>mixed, parallel, alternative, digest</td><td>Several independent parts in one message (for example text + attachment); <i>alternative</i> = same content in different forms</td></tr>
+<tr><td>Message</td><td>rfc822, partial, external-body</td><td>An encapsulated message, a fragment of a larger one, or a pointer to the data</td></tr>
+<tr><td>Image</td><td>jpeg, gif</td><td>Images</td></tr>
+<tr><td>Video</td><td>mpeg</td><td>Video</td></tr>
+<tr><td>Audio</td><td>basic</td><td>Audio</td></tr>
+<tr><td>Application</td><td>postscript, octet-stream</td><td>Other data (binary files, programs)</td></tr></tbody></table></div>
+<h4>Transfer encodings <span class="src s-sb">Table 19.4</span></h4>
+<div class="tw"><table><tbody><tr><th>Encoding</th><th>Meaning</th></tr>
+<tr><td>7bit</td><td>Short lines of 7-bit ASCII; no encoding needed</td></tr>
+<tr><td>8bit</td><td>Short lines of 8-bit data; not encoded (may be rejected by 7-bit systems)</td></tr>
+<tr><td>binary</td><td>Arbitrary data, long lines; not encoded</td></tr>
+<tr><td>quoted-printable</td><td>Encodes only the non-ASCII bytes, so mostly-ASCII text stays readable</td></tr>
+<tr><td><b>base64</b></td><td>Maps each 6 bits to a printable character (the same idea as PGP's radix-64); safe for any binary data</td></tr>
+<tr><td>x-token</td><td>A vendor- or application-specific encoding</td></tr></tbody></table></div>
+<div class="box def"><span class="tag">Canonical form</span><p>An important idea in MIME and S/MIME: <b>canonical form</b> is a standardised format, suitable for the content type, that is used between systems (for example text with CRLF line endings). It stops one system's local format from breaking a signature or an encoding.</p></div>
+
+<h3 id="t9">5.9 S/MIME</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §19.5</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>Secure/Multipurpose Internet Mail Extension (S/MIME)</b> is a security enhancement to the MIME format, based on technology from RSA Data Security and on the IETF standards track (RFCs 3370, 3850, 3851, 3852). S/MIME is likely to be the industry standard for commercial and organisational use; PGP remains popular for personal e-mail.</p></div>
+<h4>S/MIME functions</h4>
+<div class="tw"><table><tbody><tr><th>Function</th><th>What it is</th></tr>
+<tr><td><b>Enveloped data</b></td><td>Encrypted content of any type plus the encrypted content-encryption key for one or more recipients.</td></tr>
+<tr><td><b>Signed data</b></td><td>Message digest of the content is encrypted with the signer's private key. Content plus signature are base64-encoded, so only an S/MIME-capable recipient can view it.</td></tr>
+<tr><td><b>Clear-signed data</b></td><td>As signed data, but only the signature is base64-encoded. Recipients without S/MIME can still read the content, though they cannot verify the signature.</td></tr>
+<tr><td><b>Signed and enveloped data</b></td><td>Signed-only and encrypted-only entities can be nested: encrypted data can be signed, and signed or clear-signed data can be encrypted.</td></tr></tbody></table></div>
+{{FIG:fig-mime-smime}}
+<h4>How S/MIME secures a MIME entity</h4>
+<p>A MIME entity (a whole message, or one part of a multipart message) is prepared by the normal MIME rules; then it plus security data (algorithm identifiers, certificates) is processed to make a <b>PKCS object</b>, which is wrapped as a new MIME entity.</p>
+<div class="grid2">
+<div class="card"><b>envelopedData</b><ol><li>Generate a pseudorandom <b>session key</b> for a symmetric cipher (RC2/40 or triple DES).</li><li>For each recipient, encrypt the session key with that recipient's <b>public RSA key</b>.</li><li>For each recipient, make a <b>RecipientInfo</b> block: certificate identifier, key-encryption algorithm identifier, encrypted session key.</li><li>Encrypt the message content with the session key.</li></ol></div>
+<div class="card"><b>signedData</b><ol><li>Select a message digest algorithm (SHA or MD5).</li><li>Compute the digest of the content.</li><li>Encrypt the digest with the signer's <b>private key</b>.</li><li>Make a <b>SignerInfo</b> block: signer's certificate, digest algorithm ID, signature algorithm ID, encrypted digest.</li></ol></div></div>
+<ul><li><b>Clear signing</b> uses content type <code>multipart/signed</code> with two parts: the first is the message (prepared so it is not altered in transit); the second is the signature, type <code>application/pkcs7-signature</code>.</li>
+<li><b>Registration request:</b> an application asks a certification authority for a public-key certificate using <code>application/pkcs10</code>: certification request info, the public-key algorithm identifier, and a signature made with the sender's private key.</li>
+<li><b>Certificates-only message:</b> a reply to a registration request can carry just certificates or a CRL: type <code>application/pkcs7-mime</code> with smime-type <code>degenerate</code>; built like signedData but with no content and an empty SignerInfo.</li></ul>
+<h4>S/MIME cryptographic algorithms <span class="src s-notes">Slides U5</span> <span class="src s-sb">Table 19.5</span></h4>
+<ul><li>Digital signature: <b>DSS</b> is preferred; <b>RSA</b> can also sign.</li>
+<li>Session-key encryption: <b>Diffie-Hellman</b> (the encrypt/decrypt variant, <b>ElGamal</b>) is preferred; <b>RSA</b> can also be used.</li>
+<li>Message encryption: triple DES (or RC2/40 for export); hash: SHA-1 (MD5 for old messages). These are the same algorithms as PGP.</li></ul>
+<div class="box flag"><span class="tag">Slides vs the 7th-edition table</span><p>The newest Stallings Table 19.5 updates the "MUST support" list: SHA-256 for the digest, RSA with SHA-256 for signatures, RSA for session-key encryption, and AES-128 CBC for the message. Teach the slides' version in the exam; add one line "modern versions require SHA-256 and AES-128" if you remember it.</p></div>
+<h4>MIME vs S/MIME <span class="src s-notes">Slides U5</span></h4>
+<div class="tw"><table><tbody><tr><th>Feature</th><th>MIME</th><th>S/MIME</th></tr>
+<tr><td>Purpose</td><td>Multiple content types and attachments</td><td>Adds encryption and digital signature to MIME</td></tr>
+<tr><td>Security</td><td>None built in</td><td>Encryption, signing, certificate-based authentication</td></tr>
+<tr><td>Needs</td><td>Any modern mail client</td><td>Certificates and keys set up in the client</td></tr>
+<tr><td>Example type</td><td>multipart/mixed</td><td>application/pkcs7-mime</td></tr></tbody></table></div>
+<h4>PGP vs S/MIME <span class="src s-extra">Extra</span></h4>
+<div class="tw"><table><tbody><tr><th>Point</th><th>PGP</th><th>S/MIME</th></tr>
+<tr><td>Trust model</td><td>Users sign each other's keys (web of trust)</td><td>Certificates from certification authorities (X.509)</td></tr>
+<tr><td>Typical use</td><td>Personal e-mail</td><td>Companies and organisations</td></tr>
+<tr><td>Format</td><td>Own message format</td><td>MIME + PKCS objects</td></tr></tbody></table></div>

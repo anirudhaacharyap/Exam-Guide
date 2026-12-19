@@ -1,0 +1,62 @@
+<h3 id="t12">4.12 Wireless network threats</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §18.1</span> <span class="src s-p26">QB 15</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A <b>wireless network</b> has three parts: the <b>wireless client</b> (phone, Wi-Fi laptop or tablet, sensor, Bluetooth device), the <b>wireless access point</b> (cell tower, Wi-Fi hotspot, access point to a wired network) and the <b>transmission medium</b> (the radio waves). Each is a source of vulnerability.</p></div>
+<div class="box ex"><span class="tag">Everyday example</span><p>College Wi-Fi: anyone in the corridor can receive the signal (channel), your phone moves between access points (mobility), a fake hotspot called "NMIT_Free" can lure you (malicious association).</p></div>
+<h4>Why wireless is riskier than wired</h4>
+<div class="tw"><table><tbody><tr><th>Factor</th><th>Meaning</th></tr>
+<tr><td><b>Channel</b></td><td>Broadcast communication is far more open to eavesdropping and jamming; also more open to active attacks on protocol weaknesses</td></tr>
+<tr><td><b>Mobility</b></td><td>Wireless devices are more portable and mobile, which brings many risks</td></tr>
+<tr><td><b>Resources</b></td><td>Smartphones and tablets have sophisticated operating systems but limited memory and processing power to counter denial of service and malware</td></tr>
+<tr><td><b>Accessibility</b></td><td>Sensors and robots may be left unattended in remote or hostile places, so they face physical attack</td></tr></tbody></table></div>
+<h4>Passive and active threats</h4>
+<div class="tw"><table><tbody><tr><th></th><th>Passive threat</th><th>Active threat</th></tr>
+<tr><td>What it does</td><td>Listens only; does not alter traffic or the network</td><td>Changes, injects, impersonates or disrupts</td></tr>
+<tr><td>Examples</td><td>Eavesdropping on radio traffic; learning MAC addresses and traffic patterns; accidental association (user joins a neighbour's access point)</td><td>Malicious association, man-in-the-middle, MAC spoofing, denial of service, network injection, jamming</td></tr>
+<tr><td>Detection</td><td>Hard (no visible change)</td><td>Easier to notice, harder to stop</td></tr>
+<tr><td>Defence</td><td>Encryption, signal hiding</td><td>Authentication, integrity checks, 802.1X, monitoring</td></tr></tbody></table></div>
+<h4>The threats listed in the slides</h4>
+<div class="tw"><table><tbody><tr><th>Threat</th><th>Description</th><th>Type</th></tr>
+<tr><td><b>Accidental association</b></td><td>Company wireless LANs or access points to wired LANs in nearby buildings overlap. A user meaning to join one LAN locks on to a neighbour's access point by mistake</td><td>Passive/accidental</td></tr>
+<tr><td><b>Malicious association</b></td><td>A wireless device is set up to look like a legitimate access point, so the attacker can steal passwords from legitimate users and then enter the wired network through a real access point</td><td>Active</td></tr>
+<tr><td><b>Ad hoc networks</b></td><td>Peer-to-peer networks between wireless computers with no access point. Threat because there is no central point of control</td><td>Both</td></tr>
+<tr><td><b>Nontraditional networks</b></td><td>Personal-area Bluetooth devices, barcode readers and handheld PDAs are risky for both eavesdropping and spoofing</td><td>Both</td></tr>
+<tr><td><b>Identity theft (MAC spoofing)</b></td><td>The attacker eavesdrops to learn the MAC address of a computer with network privileges and uses it</td><td>Active</td></tr>
+<tr><td><b>Man-in-the-middle</b></td><td>The attacker persuades a user and an access point that they are talking to each other while the traffic passes through the attacker's device. Wireless is especially vulnerable</td><td>Active</td></tr>
+<tr><td><b>Denial of service</b></td><td>The attacker bombards an access point or other wireless port with protocol messages to use up its resources. Easy in wireless because messages are easy to direct at the target</td><td>Active</td></tr>
+<tr><td><b>Network injection</b></td><td>Targets access points exposed to unfiltered traffic such as routing or network-management messages. Example: bogus reconfiguration commands to degrade routers and switches</td><td>Active</td></tr></tbody></table></div>
+<p><b>How they exploit wireless characteristics:</b> the open broadcast channel makes eavesdropping and spoofing easy; mobility and overlapping coverage make accidental and malicious association possible; the lack of a physical connection means no physical authentication; limited device resources and unattended devices make DoS and physical attack easier.</p>
+<div class="box tip"><span class="tag">Exam tip</span><p>List all eight threats with one line each, then add the passive/active split. QB 15 asks for "examples of each" so name at least two passive and four active.</p></div>
+
+<h3 id="t13">4.13 Wireless security measures</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §18.1</span> <span class="src s-p26">QB 16</span></p>
+<p>Group the measures into those for <b>wireless transmissions</b>, <b>wireless access points</b> and <b>wireless networks</b> (routers and endpoints).</p>
+<div class="tw"><table><tbody><tr><th>Category</th><th>Main threat</th><th>Measures</th></tr>
+<tr><td><b>Securing wireless transmissions</b></td><td>Eavesdropping; altering or inserting messages; disruption</td><td><b>Signal-hiding techniques:</b> turn off SSID broadcasting; use cryptic SSID names; reduce signal strength to the minimum needed; place access points in the building interior away from windows and outer walls; directional antennas and signal shielding. <b>Encryption</b> of all wireless transmission (effective if the keys are secure). <b>Encryption and authentication protocols</b> against altering or inserting. For DoS: standard DoS methods, site surveys to find other devices on the same frequencies, adjusting signal strength and shielding.</td></tr>
+<tr><td><b>Securing wireless access points</b></td><td>Unauthorised access to the network</td><td><b>IEEE 802.1X</b> port-based network access control: an authentication mechanism for devices that want to attach to a LAN or wireless network. It stops <b>rogue access points</b> and other unauthorised devices becoming insecure backdoors.</td></tr>
+<tr><td><b>Securing wireless networks</b></td><td>Attacks on routers and endpoints</td><td>(1) Use encryption (router-to-router); (2) use antivirus, antispyware and a firewall on all endpoints; (3) turn off identifier broadcasting; (4) change the router's default identifier; (5) change the router's pre-set administration password; (6) allow only specific computers (MAC address filtering), which can be spoofed, so it is only one element.</td></tr></tbody></table></div>
+
+<h3 id="t14">4.14 Mobile device security</h3>
+<p><span class="src s-notes">Slides U4</span> <span class="src s-sb">Stallings §18.2</span> <span class="src s-p26">PYQ Jan 2026 Q7a (8 marks)</span> <span class="src s-p26">QB 17, 18</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>Mobile device security</b> covers the extra, specialised protection that smartphones, tablets and similar devices need beyond that of desktops and laptops used only in the organisation's own premises and networks. Mobile devices are outside the organisation's physical and network control.</p></div>
+<div class="box ex"><span class="tag">Everyday example</span><p>A company lets employees check office e-mail on their own phones (BYOD). The phone can be lost on a bus, connects to airport Wi-Fi, and has games from unknown makers installed. The company must secure the phone, the connection and the office network behind it.</p></div>
+<h4>Why the network model changed</h4>
+<p>Organisations must now handle: a <b>growing use of new devices</b>; <b>cloud-based applications</b> (apps run anywhere); <b>external business requirements</b> (guests, contractors and partners need access from many devices and places); and <b>de-perimeterization</b> (the static network edge is gone; there are many dynamic perimeters around devices, apps, users and data that change with user role, device type, location and time of day).</p>
+<h4>Major security concerns (NIST SP 800-14, seven concerns) (QB 17)</h4>
+<div class="tw"><table><tbody><tr><th>#</th><th>Concern</th><th>Explanation</th></tr>
+<tr><td>1</td><td>Lack of physical security controls</td><td>The user controls the device and carries it everywhere, so theft and tampering are real. Assume any device may be stolen or accessed by a malicious party, who may recover data from it or use it to reach the organisation's resources.</td></tr>
+<tr><td>2</td><td>Use of untrusted mobile devices</td><td>Personal phones and tablets are not trustworthy: they may lack encryption, or the user may have bypassed built-in restrictions (rooting, jail-breaking).</td></tr>
+<tr><td>3</td><td>Use of untrusted networks</td><td>Off-premises use goes through public Wi-Fi or cellular networks, so traffic may be eavesdropped or attacked by man-in-the-middle. The networks between device and organisation must be assumed untrustworthy.</td></tr>
+<tr><td>4</td><td>Use of applications created by unknown parties</td><td>Third-party apps are easy to install, with the risk of malicious software.</td></tr>
+<tr><td>5</td><td>Interaction with other systems</td><td>Automatic synchronisation of data, apps, contacts and photos with other computers and cloud storage may put organisational data in unsecured places and bring in malware.</td></tr>
+<tr><td>6</td><td>Use of untrusted content</td><td>Content such as a <b>QR code</b> (which translates to a URL) can send the device to malicious web sites.</td></tr>
+<tr><td>7</td><td>Use of location services</td><td>GPS shows where the device and user are, which can help an attacker.</td></tr></tbody></table></div>
+<h4>Mobile device security strategy (QB 18, Q7a)</h4>
+<p>The principal elements fall into three categories: <b>device security</b>, <b>client/server traffic security</b> and <b>barrier security</b>.</p>
+@@FIG:mobile@@
+<div class="tw"><table><tbody><tr><th>Category</th><th>Component</th><th>Role</th></tr>
+<tr><td rowspan="2"><b>Device security</b></td><td><b>Mobile device configuration server</b></td><td>Pushes security settings and parameters to the device so that it conforms to the enterprise security policy. Whether the device is company-issued or BYOD, IT inspects it before allowing network access. Controls: enable auto-lock; password or PIN protection and data encryption; avoid auto-complete of user names and passwords; enable remote wipe; keep SSL protection on; keep the OS and apps up to date; install antivirus; ban rooted or jail-broken devices; whitelist or sandbox apps (apps signed with a certificate); restrict synchronisation and cloud storage; train users on untrusted content and disable camera use or location services where needed.</td></tr>
+<tr><td>Data policy</td><td>Prohibit storing sensitive data on the device, or encrypt it; IT can remotely access, wipe and disable a lost device.</td></tr>
+<tr><td rowspan="2"><b>Traffic security</b></td><td><b>Encryption</b> (SSL, IPv6/IPsec, VPN tunnel)</td><td>All traffic between device and organisation is encrypted and travels by secure means such as SSL or IPsec; a VPN can carry all traffic from the device. Encryption defeats eavesdropping and tampering on untrusted networks.</td></tr>
+<tr><td><b>Authentication and access control server</b></td><td>Verifies the device and the user and sets limits on access. A strong authentication protocol is used, preferably <b>two layers</b>: authenticate the device first, then the user of the device.</td></tr>
+<tr><td><b>Barrier security</b></td><td><b>Firewall</b> (plus IDS/IPS)</td><td>Protects the network from unauthorised access. Firewall policies specific to mobile traffic <b>limit the scope of data and application access</b> for mobile devices; intrusion detection and prevention can use tighter rules for mobile traffic. This protects the <b>application and database servers</b> behind it.</td></tr></tbody></table></div>
+<div class="box tip"><span class="tag">Exam tip (Jan 2026 Q7a, 8 marks)</span><p>The question names four components: <b>encryption, firewalls, configuration servers, access control servers</b>. Give one part for each (2 marks each) with the diagram: that is exactly how the faculty splits marks. Full answer: <a href="#p26-7a">p26-7a</a>.</p></div>

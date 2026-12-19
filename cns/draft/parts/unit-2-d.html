@@ -1,0 +1,141 @@
+
+<h3 id="t16">2.16 Principles of public-key cryptography</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-notes">Handwritten hw10</span> <span class="src s-sb">Stallings §9.1</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>Public-key (asymmetric) cryptography</b> uses <b>one key for encryption and a different but related key for decryption</b>. One key (the public key) is published; the other (the private key) is kept secret by its owner. It evolved to solve two hard problems of symmetric encryption: <b>key distribution</b> and <b>digital signatures</b>.</p></div>
+<div class="box ex"><span class="tag">Everyday example</span><p>A bank's drop box: anyone can post a letter through the slot (public key), but only the bank manager with the key to the box (private key) can take letters out. In practice this is how your browser sends your UPI PIN to the bank server.</p></div>
+<p>Important characteristics (slides): it is computationally infeasible to find the decryption key from the algorithm and the encryption key alone; and either of the two related keys can be used for encryption, with the other used for decryption.</p>
+<h4>The six ingredients of a public-key scheme</h4>
+<ol><li><b>Plaintext:</b> the readable message or data fed in as input.</li>
+<li><b>Encryption algorithm:</b> performs transformations on the plaintext.</li>
+<li><b>Public key:</b> one key of the pair; published in a public register and known to anyone.</li>
+<li><b>Private key:</b> the companion key; kept secret by its owner. Which of the pair is used for encryption depends on the service wanted.</li>
+<li><b>Ciphertext:</b> the scrambled output; it depends on the plaintext and the key.</li>
+<li><b>Decryption algorithm:</b> takes the ciphertext and the matching key and recovers the plaintext.</li></ol>
+<!--FRAG:fig-pke-six-->
+<h4>The essential steps (slides)</h4>
+<ol><li>Each user generates a pair of keys for encryption and decryption.</li>
+<li>Each user places one of the two keys in a public register or accessible file: the <b>public key</b>. The companion key is kept <b>private</b>.</li>
+<li>If Bob wants to send a confidential message to Alice, Bob encrypts it with <b>Alice's public key</b>.</li>
+<li>When Alice receives it, she decrypts it with <b>her private key</b>. No one else can, because only Alice knows her private key.</li></ol>
+<p>Private keys are generated locally and never distributed. A user can change a key pair at any time and publish the new public key.</p>
+<h4>Conventional versus public-key encryption</h4>
+<!--FRAG:fig-conv-pk-->
+<div class="tw"><table><tbody><tr><th>Basis</th><th>Conventional (symmetric)</th><th>Public-key (asymmetric)</th></tr>
+<tr><td>Needed to work</td><td>The same algorithm and the same key for encryption and decryption. Sender and receiver must share the algorithm and the key.</td><td>One algorithm for encryption and a related one for decryption, with a pair of keys. Sender and receiver each hold one key of the matched pair.</td></tr>
+<tr><td>Needed for security</td><td>The key must be kept secret. Algorithm plus samples of ciphertext must be insufficient to find the key.</td><td>One of the two keys (the private key) must be kept secret. Algorithm plus one key plus ciphertext samples must be insufficient to find the other key.</td></tr>
+<tr><td>Number of keys for n users</td><td>$n(n-1)/2$ shared keys (45 for 10 users)</td><td>$2n$ keys (20 for 10 users)</td></tr>
+<tr><td>Key distribution</td><td>Major problem: needs a secure channel or a key distribution centre</td><td>Solved: public keys need no secrecy; private keys never leave the owner</td></tr>
+<tr><td>Speed</td><td>Very fast; used for bulk data</td><td>Much slower (exponentiation of large integers)</td></tr>
+<tr><td>Based on</td><td>Substitution and permutation (confusion and diffusion)</td><td>Mathematical trap-door one-way functions (factoring, discrete logarithm)</td></tr>
+<tr><td>Digital signature</td><td>Not directly supported; needs an arbitrator</td><td>Directly supported</td></tr>
+<tr><td>Examples</td><td>DES, 3DES, AES</td><td>RSA, Diffie–Hellman, ElGamal, elliptic curve</td></tr></tbody></table></div>
+<div class="box warn"><span class="tag">Common misconception</span><p>Public-key encryption is <b>not</b> "more secure" than conventional encryption. Security depends on key length and the work needed to break the scheme. It has also not made conventional encryption obsolete, because of its much higher cost. In practice a public-key method distributes a one-time session key and a symmetric cipher encrypts the bulk data.</p></div>
+
+<h3 id="t17">2.17 Confidentiality, authentication and applications</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-notes">Handwritten hw10–hw11</span> <span class="src s-sb">Stallings §9.1</span></p>
+<h4>(a) Encryption with the public key: confidentiality (secrecy)</h4>
+<p>Source A has a message $X = [X_1, \dots, X_M]$. B generates a key pair: public $PU_b$, private $PR_b$. A forms the ciphertext with B's public key and B recovers $X$ with B's private key:
+$$Y = E(PU_b, X) \qquad X = D(PR_b, Y)$$
+Only B holds $PR_b$, so only B can read the message. But anyone can use $PU_b$, so B cannot be sure who sent it: <b>confidentiality yes, authentication no</b>.</p>
+<!--FRAG:fig-pke-conf-->
+<h4>(b) Encryption with the private key: authentication (digital signature)</h4>
+<p>A encrypts with its own private key; any receiver decrypts with A's public key:
+$$Y = E(PR_a, X) \qquad X = D(PU_a, Y)$$
+Only A holds $PR_a$, so only A could have produced $Y$. The whole encrypted message is a <b>digital signature</b>: it authenticates the source and the content (any change makes the decryption garbage). But anyone with $PU_a$ can read it: <b>authentication yes, confidentiality no</b>.</p>
+<!--FRAG:fig-pke-auth-->
+<h4>(c) Both: authentication and confidentiality</h4>
+<p>Encrypt twice: first with the sender's private key (signature), then with the receiver's public key (secrecy):
+$$Z = E(PR_a, X) \qquad Y = E(PU_b, Z) \qquad Z = D(PR_b, Y) \qquad X = D(PU_a, Z)$$
+It works because either key of a pair can be applied first. The cost is four runs of the public-key algorithm instead of two; in practice only a hash of the message is signed and a session key is used for the bulk.</p>
+<!--FRAG:fig-pke-both-->
+<div class="tw"><table><tbody><tr><th></th><th>Confidentiality</th><th>Authentication</th><th>Both</th></tr>
+<tr><td>Sender encrypts with</td><td>Receiver's public key</td><td>Sender's private key</td><td>Sender's private key, then receiver's public key</td></tr>
+<tr><td>Receiver decrypts with</td><td>Own private key</td><td>Sender's public key</td><td>Own private key, then sender's public key</td></tr>
+<tr><td>Who can read it</td><td>Only the receiver</td><td>Anyone</td><td>Only the receiver</td></tr>
+<tr><td>Sender proved?</td><td>No</td><td>Yes</td><td>Yes</td></tr></tbody></table></div>
+<h4>Applications of public-key cryptosystems (slides)</h4>
+<ul><li><b>Encryption / decryption:</b> the sender encrypts a message with the recipient's public key (confidentiality, no prior shared secret).</li>
+<li><b>Digital signature:</b> the sender signs a message (or a hash of it) with the private key; gives source authentication, content authentication and nonrepudiation.</li>
+<li><b>Key exchange:</b> two sides cooperate to exchange a session key for later symmetric encryption (for example Diffie–Hellman, or RSA encryption of a random session key).</li></ul>
+<div class="tw"><table><tbody><tr><th>Algorithm</th><th>Encryption/decryption</th><th>Digital signature</th><th>Key exchange</th></tr>
+<tr><td>RSA</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Elliptic curve</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Diffie–Hellman</td><td>No</td><td>No</td><td>Yes</td></tr><tr><td>DSS</td><td>No</td><td>Yes</td><td>No</td></tr></tbody></table></div>
+
+<h3 id="t18">2.18 Requirements and the trap-door one-way function</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §9.1</span></p>
+<p>A public-key scheme must satisfy these six requirements (slides):</p>
+<ol><li>It is computationally <b>easy</b> for B to generate a key pair ($PU_b$, $PR_b$).</li>
+<li>It is easy for A, knowing $PU_b$ and the message $M$, to produce the ciphertext $C = E(PU_b, M)$.</li>
+<li>It is easy for B to decrypt using the private key: $M = D(PR_b, C) = D[PR_b, E(PU_b, M)]$.</li>
+<li>It is <b>infeasible</b> for an adversary who knows $PU_b$ to find $PR_b$.</li>
+<li>It is infeasible for an adversary who knows $PU_b$ and $C$ to recover $M$.</li>
+<li>The two keys can be applied in either order: $M = D[PU_b, E(PR_b, M)] = D[PR_b, E(PU_b, M)]$. (This one is needed only for authentication.)</li></ol>
+<div class="box def"><span class="tag">Definition</span><p>A <b>one-way function</b> maps a domain to a range so that $Y = f(X)$ is easy to compute but $X = f^{-1}(Y)$ is infeasible. A <b>trap-door one-way function</b> is a family of invertible functions $f_k$ such that $Y = f_k(X)$ is easy if $k$ and $X$ are known, $X = f_k^{-1}(Y)$ is easy if $k$ and $Y$ are known, but $X = f_k^{-1}(Y)$ is <b>infeasible if $Y$ is known and $k$ is not</b>. The "trap door" is the secret $k$.</p></div>
+<p>The practical problem of public-key cryptography is therefore to find a suitable trap-door one-way function. RSA uses multiplying two large primes (easy) against factoring their product (hard); the secret that opens the trap door is the factorisation.</p>
+
+<h3 id="t19">2.19 The RSA algorithm</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-notes">Handwritten hw11–hw12</span> <span class="src s-sb">Stallings §9.2</span> <span class="src s-p26">Jan 2026 Q3b</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>RSA</b> was developed by Rivest, Shamir and Adleman at MIT in 1977. It is the best-known and most widely used public-key scheme. It is a block cipher where plaintext and ciphertext are integers between 0 and $n-1$. It is based on exponentiation modulo a composite number and uses large integers (for example 1024 bits). Its security rests on the difficulty of factoring the product of two large primes.</p></div>
+<!--FRAG:fig-rsa-->
+<h4>Key generation (done by the receiver)</h4>
+<ol><li>Choose two distinct large primes $p$ and $q$.</li>
+<li>Compute $n = p \times q$ (the modulus, public).</li>
+<li>Compute Euler's totient $\phi(n) = (p-1)(q-1)$.</li>
+<li>Choose $e$ with $1 < e < \phi(n)$ and $\gcd(e, \phi(n)) = 1$.</li>
+<li>Compute $d \equiv e^{-1} \pmod{\phi(n)}$, that is $d \cdot e \equiv 1 \pmod{\phi(n)}$ (use the extended Euclidean algorithm).</li>
+<li><b>Public key $PU = \{e, n\}$; private key $PR = \{d, n\}$.</b> Keep $p$, $q$ and $\phi(n)$ secret or discard them.</li></ol>
+<h4>Encryption and decryption</h4>
+$$C = M^e \bmod n \qquad M = C^d \bmod n \qquad (M < n)$$
+<h4>Why it works</h4>
+<p>Since $ed \equiv 1 \pmod{\phi(n)}$, write $ed = k\phi(n) + 1$. By Euler's theorem $M^{\phi(n)} \equiv 1 \pmod n$ when $\gcd(M, n) = 1$, so
+$$C^d = M^{ed} = M^{k\phi(n)+1} = \left(M^{\phi(n)}\right)^k M \equiv M \pmod n.$$
+(The result also holds if $M$ is a multiple of $p$ or $q$.)</p>
+<h4>Slide example</h4>
+<p>$p = 17$, $q = 11$: $n = 187$, $\phi(n) = 160$, $e = 7$, $d = 23$ since $7 \times 23 = 161 = 160 + 1$. Public key $\{7, 187\}$, private key $\{23, 187\}$. For $M = 88$: $C = 88^7 \bmod 187 = 11$, and $11^{23} \bmod 187 = 88$. N6 shows the working.</p>
+<h4>Doing the arithmetic by hand</h4>
+<ul><li><b>Never compute $M^e$ in full.</b> Use <b>repeated squaring (square-and-multiply)</b>: write the exponent in binary, compute $M, M^2, M^4, M^8, \dots \bmod n$ and multiply together the ones whose bit is 1. Reduce mod $n$ after every step. The tables in Part C do this.</li>
+<li><b>Finding $d$:</b> either try $d = 1, 2, 3, \dots$ until $d \cdot e \bmod \phi(n) = 1$ (fine for small numbers), or use the extended Euclidean algorithm with a table, as in Part C.</li></ul>
+
+<h3 id="t20">2.20 Security of RSA</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §9.2</span></p>
+<p>The slides list <b>five possible approaches</b> to attacking RSA:</p>
+<div class="tw"><table><tbody><tr><th>Attack</th><th>What it does</th><th>Defence</th></tr>
+<tr><td><b>1. Brute force</b></td><td>Try every possible private key $d$.</td><td>Use a large key space: a large number of bits in $e$ and $d$ (but larger keys slow the computation).</td></tr>
+<tr><td><b>2. Mathematical attacks</b></td><td>Factor $n$ into $p$ and $q$ (then $\phi(n)$ and $d$ follow); or find $\phi(n)$ directly; or find $d$ directly. All are as hard as factoring.</td><td>Use a large modulus $n$ (1024 bits or more) with well-chosen primes. <span class="src s-extra">Extra</span> Today 2048-bit moduli are the minimum recommended.</td></tr>
+<tr><td><b>3. Timing attacks</b></td><td>Depend on the running time of the decryption algorithm: the time varies with the bits of $d$, so measuring many decryptions reveals $d$. A side-channel attack.</td><td>Constant exponentiation time; random delay; <b>blinding</b> (multiply the ciphertext by a random number before exponentiation).</td></tr>
+<tr><td><b>4. Hardware fault-based attack</b></td><td>Induce faults in the processor that is generating the signature; the faulty output exposes secret information.</td><td>Detect faults, verify the result before releasing it. <span class="src s-extra">Extra</span></td></tr>
+<tr><td><b>5. Chosen ciphertext attack (CCA)</b></td><td>Exploits properties of the RSA algorithm itself: for example $E(PU, M_1) \times E(PU, M_2) = E(PU, M_1 \times M_2)$, so an attacker can get a decryption of a related message.</td><td>Pad the plaintext (for example <b>optimal asymmetric encryption padding, OAEP</b>) before encryption.</td></tr></tbody></table></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>Use the five rows as five points (1 mark each) for a 5–6 mark answer. In a longer RSA answer put the algorithm first and the five attacks after the numerical.</p></div>
+
+<h3 id="t21">2.21 Diffie–Hellman key exchange</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-notes">Handwritten hw13–hw16</span> <span class="src s-sb">Stallings §10.1</span> <span class="src s-p26">Jan 2026 Q4b</span></p>
+<div class="box def"><span class="tag">Definition</span><p>The <b>Diffie–Hellman key exchange</b>, proposed by Whitfield Diffie and Martin Hellman in 1976, is the first published public-key algorithm. Its purpose is to let two users <b>securely exchange a key</b> that they can then use for symmetric encryption. It exchanges secret values only (no encryption or signing). The shared key is derived by exponentiation in a finite field; its security rests on the difficulty of the <b>discrete logarithm</b>.</p></div>
+<h4>Primitive root and discrete logarithm</h4>
+<ul><li>A <b>primitive root</b> of a prime $p$ is a number $\alpha$ whose powers $\alpha \bmod p,\ \alpha^2 \bmod p,\ \dots,\ \alpha^{p-1} \bmod p$ are all distinct and equal the integers $1, 2, \dots, p-1$ in some order. Equivalent: the smallest $k$ with $\alpha^k \equiv 1$ is $k = p - 1$.</li>
+<li>For any integer $b$ and a primitive root $\alpha$ of the prime $p$, there is a unique exponent $i$ with $b \equiv \alpha^i \pmod p$, $0 \le i \le p-1$. This $i$ is the <b>discrete logarithm</b> of $b$ to the base $\alpha$, mod $p$: $i = \operatorname{dlog}_{\alpha,p}(b)$.</li>
+<li>Computing $\alpha^i \bmod p$ is easy; computing $i$ from the result is infeasible for large $p$. This is the one-way function behind the scheme.</li></ul>
+<h4>The algorithm</h4>
+<div class="tw"><table><tbody><tr><th colspan="2">Global public elements</th></tr>
+<tr><td>$q$</td><td>a prime number</td></tr><tr><td>$\alpha$</td><td>$\alpha < q$ and $\alpha$ is a primitive root of $q$</td></tr>
+<tr><th>User A key generation</th><th>User B key generation</th></tr>
+<tr><td>Select private $X_A$ with $X_A < q$<br>Calculate public $Y_A = \alpha^{X_A} \bmod q$</td><td>Select private $X_B$ with $X_B < q$<br>Calculate public $Y_B = \alpha^{X_B} \bmod q$</td></tr>
+<tr><th>Calculation of the secret key by A</th><th>Calculation of the secret key by B</th></tr>
+<tr><td>$K = (Y_B)^{X_A} \bmod q$</td><td>$K = (Y_A)^{X_B} \bmod q$</td></tr></tbody></table></div>
+<!--FRAG:fig-dh-->
+<h4>Proof that both calculations give the same key</h4>
+$$\begin{aligned} K &= (Y_B)^{X_A} \bmod q \\ &= (\alpha^{X_B} \bmod q)^{X_A} \bmod q \\ &= (\alpha^{X_B})^{X_A} \bmod q \\ &= \alpha^{X_B X_A} \bmod q \\ &= (\alpha^{X_A})^{X_B} \bmod q \\ &= (\alpha^{X_A} \bmod q)^{X_B} \bmod q \\ &= (Y_A)^{X_B} \bmod q \end{aligned}$$
+<p>An opponent sees $q$, $\alpha$, $Y_A$, $Y_B$ and would have to compute $X_A = \operatorname{dlog}_{\alpha,q}(Y_A)$, which is infeasible for large $q$.</p>
+<div class="box ex"><span class="tag">Slide example</span><p>$q = 353$, $\alpha = 3$, $X_A = 97$, $X_B = 233$. Then $Y_A = 3^{97} \bmod 353 = 40$ and $Y_B = 3^{233} \bmod 353 = 248$. A computes $K = 248^{97} \bmod 353 = 160$; B computes $K = 40^{233} \bmod 353 = 160$. N8 shows the working.</p></div>
+
+<h3 id="t22">2.22 Man-in-the-middle attack on Diffie–Hellman</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §10.1</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A <b>man-in-the-middle (MITM) attack</b> is a security attack in which an attacker intercepts communication between two users, so that he can eavesdrop and manipulate the data without the users' consent. The attacker inserts himself between Alice and Bob, listens unseen, and impersonates each to the other.</p></div>
+<h4>The attack on Diffie–Hellman (Darth is the attacker)</h4>
+<p>The basic protocol does <b>not authenticate</b> the public values. Darth prepares two private values $X_{D1}$ and $X_{D2}$ and public values $Y_{D1} = \alpha^{X_{D1}} \bmod q$, $Y_{D2} = \alpha^{X_{D2}} \bmod q$.</p>
+<ol><li>Alice sends $Y_A$ towards Bob. <b>Darth intercepts it</b>, keeps it, and sends $Y_{D1}$ to Bob pretending to be Alice.</li>
+<li>Bob computes $K_2 = (Y_{D1})^{X_B} \bmod q$ and sends $Y_B$ towards Alice. Darth intercepts $Y_B$, keeps it, and sends $Y_{D2}$ to Alice pretending to be Bob.</li>
+<li>Alice computes $K_1 = (Y_{D2})^{X_A} \bmod q$. Darth computes the same value, $K_1 = (Y_A)^{X_{D2}} \bmod q$.</li>
+<li>Darth also computes $K_2 = (Y_B)^{X_{D1}} \bmod q$, which equals Bob's key.</li>
+<li>Alice and Bob each think they share a key with the other, but Alice shares $K_1$ with Darth and Bob shares $K_2$ with Darth.</li></ol>
+<!--FRAG:fig-mitm-->
+<p><b>Consequences:</b> Darth decrypts every message with one key, reads or modifies it, re-encrypts it with the other key and passes it on, so the conversation seems normal. Alice and Bob do not know that Darth has access.</p>
+<p><b>Remedy:</b> authenticate the exchanged values, for example sign them with digital signatures or send them in public-key certificates (Unit 3 and later). <span class="src s-extra">Extra</span> A numerical MITM example with $q = 11$, $\alpha = 2$, $X_A = 8$, $X_B = 4$ and Darth's choices $X_{D1} = 5$, $X_{D2} = 7$: $Y_A = 3$, $Y_B = 5$, $Y_{D1} = 10$, $Y_{D2} = 7$; Alice's key with Darth is $K_1 = 7^8 \bmod 11 = 9$ and Bob's key with Darth is $K_2 = 10^4 \bmod 11 = 1$. The two keys differ, so Alice and Bob cannot read each other's messages without Darth.</p>

@@ -1,0 +1,181 @@
+
+<h2 class="sec" id="partC">Part C · Numericals (6-step method, all values Python-checked)</h2>
+<p>Every number below is produced by <code>cns/tools/u2_calc.py</code>, which implements S-DES, DES, AES (with the real S-box), RSA and Diffie–Hellman and prints every intermediate value. The tables of repeated squares are what you write in the exam. The AES and DES routines were tested against the official test vectors (FIPS-197, Stallings Table 6.4 and Table 4.2).</p>
+<div class="box tip"><span class="tag">Marks scheme for numericals</span><p><b>Formula (1) · Substitution (2) · Working (2) · Final answer (1)</b>, ending "Therefore … = value". Show the repeated-squaring table and the Euclid table; those are the working marks.</p></div>
+
+<div class="grp-h"><h3 id="nc1">C1 · RSA</h3></div>
+<!--FRAG:card_N1-->
+<!--FRAG:card_N2-->
+<!--FRAG:card_N3-->
+<!--FRAG:card_N4-->
+<!--FRAG:card_N5-->
+<!--FRAG:card_N6-->
+
+<div class="grp-h"><h3 id="nc2">C2 · Diffie–Hellman</h3></div>
+<!--FRAG:card_N7-->
+<!--FRAG:card_N8-->
+<!--FRAG:card_N9-->
+<div class="card" id="N10"><h3><span class="pill">N10</span> Diffie–Hellman with q = 7: find the primitive roots, then XA = 3, XB = 4</h3><p><span class="src s-notes">Handwritten notes</span> hw15</p>
+<div class="q"><span class="meta">Handwritten notes hw15</span><span class="wording">Users A and B use the Diffie–Hellman key exchange technique with common prime $q = 7$. Calculate the primitive root $\alpha$. (1) User A has $X_A = 3$: what is $Y_A$? (2) User B has $X_B = 4$: what is $Y_B$? (3) What is the shared secret key?</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b><p>$q = 7$, $X_A = 3$, $X_B = 4$. $\alpha$ is not given and must be found.</p></div>
+<div class="step"><b class="h">Step 2 · Find</b><p>A primitive root $\alpha$ of 7, then $Y_A$, $Y_B$ and $K$.</p></div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b><p>$\alpha$ is a primitive root of $q$ if $\alpha^1, \dots, \alpha^{q-1} \bmod q$ are all different (they are $1, \dots, q-1$ in some order). Then $Y = \alpha^X \bmod q$ and $K = (Y_B)^{X_A} \bmod q$.</p></div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b><p>Try $\alpha = 2, 3, 5$ (and 4, 6) by listing powers mod 7 until the value 1 appears. A primitive root needs 1 to appear first at exponent $q - 1 = 6$.</p></div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b><!--FRAG:pow7-->
+<p>$\alpha = 2$: the powers are 2, 4, 1, 2, 4, 1; the value 1 appears already at exponent 3, so 2 is <b>not</b> a primitive root (your notes show this too). $\alpha = 3$: 3, 2, 6, 4, 5, 1 are all six different values, so <b>3 is a primitive root</b>. $\alpha = 5$ also works. Primitive roots of 7: <b>3 and 5</b> (4 and 6 fail: $4^3 = 64 \equiv 1$, $6^2 = 36 \equiv 1$).</p>
+<p>Take $\alpha = 3$. <b>(1)</b> $Y_A = 3^3 \bmod 7 = 27 \bmod 7 = 6$. <b>(2)</b> $Y_B = 3^4 \bmod 7 = 81 \bmod 7 = 4$. <b>(3)</b> A computes $K = (Y_B)^{X_A} = 4^3 \bmod 7 = 64 \bmod 7 = 1$. B computes $K = (Y_A)^{X_B} = 6^4 \bmod 7 = 1296 \bmod 7 = 1$ (since $6 \equiv -1$ and $(-1)^4 = 1$). Both agree. <b>Note:</b> $K = 1$ is a weak key here because $X_A X_B = 12$ is a multiple of 6; real private keys are chosen so that this does not happen.</p>
+<p>With $\alpha = 5$ instead: $Y_A = 5^3 \bmod 7 = 6$, $Y_B = 5^4 \bmod 7 = 2$, $K = 2^3 \bmod 7 = 1$.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore the primitive roots of 7 are 3 and 5; with $\alpha = 3$: $Y_A = 6$, $Y_B = 4$ and the shared secret key $K = 1$.</div></div>
+</div><p class="small">Marks split (6): primitive-root test 2 · $Y_A$, $Y_B$ 2 · $K$ 1 · conclusion 1.</p></div>
+
+<div class="card" id="N11"><h3><span class="pill">N11</span> Diffie–Hellman with q = 23, XA = 6, XB = 15: why α = 2 is not a primitive root</h3><p><span class="src s-notes">Handwritten notes</span> hw16</p>
+<div class="q"><span class="meta">Handwritten notes hw16</span><span class="wording">Users A and B use the Diffie–Hellman key exchange technique with $q = 23$. Calculate $\alpha$. If $X_A = 6$, calculate $Y_A$; if $X_B = 15$, calculate $Y_B$. Find the shared secret key.</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b><p>$q = 23$, $X_A = 6$, $X_B = 15$.</p></div>
+<div class="step"><b class="h">Step 2 · Find</b><p>A primitive root $\alpha$ of 23, $Y_A$, $Y_B$, $K$.</p></div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b><p>Primitive root test (F16): the powers of $\alpha$ mod 23 must be 22 different values. Then $Y = \alpha^X \bmod 23$, $K = (Y_B)^{X_A} \bmod 23$.</p></div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b><p>Test $\alpha = 2$ (the first try in your notes), then the next candidate $\alpha = 5$.</p></div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b><!--FRAG:pow23-->
+<p>Powers of 2 mod 23 are 2, 4, 8, 16, 9, 18, 13, 3, 6, 12, <b>1</b> at exponent 11, then they repeat. Only 11 distinct values, so <b>2 is not a primitive root of 23</b> (its order is 11, not 22). The powers of 5 are 5, 2, 10, 4, 20, 8, 17, 16, 11, 9, 22, 18, 21, 13, 19, 3, 15, 6, 7, 12, 14, 1: 22 different values, so <b>5 is a primitive root</b>. (The primitive roots of 23 are 5, 7, 10, 11, 14, 15, 17, 19, 20, 21.)</p>
+<p>With $\alpha = 5$: $Y_A = 5^6 \bmod 23 = 8$ (from the table). $Y_B = 5^{15} \bmod 23 = 19$. $K = (Y_B)^{X_A} = 19^6 \bmod 23 = 2$. Check by B: $K = 8^{15} \bmod 23 = 2$ ✓ (also $5^{90} \bmod 23 = 5^{90 \bmod 22} = 5^2 = 2$ ✓).</p>
+<p><b>If you used $\alpha = 2$ as in your notes</b> (valid arithmetic, but 2 only generates half the numbers): $Y_A = 2^6 = 18$, $Y_B = 2^{15} \bmod 23 = 16$, $K = 16^6 \bmod 23 = 4$; B: $18^{15} \bmod 23 = 4$ ✓. The exchange still agrees, but the exam says "primitive root", so quote 5.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore $\alpha = 5$ (a primitive root of 23), $Y_A = 8$, $Y_B = 19$ and the shared secret key $K = 2$.</div></div>
+</div><p class="small">Marks split (6): $\alpha$ with the power table 2 · $Y_A$, $Y_B$ 2 · $K$ with check 1 · conclusion 1.</p></div>
+
+<!--FRAG:card_N12-->
+<!--FRAG:card_N13-->
+
+<div class="grp-h"><h3 id="nc3">C3 · S-DES</h3></div>
+<div class="card" id="N14"><h3><span class="pill">N14</span> S-DES subkey generation for the key 0010010111</h3><p><span class="src s-notes">Slides U2</span> problem 1</p>
+<div class="q"><span class="meta">Slides U2 · Problems to solve · 1</span><span class="wording">Discover the process of subkey generation in the S-DES algorithm with the input key $0010010111$. Given P10: 3 5 2 7 4 10 1 9 8 6 and P8: 6 3 7 4 8 5 10 9.</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b><p>Key $K = 0010010111$ (bits $k_1 \dots k_{10}$ = 0 0 1 0 0 1 0 1 1 1). P10 = 3 5 2 7 4 10 1 9 8 6; P8 = 6 3 7 4 8 5 10 9.</p></div>
+<div class="step"><b class="h">Step 2 · Find</b><p>The two 8-bit subkeys $K_1$ and $K_2$.</p></div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b><p>$K_1 = P8(LS_1(P10(K)))$ and $K_2 = P8(LS_2(LS_1(P10(K))))$ with the shifts applied separately to the left and right 5 bits.</p></div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b><p>P10 output bit 1 = input bit 3, bit 2 = input bit 5, bit 3 = input bit 2, bit 4 = input bit 7, bit 5 = input bit 4, bit 6 = input bit 10, bit 7 = input bit 1, bit 8 = input bit 9, bit 9 = input bit 8, bit 10 = input bit 6. So $P10(K) = k_3 k_5 k_2 k_7 k_4 k_{10} k_1 k_9 k_8 k_6 = 1\,0\,0\,0\,0\,1\,0\,1\,1\,1$.</p></div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b><!--FRAG:sdes_keys-->
+<p><b>$K_1$:</b> the joined LS-1 output is $0000101111$. P8 takes bits 6, 3, 7, 4, 8, 5, 10, 9 = $0,0,1,0,1,1,1,1$, so $K_1 = 00101111$.</p>
+<p><b>$K_2$:</b> LS-1 output halves are $00001$ and $01111$; LS-2 rotates each left by 2: $00100$ and $11101$. Joined: $0010011101$. P8 takes bits 6, 3, 7, 4, 8, 5, 10, 9 = $1,1,1,0,1,0,1,0$, so $K_2 = 11101010$.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore $K_1 = 00101111$ and $K_2 = 11101010$.</div></div>
+</div><p class="small">Marks split (6 or 8): P10 and halves 2 · LS-1 and $K_1$ 2 · LS-2 and $K_2$ 2 · final answer 1.</p></div>
+
+<div class="card" id="N15"><h3><span class="pill">N15</span> S-DES encryption of 10100101 with the key 0010010111</h3><p><span class="src s-notes">Slides U2</span> problem 2</p>
+<div class="q"><span class="meta">Slides U2 · Problems to solve · 2</span><span class="wording">Using S-DES, encrypt the string $10100101$ using the key $0010010111$. Compute and show intermediate results after each function (IP, $f_K$, SW, $f_K$, $IP^{-1}$). Given IP: 2 6 3 1 4 8 5 7; IP⁻¹: 4 1 3 5 7 2 8 6; E/P: 4 1 2 3 2 3 4 1; P4: 2 4 3 1; P8: 6 3 7 4 8 5 10 9.</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b><p>Plaintext $10100101$, key $0010010111$, the permutation tables above and the standard S0 and S1 boxes (2.6).</p></div>
+<div class="step"><b class="h">Step 2 · Find</b><p>The 8-bit ciphertext, with the value after IP, $f_{K_1}$, SW, $f_{K_2}$ and $IP^{-1}$.</p></div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b><p>$C = IP^{-1}(f_{K_2}(SW(f_{K_1}(IP(P)))))$; $f_K(L, R) = (L \oplus F(R, K), R)$; $F(R, K) = P4(S0\,S1(E/P(R) \oplus K))$. S-box row = bits 1 and 4, column = bits 2 and 3 (F5).</p></div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b><p>From N14: $K_1 = 00101111$, $K_2 = 11101010$.</p></div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b><!--FRAG:sdes_enc-->
+<p><b>Check by decryption</b> (same circuit, $K_2$ first): $IP(00110110) = 01101001$; $f_{K_2}$ gives $01001001$; SW gives $10010100$; $f_{K_1}$ gives $01110100$; $IP^{-1}(01110100) = 10100101$, the original plaintext ✓.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore the ciphertext is $00110110$ (after IP: $01110100$; after $f_{K_1}$: $10010100$; after SW: $01001001$; after $f_{K_2}$: $01101001$).</div></div>
+</div><p class="small">Marks split (8): IP 1 · $f_{K_1}$ (E/P, XOR, S-boxes, P4, XOR) 2.5 · SW 0.5 · $f_{K_2}$ 2.5 · $IP^{-1}$ and final answer 1.5.</p></div>
+
+<div class="grp-h"><h3 id="nc4">C4 · AES</h3></div>
+<div class="card" id="N16"><h3><span class="pill">N16</span> AES key expansion for the all-zero key: W(4) to W(7)</h3><p><span class="src s-p26">PYQ Jan 2026</span></p>
+<div class="q"><span class="meta">PYQ Jan 2026 · Q3c · 6 marks · CO 2:3</span><span class="wording">"Outline the key expansion algorithm in AES. Show the first 8 words of the key expansion for a 128-bit key of all zeros in a state matrix. W(0)={00 00 00 00}, W(1)={00 00 00 00}, W(2)={00 00 00 00}, W(3)={00 00 00 00}. Calculate W(4), W(5), W(6) and W(7). [Use Rcon[1]=01 and Temp after sub word 63 63 63 63]. Show all the calculations clearly."</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b><p>128-bit key of zeros: $W(0) = W(1) = W(2) = W(3) = 00\,00\,00\,00$. $Rcon[1] = 01\,00\,00\,00$. After SubWord the temp word is $63\,63\,63\,63$ (the S-box maps $00$ to $63$).</p></div>
+<div class="step"><b class="h">Step 2 · Find</b><p>$W(4), W(5), W(6), W(7)$ (the first round key), and outline the algorithm.</p></div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b><p>Outline: the key fills $W(0)..W(3)$. For $i = 4, 5, \dots, 43$: if $i \bmod 4 = 0$ then $W(i) = W(i-4) \oplus g(W(i-1))$, where $g$ = RotWord (one-byte left rotation), SubWord (S-box on each byte), then XOR $Rcon[i/4]$; otherwise $W(i) = W(i-4) \oplus W(i-1)$.</p></div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b><p>For $W(4)$: $i = 4$, a multiple of 4, so $g$ is used on $W(3) = 00\,00\,00\,00$. RotWord: $00\,00\,00\,00 \to 00\,00\,00\,00$. SubWord: $63\,63\,63\,63$ (given). XOR with $Rcon[1] = 01\,00\,00\,00$: $63 \oplus 01 = 62$, others unchanged, so $g(W(3)) = 62\,63\,63\,63$.</p></div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b><!--FRAG:aes_zero_keyexp-->
+<p>$W(4) = W(0) \oplus g(W(3)) = 00\,00\,00\,00 \oplus 62\,63\,63\,63 = 62\,63\,63\,63$.<br>$W(5) = W(1) \oplus W(4) = 00\,00\,00\,00 \oplus 62\,63\,63\,63 = 62\,63\,63\,63$.<br>$W(6) = W(2) \oplus W(5) = 62\,63\,63\,63$.<br>$W(7) = W(3) \oplus W(6) = 62\,63\,63\,63$.</p>
+<p>The first eight words in a state matrix (words as columns): the key matrix is all 00; the round-1 key matrix $[W(4)\,W(5)\,W(6)\,W(7)]$ is</p><!--FRAG:q3c_rk1-->
+<p class="small">Cross-check (FIPS-197): the first round key of the all-zero key is indeed $62636363\ 62636363\ 62636363\ 62636363$. Continuing: $W(8) = W(4) \oplus g(W(7))$ with RotWord $= 63\,63\,63\,62$, SubWord $= FB\,FB\,FB\,AA$, $Rcon[2] = 02$, giving $W(8) = 9B\,98\,98\,C9$.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore $W(4) = W(5) = W(6) = W(7) = 62\,63\,63\,63$.</div></div>
+</div><p class="small">Marks split (6): outline of the algorithm 2 · the $g$ computation for $W(4)$ 2 · $W(5)$–$W(7)$ and the state matrix 2.</p></div>
+
+<div class="card" id="N17"><h3><span class="pill">N17</span> AES-128: State, AddRoundKey, ShiftRows (and SubBytes) for plaintext 00…0F and key 01…01</h3><p><span class="src s-p26">PYQ Jan 2026</span> <span class="src s-notes">Slides U2</span> problem 5.4</p>
+<div class="q"><span class="meta">PYQ Jan 2026 · Q4c · 6 marks · CO 2:3</span><span class="wording">"Given the plaintext {000102030405060708090A0B0C0D0E0F} and the key {01010101010101010101010101010101} for AES 128. I. Show the original contents of state, displayed as a 4x4 matrix for the plain text and the key. II. Show the value of State after initial AddRoundKey. III. Show the value of state after ShiftRows."</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b><p>Plaintext bytes $00\,01\,02\,\dots\,0F$ and key bytes $01\,01\,\dots\,01$ (16 bytes each).</p></div>
+<div class="step"><b class="h">Step 2 · Find</b><p>(I) the State matrices of plaintext and key; (II) the State after the initial AddRoundKey; (III) the State after ShiftRows.</p></div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b><p>State fills <b>column by column</b>: $s_{r,c} = in_{r+4c}$. AddRoundKey: byte-wise XOR of State and round-key matrix (round key 0 is the key itself). ShiftRows: row $r$ rotates left by $r$ bytes.</p></div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b><p>Column 0 of the plaintext is $00, 01, 02, 03$; column 1 is $04, 05, 06, 07$; column 2 is $08, 09, 0A, 0B$; column 3 is $0C, 0D, 0E, 0F$. The key is all $01$, so every byte of the State is XORed with $01$.</p></div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b>
+<p><b>I. Plaintext State</b> and <b>key State</b>:</p><div class="grid2"><div><!--FRAG:q4c_plain--></div><div><!--FRAG:q4c_key--></div></div>
+<p><b>II. After initial AddRoundKey</b> (each byte XOR 01: $00 \oplus 01 = 01$, $04 \oplus 01 = 05$, $01 \oplus 01 = 00$, and so on):</p><!--FRAG:q4c_ark-->
+<p><b>III. After ShiftRows, as the question asks</b> (applied directly to the State of part II): row 0 unchanged; row 1 rotated left by 1; row 2 by 2; row 3 by 3.</p><!--FRAG:q4c_sr-->
+<p><b>Note for the exam.</b> In a real AES round, <b>SubBytes comes before ShiftRows</b>. The slide version of this problem (5.4) asks for the State after SubBytes first. For completeness: SubBytes of the State in part II (S-box: $01 \to 7C$, $05 \to 6B$, $09 \to 01$, $0D \to D7$, $00 \to 63$, $04 \to F2$, $08 \to 30$, $0C \to FE$, $03 \to 7B$, $07 \to C5$, $0B \to 2B$, $0F \to 76$, $02 \to 77$, $06 \to 6F$, $0A \to 67$, $0E \to AB$):</p><!--FRAG:q4c_sub-->
+<p>Then ShiftRows of that State (the real result at that point of round 1):</p><!--FRAG:q4c_sub_sr-->
+<p class="small">Going on (slide part e): MixColumns of that State is:</p><!--FRAG:q4c_mc--><p class="small">and, after AddRoundKey with round key 1 (words $7C\,7D\,7D\,7D$, $7D\,7C\,7C\,7C$, $7C\,7D\,7D\,7D$, $7D\,7C\,7C\,7C$ as columns), the end of round 1 is:</p><!--FRAG:q4c_r1--></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore: (I) plaintext State rows $00\,04\,08\,0C$ / $01\,05\,09\,0D$ / $02\,06\,0A\,0E$ / $03\,07\,0B\,0F$, key State all $01$; (II) after AddRoundKey rows $01\,05\,09\,0D$ / $00\,04\,08\,0C$ / $03\,07\,0B\,0F$ / $02\,06\,0A\,0E$; (III) after ShiftRows (as asked) rows $01\,05\,09\,0D$ / $04\,08\,0C\,00$ / $0B\,0F\,03\,07$ / $0E\,02\,06\,0A$. With SubBytes first, the State after ShiftRows is rows $7C\,6B\,01\,D7$ / $F2\,30\,FE\,63$ / $2B\,76\,7B\,C5$ / $AB\,77\,6F\,67$.</div></div>
+</div><p class="small">Marks split (6): part I 2 (both matrices, column-major) · part II 2 · part III 2 (state the SubBytes remark and give both versions).</p></div>
+
+<div class="card" id="N18"><h3><span class="pill">N18</span> AES MixColumns of the column 67 89 AB CD, its inverse, and a one-byte change</h3><p><span class="src s-notes">Slides U2</span> solve-the-following</p>
+<div class="q"><span class="meta">Slides U2 · Solve the following</span><span class="wording">Compute the output of the MixColumns transformation for the input bytes "67 89 AB CD". Apply the InvMixColumns transformation to the obtained result to verify your calculations. Change the first byte of the input from 67 to 77, perform MixColumns again, and determine how many bits have changed in the output.</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b><p>Input column $[67, 89, AB, CD]^T$. Then the changed column $[77, 89, AB, CD]^T$.</p></div>
+<div class="step"><b class="h">Step 2 · Find</b><p>MixColumns output; InvMixColumns of it (should return $67\,89\,AB\,CD$); the number of changed output bits when $67 \to 77$.</p></div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b><p>Output rows: $s'_0 = 02 s_0 \oplus 03 s_1 \oplus s_2 \oplus s_3$; $s'_1 = s_0 \oplus 02 s_1 \oplus 03 s_2 \oplus s_3$; $s'_2 = s_0 \oplus s_1 \oplus 02 s_2 \oplus 03 s_3$; $s'_3 = 03 s_0 \oplus s_1 \oplus s_2 \oplus 02 s_3$. Rule (F10): $02 \cdot x$ = shift left, XOR $1B$ if the top bit of $x$ was 1; $03 \cdot x = 02 \cdot x \oplus x$.</p></div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b><p>Products needed: $67 = 0110\,0111$ (top bit 0): $02 \cdot 67 = CE$; $03 \cdot 67 = CE \oplus 67 = A9$. $89 = 1000\,1001$ (top bit 1): $02 \cdot 89 = 12 \oplus 1B = 09$; $03 \cdot 89 = 09 \oplus 89 = 80$. $AB = 1010\,1011$ (top bit 1): $02 \cdot AB = 56 \oplus 1B = 4D$; $03 \cdot AB = 4D \oplus AB = E6$. $CD = 1100\,1101$ (top bit 1): $02 \cdot CD = 9A \oplus 1B = 81$; $03 \cdot CD = 81 \oplus CD = 4C$.</p></div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b>
+<p>$s'_0 = CE \oplus 80 \oplus AB \oplus CD = 28$<br>$s'_1 = 67 \oplus 09 \oplus E6 \oplus CD = 45$<br>$s'_2 = 67 \oplus 89 \oplus 4D \oplus 4C = EF$<br>$s'_3 = A9 \oplus 89 \oplus AB \oplus 81 = 0A$</p>
+<p><b>MixColumns output: $28\ 45\ EF\ 0A$.</b></p>
+<p><b>InvMixColumns check</b> (matrix $[0E\,0B\,0D\,09;\ 09\,0E\,0B\,0D;\ 0D\,09\,0E\,0B;\ 0B\,0D\,09\,0E]$ applied to $28\,45\,EF\,0A$) returns $67\ 89\ AB\ CD$, the original input ✓ (the two matrices multiply to the identity).</p>
+<p><b>Changed input $77\ 89\ AB\ CD$:</b> $77 = 0111\,0111$; $02 \cdot 77 = EE$, $03 \cdot 77 = EE \oplus 77 = 99$. Then $s'_0 = EE \oplus 80 \oplus AB \oplus CD = 08$; $s'_1 = 77 \oplus 09 \oplus E6 \oplus CD = 55$; $s'_2 = 77 \oplus 89 \oplus 4D \oplus 4C = FF$; $s'_3 = 99 \oplus 89 \oplus AB \oplus 81 = 3A$. New output: $08\ 55\ FF\ 3A$.</p>
+<p><b>Bits changed:</b> XOR of the two outputs: $28 \oplus 08 = 20$, $45 \oplus 55 = 10$, $EF \oplus FF = 10$, $0A \oplus 3A = 30$. In binary: $20 = 0010\,0000$ (1 bit), $10 = 0001\,0000$ (1 bit), $10$ (1 bit), $30 = 0011\,0000$ (2 bits). Total $1 + 1 + 1 + 2 = 5$ bits changed, from a change of just <b>1 input bit</b> ($67 \oplus 77 = 10$): this is diffusion.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore MixColumns($67\,89\,AB\,CD$) $= 28\,45\,EF\,0A$; InvMixColumns returns $67\,89\,AB\,CD$; changing $67$ to $77$ gives $08\,55\,FF\,3A$, so <b>5 output bits</b> change.</div></div>
+</div><p class="small">Marks split (6): products 2 · outputs 2 · inverse check 1 · bit count 1.</p></div>
+
+<div class="card" id="N19"><h3><span class="pill">N19</span> The AES example of the slides: key expansion and round 1</h3><p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings Table 6.4</span></p>
+<div class="q"><span class="meta">Slides U2 · AES example</span><span class="wording">The plaintext is a hexadecimal palindrome. Plaintext $0123456789ABCDEFFEDCBA9876543210$, key $0F1571C947D9E8590CB7ADD6AF7F6798$. Show the expansion of the 16-byte key into 10 round keys and the first round.</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b><p>Plaintext $0123456789ABCDEFFEDCBA9876543210$ and key $0F1571C947D9E8590CB7ADD6AF7F6798$. The slides quote the ciphertext $FF0B844A0853BF7C6934AB4364148FB9$.</p></div>
+<div class="step"><b class="h">Step 2 · Find</b><p>The round keys $w[4] \dots w[43]$, and the State after each stage of round 1.</p></div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b><p>Key expansion (F9); SubBytes with the S-box; ShiftRows; MixColumns (F10); AddRoundKey (F8).</p></div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b><p>The first four words are the key: $w[0] = 0F1571C9$, $w[1] = 47D9E859$, $w[2] = 0CB7ADD6$, $w[3] = AF7F6798$. For $w[4]$: temp $= w[3] = AF\,7F\,67\,98$; RotWord $= 7F\,67\,98\,AF$; SubWord $= D2\,85\,46\,79$; XOR $Rcon[1] = 01\,00\,00\,00$ gives $D3\,85\,46\,79$; $w[4] = w[0] \oplus D3854679 = DC9037B0$. Then $w[5] = w[1] \oplus w[4] = 9B49DFE9$, $w[6] = w[2] \oplus w[5] = 97FE723F$, $w[7] = w[3] \oplus w[6] = 388115A7$.</p></div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b>
+<p><b>Round keys (each row is one round key, four words):</b></p><!--FRAG:aes_slide_keysched-->
+<p><b>State before round 1:</b> plaintext and key as State matrices, then their XOR (initial AddRoundKey):</p><div class="grid2"><div><!--FRAG:sl_plain--></div><div><!--FRAG:sl_keymat--></div></div><!--FRAG:sl_start-->
+<p><b>SubBytes</b> (e.g. $0E \to AB$, $CE \to 8B$, $F2 \to 89$, $D9 \to 35$): </p><!--FRAG:sl_sub-->
+<p><b>ShiftRows:</b></p><!--FRAG:sl_sr-->
+<p><b>MixColumns:</b></p><!--FRAG:sl_mc-->
+<p><b>AddRoundKey</b> with round key 1 ($DC9037B0\ 9B49DFE9\ 97FE723F\ 388115A7$ as columns): State at the end of round 1:</p><!--FRAG:sl_r1-->
+<p>Continuing the same four stages for rounds 2–9 and the shortened round 10 gives the ciphertext $FF0B844A0853BF7C6934AB4364148FB9$, which matches the slides and the textbook (the script runs the full cipher and checks this).</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore the round-1 key is $DC9037B0\ 9B49DFE9\ 97FE723F\ 388115A7$, the State after round 1 is $65\,0F\,C0\,4D$ / $74\,C7\,E8\,D0$ / $70\,FF\,E8\,2A$ / $75\,3F\,CA\,9C$, and the ciphertext is $FF0B844A0853BF7C6934AB4364148FB9$.</div></div>
+</div><p class="small">Marks split (8): key expansion rule and $w[4]$ 2 · round-key table 2 · SubBytes, ShiftRows 2 · MixColumns and AddRoundKey 2.</p></div>
+
+<div class="grp-h"><h3 id="nc5">C5 · DES and counting</h3></div>
+<div class="card" id="N20"><h3><span class="pill">N20</span> Key lengths: ideal block cipher and number of keys (symmetric vs public-key)</h3><p><span class="src s-notes">Slides U2</span> <span class="src s-extra">Extra</span></p>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b><p>Block sizes $n = 4$, $8$, $64$, $128$ bits. A group of $N = 10$ and $N = 100$ users.</p></div>
+<div class="step"><b class="h">Step 2 · Find</b><p>The key length of an ideal block cipher for each $n$; the number of keys needed by $N$ users with conventional and with public-key encryption.</p></div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b><p>Ideal block cipher key length $= n \times 2^n$ bits (F1). Conventional: one key per pair, $N(N-1)/2$. Public-key: one key pair per user, $2N$.</p></div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b><p>$n = 4$: $4 \times 2^4 = 4 \times 16$. $n = 8$: $8 \times 256$. $n = 64$: $64 \times 2^{64}$. $n = 128$: $128 \times 2^{128}$. Users: $10 \times 9 / 2$ and $100 \times 99/2$; $2 \times 10$ and $2 \times 100$.</p></div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b><div class="tw"><table><tbody><tr><th>$n$</th><th>Table entries $2^n$</th><th>Key length $n \cdot 2^n$ (bits)</th></tr><tr><td>4</td><td>16</td><td>64</td></tr><tr><td>8</td><td>256</td><td>2048</td></tr><tr><td>64</td><td>$1.8447 \times 10^{19}$</td><td>$1180591620717411303424 \approx 1.18 \times 10^{21}$</td></tr><tr><td>128</td><td>$3.4028 \times 10^{38}$</td><td>$\approx 4.36 \times 10^{40}$</td></tr></tbody></table></div>
+<div class="tw"><table><tbody><tr><th>Users $N$</th><th>Conventional $N(N-1)/2$</th><th>Public-key $2N$</th></tr><tr><td>10</td><td>45</td><td>20</td></tr><tr><td>100</td><td>4950</td><td>200</td></tr></tbody></table></div>
+<p>For $n = 4$ the number of different reversible substitutions is $16! = 20{,}922{,}789{,}888{,}000$; an arbitrary one is described by a 16-entry table of 4 bits, i.e. 64 bits.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore the ideal key lengths are 64, 2048, about $1.18 \times 10^{21}$ and about $4.36 \times 10^{40}$ bits; 10 users need 45 conventional keys or 20 public-key keys, and 100 users need 4950 or 200.</div></div>
+</div><p class="small">Marks split (4 to 6): formula 1 · substitution 1 · working 2 · conclusion 1.</p></div>
+
+<div class="card" id="N21"><h3><span class="pill">N21</span> DES: round 1 of the textbook example, with the key schedule</h3><p><span class="src s-sb">Stallings Table 4.2</span> <span class="src s-notes">Slides U2</span></p>
+<div class="q"><span class="meta">Illustration for Jan 2026 Q3a (single DES round) and QB Q2</span><span class="wording">Plaintext $02468ACEECA86420$, key $0F1571C947D9E859$. Show the working of round 1: expansion, XOR with the subkey, S-boxes, permutation P, XOR with $L_0$.</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b><p>After the initial permutation: $L_0 = 5A005A00$, $R_0 = 3CF03C0F$ (hex). Round-1 subkey $K_1 = 1E030F03080D2930$ (eight 6-bit values written in hex, as in the textbook).</p></div>
+<div class="step"><b class="h">Step 2 · Find</b><p>$L_1$ and $R_1$, and where $K_1$ comes from.</p></div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b><p>$L_1 = R_0$; $R_1 = L_0 \oplus F(R_0, K_1)$ with $F = P(S(E(R_0) \oplus K_1))$. S-box: row = bits 1 and 6, column = bits 2 to 5.</p></div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b><p>$R_0 = 3CF03C0F = 0011\,1100\,1111\,0000\,0011\,1100\,0000\,1111$. Expansion E gives (as eight 6-bit groups) $100111\ 111001\ 011110\ 100000\ 000111\ 111000\ 000001\ 011110$. The subkey in 6-bit groups is $K_1 = 011110\ 000011\ 001111\ 000011\ 001000\ 001101\ 101001\ 110000$.</p></div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b>
+<p><b>XOR:</b> $E(R_0) \oplus K_1 = 111001\ 111010\ 010001\ 100011\ 001111\ 110101\ 101000\ 101110$.</p>
+<p><b>S-boxes:</b></p><!--FRAG:des_round_sbox-->
+<p>S-box output (32 bits) $= 1010\ 0011\ 0010\ 1111\ 0001\ 0001\ 1100\ 0010 = A32F11C2$.</p>
+<p><b>Permutation P:</b> $P(A32F11C2) = E0D27245$, so $F(R_0, K_1) = E0D27245$.</p>
+<p><b>New halves:</b> $R_1 = L_0 \oplus F = 5A005A00 \oplus E0D27245 = BAD22845$ and $L_1 = R_0 = 3CF03C0F$. These agree with row 1 of Table 4.2.</p>
+<p><b>Where $K_1$ comes from.</b> PC-1 of the key $0F1571C947D9E859$ gives $C_0 = 0110100011111100010001001010$ and $D_0 = 0001000100010011111010010110$ (28 bits each). Round 1 shifts left by 1: $C_1 = 1101000111111000100010010100$, $D_1 = 0010001000100111110100101100$. PC-2 of $C_1 \Vert D_1$ gives $K_1 = 011110\ 000011\ 001111\ 000011\ 001000\ 001101\ 101001\ 110000 = 1E030F03080D2930$ ✓. Round 2 also shifts by 1; round 3 by 2.</p>
+<p class="small">All 16 rounds of this example (the script prints and checks them): final ciphertext $DA02CE3A89ECAC3B$.</p><!--FRAG:des_stallings_table--></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore after round 1: $L_1 = 3CF03C0F$ and $R_1 = BAD22845$, with $F(R_0, K_1) = E0D27245$.</div></div>
+</div><p class="small">Marks split (8): equations 1 · expansion and XOR 2 · S-boxes with row/column 2 · P and XOR 2 · answer 1.</p></div>
+
+<div class="card" id="N22"><h3><span class="pill">N22</span> DES brute-force time</h3><p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings Table 4.5</span></p>
+<div class="q"><span class="meta">Illustration for QB Q4 (strength of DES)</span><span class="wording">How long does an exhaustive search of the 56-bit DES key take on average at (a) one encryption per microsecond, (b) $10^6$ encryptions per microsecond?</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b><p>Key length 56 bits. Rate (a) $10^6$ encryptions per second; rate (b) $10^{12}$ per second.</p></div>
+<div class="step"><b class="h">Step 2 · Find</b><p>The average time to find the key.</p></div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b><p>On average half the key space is searched: $2^{55}$ trials; time $= 2^{55}/\text{rate}$ (F7).</p></div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b><p>$2^{55} = 36{,}028{,}797{,}018{,}963{,}968$. One year $= 365.25 \times 24 \times 3600 = 31{,}557{,}600$ s.</p></div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b><p>(a) $2^{55} / 10^6 = 3.6029 \times 10^{10}$ s $= 3.6029 \times 10^{10} / 31{,}557{,}600 \approx 1141.7$ years (the slides say "more than a thousand years"). Searching the whole space takes about 2283 years.</p><p>(b) $2^{55} / 10^{12} = 36{,}028.8$ s $= 36{,}028.8 / 3600 \approx 10.0$ hours.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore the average search takes about 1142 years at one encryption per microsecond, but only about 10 hours at $10^6$ encryptions per microsecond: the 56-bit key is too short for modern hardware.</div></div>
+</div><p class="small">Marks split (4): formula 1 · substitution 1 · working 1 · conclusion 1.</p></div>

@@ -1,0 +1,174 @@
+<nav class="toc" aria-label="Table of contents"><details id="tocd" open><summary>☰ Contents · Unit 2</summary>
+<a href="#how">0. How to use this guide</a>
+<a href="#map">1. Syllabus → sources → exam questions map</a>
+<div class="grp">Part A · Learn the concepts</div>
+<a href="#t1">2.1 Block vs stream ciphers</a>
+<a href="#t2">2.2 The ideal block cipher</a>
+<a href="#t3">2.3 Confusion and diffusion</a>
+<a href="#t4">2.4 Feistel cipher structure</a>
+<a class="l2" href="#t4a">Design parameters</a>
+<a href="#t5">2.5 Feistel decryption (proof)</a>
+<a href="#t6">2.6 S-DES</a>
+<a class="l2" href="#t6a">Key generation</a>
+<a class="l2" href="#t6b">Encryption: IP, fK, SW</a>
+<a href="#t7">2.7 DES: overall structure</a>
+<a href="#t8">2.8 DES: a single round</a>
+<a href="#t9">2.9 DES: key schedule</a>
+<a href="#t10">2.10 Avalanche effect</a>
+<a href="#t11">2.11 Strength of DES</a>
+<a href="#t12">2.12 Block cipher design principles</a>
+<a href="#t13">2.13 AES: structure</a>
+<a href="#t14">2.14 AES: the four transformations</a>
+<a class="l2" href="#t14a">SubBytes</a>
+<a class="l2" href="#t14b">ShiftRows</a>
+<a class="l2" href="#t14c">MixColumns</a>
+<a class="l2" href="#t14d">AddRoundKey</a>
+<a href="#t15">2.15 AES: key expansion</a>
+<a href="#t16">2.16 Principles of public-key cryptography</a>
+<a href="#t17">2.17 Confidentiality and authentication</a>
+<a href="#t18">2.18 Requirements and trap-door function</a>
+<a href="#t19">2.19 RSA algorithm</a>
+<a href="#t20">2.20 Security of RSA</a>
+<a href="#t21">2.21 Diffie–Hellman key exchange</a>
+<a href="#t22">2.22 Man-in-the-middle attack</a>
+<div class="grp">Part B · Formulas</div>
+<a href="#partB">3. Formula reference (F1–F16)</a>
+<div class="grp">Part C · Numericals</div>
+<a href="#partC">4. Solved numericals (N1–N22)</a>
+<a class="l2" href="#nc1">C1 · RSA</a>
+<a class="l2" href="#nc2">C2 · Diffie–Hellman</a>
+<a class="l2" href="#nc3">C3 · S-DES</a>
+<a class="l2" href="#nc4">C4 · AES</a>
+<a class="l2" href="#nc5">C5 · DES and counting</a>
+<div class="grp">Part D · Exam questions</div>
+<a href="#partD">5. PYQ and question-bank answers</a>
+<a class="l2" href="#d1">D1 · DES and Feistel</a>
+<a class="l2" href="#d2">D2 · Strength and design</a>
+<a class="l2" href="#d3">D3 · Public-key principles</a>
+<a class="l2" href="#d4">D4 · RSA and Diffie–Hellman</a>
+<a href="#prac">D+ · Exam-style practice</a>
+<div class="grp">Part E · Revise</div>
+<a href="#sheet">E1 Formula sheet</a><a href="#defs">E2 Definitions</a><a href="#repeat">E3 Most-asked topics</a><a href="#impqb">E4 Important bank questions</a><a href="#tested">E5 Commonly tested</a><a href="#mistakes">E6 Common mistakes</a><a href="#quick">E7 Quick revision</a><a href="#checklist">E8 Final checklist</a>
+<a href="#sources">8. Source notes and gaps</a>
+</details></nav>
+<main>
+<header class="hero"><h1>Cryptography and Network Security (22AMG73) · Unit 2<br>Symmetric and Asymmetric Key Ciphers</h1>
+<p>This guide teaches Unit 2 from zero: block ciphers, the Feistel structure, S-DES, DES, AES, then public-key cryptography, RSA and Diffie–Hellman. Every numerical (RSA, Diffie–Hellman, S-DES, AES key expansion, AES state) is worked step by step and checked by a Python script. Every Jan 2026 question and every question-bank question of the unit is answered in the faculty's marks format.</p>
+<div class="chips"><span>Block vs stream</span><span>Feistel network</span><span>S-DES</span><span>DES round</span><span>Avalanche</span><span>AES rounds</span><span>AES key expansion</span><span>Public-key principles</span><span>RSA</span><span>Diffie–Hellman</span><span>Man-in-the-middle</span></div></header>
+
+<h2 class="sec" id="how">0. How to use this guide</h2>
+<div class="grid2">
+<div class="card"><h4 style="margin-top:0">Study order (2 days left)</h4>
+<ol><li><b>Numericals first.</b> They carry the most marks: RSA (N1–N6), Diffie–Hellman (N7–N13), AES key expansion and state (N16–N19), S-DES (N14–N15). Learn the method once, then redo it with the practice problems in D+.</li>
+<li><b>Then the two big diagrams:</b> DES single round (Figure in 2.8) and Feistel encryption/decryption (Figure in 2.5). Both were asked in Jan 2026.</li>
+<li><b>Read Part A</b> for the theory answers (strength of DES, design principles, public-key ingredients, comparison tables).</li>
+<li><b>Memorise Part B</b> (formulas), then revise with Part E.</li></ol></div>
+<div class="card"><h4 style="margin-top:0">Exam pattern and marks rule</h4>
+<p>The paper is <b>100 marks, 3 hours, one question per unit with an OR choice</b>. From the Jan 2026 paper:</p>
+<ul><li><b>Units 1 and 2:</b> 8 (theory) + 6 + 6 (numericals).</li><li><b>Units 3 and 4:</b> 8 + 12 (an "Analyze …" question with a diagram).</li><li><b>Unit 5:</b> 8 + 8 + 4.</li></ul>
+<p>Every answer is written as bold parts with marks, as the faculty's scheme of evaluation does. Numericals: <b>Formula (1) · Substitution (2) · Working (2) · Final answer (1)</b>. Part D answers are written to full marks; copy the part headings in the exam.</p>
+<p class="small">Unit 2 in Jan 2026: Q3a DES round (8), Q3b RSA (6), Q3c AES key expansion (6), OR Q4a Feistel decryption (8), Q4b Diffie–Hellman (6), Q4c AES state (6). The student reports that most 6- and 12-mark questions in Units 1–3 are cipher workings, so the numericals here are complete.</p></div></div>
+<div class="card"><b>Source badges</b><br>
+<span class="src s-p26">PYQ Jan 2026</span> the 22AMG73 end-semester paper &nbsp; <span class="src s-notes">Slides U2</span> the faculty's Unit 2 slides (the syllabus) &nbsp; <span class="src s-notes">Handwritten</span> your class notes hw8–hw16 &nbsp;
+<span class="src s-sb">Stallings</span> Cryptography and Network Security, 7th ed. &nbsp; <span class="src s-extra">Extra</span> my addition, not in the slides or question bank.</div>
+<div class="box flag"><span class="tag">Two things to know before you start</span>
+<ul><li><b>Check the SubBytes question.</b> Jan 2026 Q4c asks for the state "after initial AddRoundKey" and then "after ShiftRows". In a real AES round SubBytes comes between them. N17 gives the answer exactly as asked (ShiftRows directly on the AddRoundKey output) and also the full SubBytes → ShiftRows result. Write the literal answer first, then add the full one.</li>
+<li><b>The state is filled column by column.</b> Plaintext bytes 00 01 02 03 go down the first column, not along the first row. Most mistakes in AES questions come from this.</li></ul></div>
+
+<h2 class="sec" id="map">1. Syllabus → sources → exam questions map</h2>
+<p><b>Unit 2 syllabus (22AMG73):</b> symmetric key ciphers (block cipher principles, Feistel, S-DES, DES, AES) and asymmetric key ciphers (public-key principles, RSA, Diffie–Hellman).</p>
+<div class="tw"><table><tbody><tr><th>Topic</th><th>Your material</th><th>Exam questions</th></tr>
+<tr><td>Block vs stream ciphers; ideal block cipher; Feistel structure and decryption</td><td>Slides U2; handwritten hw8–hw9; Stallings §4.1</td><td>Jan 2026 Q4a (8); QB Q1</td></tr>
+<tr><td>S-DES</td><td>Slides U2 (two problems)</td><td>Slide problems (N14, N15); likely 6 or 8 marks</td></tr>
+<tr><td>DES: structure, round, key schedule</td><td>Slides U2; Stallings §4.2</td><td>Jan 2026 Q3a (8); QB Q2</td></tr>
+<tr><td>Avalanche effect, strength of DES, design principles</td><td>Slides U2; Stallings §4.3–4.5</td><td>QB Q3, Q4, Q5, Q6</td></tr>
+<tr><td>AES structure, transformations, key expansion</td><td>Slides U2; Stallings ch. 6</td><td>Jan 2026 Q3c (6), Q4c (6); slide problems 5.4 and MixColumns</td></tr>
+<tr><td>Public-key principles, ingredients, comparison, applications</td><td>Slides U2; handwritten hw10–hw11; Stallings §9.1</td><td>QB Q7, Q8, Q9, Q10, Q11</td></tr>
+<tr><td>RSA and its security</td><td>Slides U2; handwritten hw11–hw12; Stallings §9.2</td><td>Jan 2026 Q3b (6); QB Q12, Q13, Q14</td></tr>
+<tr><td>Diffie–Hellman and man-in-the-middle</td><td>Slides U2; handwritten hw13–hw16; Stallings §10.1</td><td>Jan 2026 Q4b (6); QB Q15, Q16</td></tr></tbody></table></div>
+<!--FRAG:fig-story-->
+
+<h2 class="sec" id="partA">Part A · Learn the concepts (syllabus order)</h2>
+<h3 id="t1">2.1 Block ciphers and stream ciphers</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-notes">Handwritten hw8</span> <span class="src s-sb">Stallings §3.1</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A <b>block cipher</b> treats a block of plaintext as a whole and produces a ciphertext block of equal length. A <b>stream cipher</b> processes the message a bit or a byte at a time, combining each element with a key stream.</p></div>
+<div class="box ex"><span class="tag">Everyday example</span><p>A block cipher is like putting a whole parcel into a locked box: you lock 16 bytes together. A stream cipher is like a bank OTP: each digit is hidden by its own secret digit as it goes out.</p></div>
+<h4>What, why, how</h4>
+<ul><li><b>Block cipher:</b> typical block size 64–128 bits. Examples: DES (64-bit block), AES (128-bit block). The same key is used for every block.</li>
+<li><b>Stream cipher:</b> a key-stream generator makes bits $k_i$ from the key; encryption is $c_i = p_i \oplus k_i$ and decryption is $p_i = c_i \oplus k_i$. Classical examples (slides): the <b>autokeyed Vigenère cipher</b> and the <b>Vernam cipher</b>.</li>
+<li><b>Why two kinds:</b> blocks suit files and network packets; streams suit a continuous flow such as a phone call.</li></ul>
+<!--FRAG:fig-blockstream-->
+<div class="tw"><table><tbody><tr><th>Basis</th><th>Block cipher</th><th>Stream cipher</th></tr>
+<tr><td>Unit processed</td><td>A fixed-size block (64 or 128 bits)</td><td>One bit or one byte</td></tr>
+<tr><td>Output</td><td>A block of the same length</td><td>One ciphertext element per input element</td></tr>
+<tr><td>Padding</td><td>Message padded to a multiple of the block size</td><td>Not needed</td></tr>
+<tr><td>Key use</td><td>Same key for each block</td><td>Key stream, different bit each time</td></tr>
+<tr><td>Examples</td><td>DES, AES</td><td>Vernam, autokeyed Vigenère</td></tr></tbody></table></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>This is a 2–4 mark question: one definition each, one example each, and the diagram (block: plaintext → encryption algorithm with key K → ciphertext; stream: bit-stream generator → XOR).</p></div>
+
+<h3 id="t2">2.2 The ideal block cipher and why it fails</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §4.1</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A block cipher on $n$-bit blocks has $2^n$ possible plaintext blocks. For decryption to work, each plaintext block must map to a <b>different</b> ciphertext block. Such a mapping is called <b>reversible</b> (or <b>nonsingular</b>). The <b>ideal block cipher</b> allows any reversible mapping from the $2^n$ inputs to the $2^n$ outputs.</p></div>
+<h4>Small example with n = 2 (slides)</h4>
+<div class="tw"><table><tbody><tr><th>Input</th><th>Reversible (nonsingular)</th><th>Not reversible (singular)</th></tr>
+<tr><td>00</td><td>11</td><td>11</td></tr><tr><td>01</td><td>10</td><td>10</td></tr><tr><td>10</td><td>00</td><td>01</td></tr><tr><td>11</td><td>01</td><td>01</td></tr></tbody></table></div>
+<p class="small">In the right column the output 01 appears twice (for inputs 10 and 11), so a ciphertext 01 cannot be decrypted uniquely.</p>
+<!--FRAG:fig-ideal-->
+<h4>Difficulties of the ideal block cipher</h4>
+<ul><li><b>Small block (for example n = 4):</b> the cipher is just a classical substitution cipher on 16 symbols, so it falls to statistical analysis of the plaintext.</li>
+<li><b>Large block:</b> an arbitrary reversible substitution needs a table of $2^n$ entries of $n$ bits. The key is that table, so its length is $n \times 2^n$ bits. For $n = 64$ that is $64 \times 2^{64} \approx 1.18 \times 10^{21}$ bits: impossible to store or share.</li>
+<li><b>Feistel's idea:</b> approximate the ideal cipher for large $n$ with components that are easy to build, using the concept of a <b>product cipher</b> (see 2.4). N20 computes these key sizes.</li></ul>
+<div class="box tip"><span class="tag">Exam tip</span><p>Remember the one-line result: <b>ideal block cipher key length = n × 2ⁿ bits</b>. It is the standard opening paragraph of the Feistel answer (QB Q1).</p></div>
+
+<h3 id="t3">2.3 Confusion and diffusion</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-sb">Stallings §3.5</span></p>
+<div class="box def"><span class="tag">Definition</span><p>Claude Shannon proposed a <b>product cipher</b> that alternates two functions. <b>Diffusion</b> spreads the statistical structure of the plaintext over long-range statistics of the ciphertext. <b>Confusion</b> makes the relationship between the ciphertext statistics and the key as complex as possible.</p></div>
+<div class="tw"><table><tbody><tr><th></th><th>Diffusion</th><th>Confusion</th></tr>
+<tr><td>Aim</td><td>One plaintext bit should affect many ciphertext bits</td><td>Hide the link between the key and the ciphertext</td></tr>
+<tr><td>Hides</td><td>Statistics of the plaintext</td><td>The key</td></tr>
+<tr><td>Done by</td><td>Permutation / transposition (and mixing)</td><td>A complex substitution</td></tr>
+<tr><td>Slide example</td><td>Encrypt $M = m_1, m_2, \dots$ with an averaging operation: $y_n = \left(\sum_{i=1}^{k} m_{n+i}\right) \bmod 26$, so each letter of the ciphertext depends on $k$ plaintext letters</td><td>Complex substitution; it stops an attacker working backwards from ciphertext to key</td></tr>
+<tr><td>In DES / AES</td><td>P and E in DES; ShiftRows and MixColumns in AES</td><td>S-boxes in DES; SubBytes in AES</td></tr></tbody></table></div>
+
+<h3 id="t4">2.4 The Feistel cipher structure</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-notes">Handwritten hw9</span> <span class="src s-sb">Stallings §4.1</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A <b>Feistel cipher</b> is a block cipher that splits each block into a left and a right half and repeats $n$ <b>rounds</b>. In each round a round function $F$ is applied to the right half with a subkey, the result is XORed into the left half, and then the two halves are swapped. It alternates substitution and permutation, as Shannon suggested.</p></div>
+<h4>How it works</h4>
+<ul><li><b>Input:</b> a plaintext block of length $2w$ bits and a key $K$. The block is split into $L_0$ and $R_0$, each $w$ bits (for DES $w = 32$).</li>
+<li><b>Each round $i$:</b> inputs $L_{i-1}$, $R_{i-1}$ and a subkey $K_i$ derived from the overall $K$.</li>
+<li><b>Substitution on the left half:</b> apply $F$ to the right half and XOR the result into the left half.</li>
+<li><b>Permutation:</b> swap the two halves. After the last round the halves are swapped once more, so the output is $R_n \Vert L_n$ (this extra swap makes decryption the same circuit).</li></ul>
+$$L_i = R_{i-1} \qquad R_i = L_{i-1} \oplus F(R_{i-1}, K_i)$$
+<p>The left half of the figure in 2.5 shows these 16 rounds.</p>
+<h4 id="t4a">Design parameters of a Feistel network</h4>
+<p>The exact cipher depends on these choices (slides):</p>
+<div class="tw"><table><tbody><tr><th>Parameter</th><th>Effect</th></tr>
+<tr><td>Block size</td><td>Larger block means more security but slower encryption. 64 or 128 bits is typical.</td></tr>
+<tr><td>Key size</td><td>Larger key means more security (harder brute force) but may slow the algorithm.</td></tr>
+<tr><td>Number of rounds</td><td>One round is weak; more rounds give more security. Typically 16.</td></tr>
+<tr><td>Subkey generation algorithm</td><td>A more complex schedule makes cryptanalysis harder.</td></tr>
+<tr><td>Round function F</td><td>A more complex F gives more resistance.</td></tr></tbody></table></div>
+<p>Two other considerations: <b>fast software encryption/decryption</b> (speed matters when the cipher is used inside applications) and <b>ease of analysis</b> (if the algorithm is concise and clear it is easier to analyse for weaknesses, which gives more confidence in its strength).</p>
+
+<h3 id="t5">2.5 Feistel decryption and the 32-bit swap property</h3>
+<p><span class="src s-notes">Slides U2</span> <span class="src s-notes">Handwritten hw9</span> <span class="src s-sb">Stallings §4.1</span> <span class="src s-p26">Jan 2026 Q4a</span></p>
+<div class="box def"><span class="tag">Rule</span><p>To decrypt, feed the <b>ciphertext</b> into the <b>same</b> algorithm but use the subkeys in <b>reverse order</b> ($K_{16}$ first, $K_1$ last). F does not need to be invertible, which is the beauty of the design.</p></div>
+<h4>Notation</h4>
+<ul><li>$LE_i, RE_i$: left and right halves after round $i$ of <b>encryption</b> ($LE_0 \Vert RE_0$ is the plaintext after IP in DES).</li>
+<li>$LD_i, RD_i$: left and right halves after round $i$ of <b>decryption</b>.</li>
+<li>The encryption output is $RE_{16} \Vert LE_{16}$ (after the final swap). This is the input of decryption, so $LD_0 = RE_{16}$ and $RD_0 = LE_{16}$.</li></ul>
+<!--FRAG:fig-feistel-->
+<h4>The property to prove</h4>
+<p>The output of the $i$-th encryption round is $LE_i \Vert RE_i$. The corresponding output of the $(16-i)$-th decryption round is $RE_i \Vert LE_i$, that is, the same value with the two halves swapped:
+$$LD_{16-i} = RE_i \qquad RD_{16-i} = LE_i$$</p>
+<h4>Proof for the first round (the answer to Jan 2026 Q4a)</h4>
+<ol><li><b>Start.</b> The decryption input is the swap of the encryption output: $LD_0 = RE_{16}$, $RD_0 = LE_{16}$.</li>
+<li><b>Encryption round 16 equations:</b> $LE_{16} = RE_{15}$ and $RE_{16} = LE_{15} \oplus F(RE_{15}, K_{16})$.</li>
+<li><b>Decryption round 1</b> (uses $K_{16}$): $LD_1 = RD_0 = LE_{16} = RE_{15}$. And
+$RD_1 = LD_0 \oplus F(RD_0, K_{16}) = RE_{16} \oplus F(LE_{16}, K_{16})$.</li>
+<li><b>Substitute</b> $RE_{16} = LE_{15} \oplus F(RE_{15}, K_{16})$ and $LE_{16} = RE_{15}$:
+$RD_1 = [LE_{15} \oplus F(RE_{15}, K_{16})] \oplus F(RE_{15}, K_{16}) = LE_{15}$, because $A \oplus B \oplus B = A$.</li>
+<li><b>Result:</b> $LD_1 = RE_{15}$ and $RD_1 = LE_{15}$, so $LD_1 \Vert RD_1 = RE_{15} \Vert LE_{15}$. This is the input of encryption round 16 ($LE_{15} \Vert RE_{15}$) with its two halves swapped: a <b>32-bit swap</b>.</li></ol>
+<h4>General step and conclusion</h4>
+<p>The same algebra works for every round: given $LD_{j} = RE_{16-j}$, $RD_{j} = LE_{16-j}$, round $j+1$ with key $K_{16-j}$ gives $LD_{j+1} = RE_{15-j}$ and $RD_{j+1} = LE_{15-j}$. After round 16: $LD_{16} = RE_0$ and $RD_{16} = LE_0$. The final 32-bit swap gives $LE_0 \Vert RE_0$, the original plaintext (after IP in DES). So <b>encryption and decryption use the same circuit</b>, only the key order changes.</p>
+<div class="box tip"><span class="tag">Exam tip</span><p>For an 8-mark answer draw the two columns (encryption and decryption) with the swap marked, write the proof for round 1 as above, then state the general result in one line. The proof is worth most of the marks.</p></div>

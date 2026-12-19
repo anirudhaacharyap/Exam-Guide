@@ -1,0 +1,120 @@
+
+<h3 id="t9">3.9 HMAC</h3>
+<p><span class="src s-notes">Slides U3 25–29</span> <span class="src s-sb">Stallings §12.2, RFC 2104</span> <span class="src s-p26">Jan 2026 Q6b (12 marks)</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>HMAC</b> (Hash-based Message Authentication Code) is a MAC built from a cryptographic hash function such as SHA-256 or SHA-512 by mixing a secret key into the hash in two nested steps. It is specified in RFC 2104 and used in IPsec and TLS.</p></div>
+<h4>Why a MAC from a hash function</h4>
+<ol><li>Hash functions such as MD5 and SHA generally run <b>faster in software</b> than symmetric block ciphers such as DES.</li>
+<li><b>Library code</b> for hash functions is widely available.</li></ol>
+<p class="small">With AES and easy access to cipher code these reasons matter less, but hash-based MACs remain widely used. A plain hash cannot be used as a MAC because it has no key (anyone can recompute it); so the key must be built in safely.</p>
+<h4>Design objectives (RFC 2104)</h4>
+<ol><li>To use, <b>without modification</b>, available hash functions, particularly ones that perform well in software and whose code is freely available.</li>
+<li>To allow <b>easy replacement</b> of the embedded hash function if a faster or more secure one is found.</li>
+<li>To <b>preserve the original performance</b> of the hash function without a significant degradation.</li>
+<li>To <b>use and handle keys in a simple way</b>.</li>
+<li>To have a <b>well-understood cryptographic analysis</b> of the strength of the mechanism, based on reasonable assumptions about the embedded hash function.</li></ol>
+<p class="small">Your slides word it as: HMAC is to be one-way like the hash (easy forward, hard backward); less affected by collisions than the plain hash; reuse MD5/SHA-1 and allow replacement by more secure functions; handle keys simply. It is the same list (objectives 1, 2, 4 and 5 in other words).</p>
+<h4>Notation</h4>
+<div class="tw"><table><tbody><tr><th style="width:18%">Symbol</th><th>Meaning</th></tr>
+<tr><td>H</td><td>embedded hash function (e.g. SHA-512)</td></tr>
+<tr><td>IV</td><td>initial value input to the hash function</td></tr>
+<tr><td>M</td><td>message input to HMAC (including the padding the hash needs)</td></tr>
+<tr><td>Y<sub>i</sub>, L</td><td>i-th block of M (0 ≤ i ≤ L − 1), and the number of blocks</td></tr>
+<tr><td>b</td><td>number of bits in a block (SHA-512: b = 1024; SHA-256: b = 512)</td></tr>
+<tr><td>n</td><td>length of the hash code (SHA-512: 512)</td></tr>
+<tr><td>K</td><td>secret key. If longer than b, it is first hashed to n bits. Recommended length ≥ n.</td></tr>
+<tr><td>K<sup>+</sup></td><td>K with zeros appended so the result is exactly b bits</td></tr>
+<tr><td>ipad</td><td>byte 00110110 (0x36) repeated b/8 times</td></tr>
+<tr><td>opad</td><td>byte 01011100 (0x5C) repeated b/8 times</td></tr></tbody></table></div>
+$$\mathrm{HMAC}(K,M)=H\big[(K^{+}\oplus \mathrm{opad})\;\Vert\;H[(K^{+}\oplus \mathrm{ipad})\;\Vert\; M]\big]$$
+{{fig:fig-hmac}}
+<h4>Algorithm, step by step</h4>
+<ol><li>Append zeros to the end of K to make a <b>b-bit K<sup>+</sup></b> (if K is longer than b, hash it first).</li>
+<li><b>XOR K<sup>+</sup> with ipad</b> to get the b-bit block <b>S<sub>i</sub></b>.</li>
+<li><b>Append M</b> to S<sub>i</sub>.</li>
+<li><b>Apply H</b> to the stream of step 3 (inner hash, n bits).</li>
+<li><b>XOR K<sup>+</sup> with opad</b> to get the b-bit block <b>S<sub>o</sub></b>.</li>
+<li><b>Append the hash result</b> of step 4 to S<sub>o</sub> (padded with zeros to a full block by the hash's own padding).</li>
+<li><b>Apply H</b> to the stream of step 6; the output is <b>HMAC(K, M)</b>.</li></ol>
+<ul><li><b>Efficiency.</b> HMAC costs only about three extra compression-function runs compared with hashing M alone (one for S<sub>i</sub>, one for S<sub>o</sub>, one for the padded inner hash). The hash states after processing S<sub>i</sub> and S<sub>o</sub> can be precomputed once per key, so for long messages the overhead is negligible.</li>
+<li><b>Security.</b> The strength of HMAC is related to the strength of the embedded hash. Breaking HMAC needs either brute force on the key (about 2<sup>n</sup> tries) or a birthday attack on the hash, which needs the attacker to see about 2<sup>n/2</sup> blocks created with the same key, which is not practical online.</li>
+<li><b>Replaceability.</b> To swap SHA-1 for SHA-512, just remove the old module and insert the new one; K<sup>+</sup>, ipad and opad only change in length (b).</li></ul>
+<div class="box ex"><span class="tag">Banking application</span><p>When you register for net banking, the app and the bank server share a secret key K. For a payment the app builds M = "PAY 5000 TO ACC 1234 | TXN 8841 | 19-DEC-2026 14:05", computes <b>HMAC(K, M)</b> and sends both. The bank recomputes the HMAC. <b>Integrity:</b> if an attacker changes 5000 to 50000, the recomputed value differs, so the request is rejected. <b>Authenticity:</b> only a holder of K can produce a matching HMAC. <b>Replay:</b> the transaction id and timestamp inside M stop an old valid request being resent. K itself never travels. A worked mini example is in N5.</p></div>
+<div class="box warn"><span class="tag">Note on padding K</span><p>RFC 2104 and every software library append the zeros to the <b>end</b> of K. Stallings' text says "padded with zeros on the left". The final value is computed as in the RFC (and Python's <code>hmac</code>), which is what N5 shows. Write "padded with zeros to b bits" and you are safe either way.</p></div>
+<div class="box tip"><span class="tag">Exam tip (Q6b, 12 marks)</span><p>Parts: why a hash-based MAC (1) · objectives (2 to 3) · notation (1) · formula (1) · 7 steps (3) · diagram (2) · banking application and efficiency or security (2). Draw the figure above with ipad, opad, S<sub>i</sub>, S<sub>o</sub>, IV and "pad".</p></div>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Inner = <b>i</b>pad, <b>i</b>n the middle of the sandwich; <b>o</b>pad wraps the <b>o</b>utside." 0x36 then 0x5C: "36 is inside, 5C is outside, C for the Cover."<br>✅ <b>Clean shortcut:</b> hash twice, each time with the key XORed with a different constant, message only in the inner hash.</p></div>
+
+<h3 id="t10">3.10 MACs based on block ciphers: DAA and CMAC</h3>
+<p><span class="src s-notes">Slides U3 30–32</span> <span class="src s-sb">Stallings §12.4, §12.5</span></p>
+<div class="box def"><span class="tag">Data Authentication Algorithm (DAA)</span><p>The DAA uses <b>DES in CBC mode with initial vector zero</b>. The data (padded with zeros to a multiple of 64 bits) is D<sub>1</sub>, …, D<sub>N</sub>; O<sub>1</sub> = E(K, D<sub>1</sub>), O<sub>2</sub> = E(K, D<sub>2</sub> ⊕ O<sub>1</sub>), …, O<sub>N</sub> = E(K, D<sub>N</sub> ⊕ O<sub>N−1</sub>). The <b>data authentication code (DAC)</b> is either the whole block O<sub>N</sub> or its leftmost M bits, with 16 ≤ M ≤ 64.</p></div>
+<p>DAA was widely adopted in government and industry. It is secure under a reasonable set of criteria <b>only when messages are of one fixed length</b> of mn bits (n = cipher block size, m a fixed positive integer); with variable-length messages an attacker can forge. <b>CMAC</b> removes this restriction.</p>
+<div class="box def"><span class="tag">Cipher-based MAC (CMAC)</span><p>CMAC (NIST SP 800-38B) is a MAC built from a block cipher (AES or triple DES) that is secure for messages of <b>any length</b>. It chains the blocks in CBC fashion, but the <b>last block is XORed with a subkey</b> (K1 or K2) before the final encryption.</p></div>
+<h4>Process of calculating CMAC</h4>
+<p>Let the message be M<sub>1</sub>, M<sub>2</sub>, …, M<sub>n</sub> in blocks of b bits (b = 128 for AES), K the key, and T<sub>len</sub> the length of the tag.</p>
+<ol><li><b>Generate the subkeys.</b> L = E(K, 0<sup>b</sup>). K<sub>1</sub> = L·x (shift L left by 1 bit; if the old MSB of L was 1, also XOR with the constant R<sub>b</sub>). K<sub>2</sub> = K<sub>1</sub>·x (same rule applied to K<sub>1</sub>). R<sub>b</sub> = 0<sup>120</sup>10000111 (hex 87) for b = 128; 0<sup>59</sup>11011 (hex 1B) for b = 64.</li>
+<li><b>First n − 1 blocks:</b> C<sub>1</sub> = E(K, M<sub>1</sub>), C<sub>i</sub> = E(K, [M<sub>i</sub> ⊕ C<sub>i−1</sub>]) for i = 2 … n − 1 (the initial vector is all zeros).</li>
+<li><b>Last block, complete</b> (message length is a multiple of b): C<sub>n</sub> = E(K, [M<sub>n</sub> ⊕ C<sub>n−1</sub> ⊕ <b>K<sub>1</sub></b>]).</li>
+<li><b>Last block, incomplete:</b> pad it with a 1 bit followed by 0 bits (10…0) to b bits, then C<sub>n</sub> = E(K, [(M<sub>n</sub> ‖ 10…0) ⊕ C<sub>n−1</sub> ⊕ <b>K<sub>2</sub></b>]).</li>
+<li><b>Tag:</b> T = MSB<sub>Tlen</sub>(C<sub>n</sub>): the leftmost T<sub>len</sub> bits of C<sub>n</sub>. The receiver recomputes T and compares.</li></ol>
+{{fig:fig-cmac}}
+<div class="box why"><span class="tag">Why two subkeys</span><p>K1 and K2 let the receiver tell a complete final block from a padded one, so a message and the same message with padding bytes appended give different tags. This is what makes CMAC safe for variable-length messages. Worked subkey derivation: N6.</p></div>
+
+<h3 id="t11">3.11 Digital signatures</h3>
+<p><span class="src s-notes">Slides U3 33–38</span> <span class="src s-sb">Stallings §13.1</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A <b>digital signature</b> is an authentication mechanism that lets the creator of a message attach a code that acts as a signature. Typically the hash of the message is taken and encrypted with the creator's private key. The signature guarantees the <b>source and integrity</b> of the message. See the model in Section 3.4.</p></div>
+<h4 id="t11a">Properties of a digital signature</h4>
+<ol><li>It must <b>verify the author and the date and time</b> of the signature.</li>
+<li>It must <b>authenticate the contents</b> at the time of the signature.</li>
+<li>It must be <b>verifiable by third parties</b>, to resolve disputes.</li></ol>
+<p>So the signature has authentication <i>and</i> non-repudiation functions. It does not itself provide confidentiality.</p>
+<h4 id="t11b">Attacks and forgeries</h4>
+<p>Let A be the user whose signature is attacked and C the attacker. Attacks are listed in order of increasing power of the attacker:</p>
+<div class="tw"><table><tbody><tr><th>Attack</th><th>What C has</th></tr>
+<tr><td><b>Key-only attack</b></td><td>C knows only A's public key.</td></tr>
+<tr><td><b>Known message attack</b></td><td>C is given a set of messages and their signatures.</td></tr>
+<tr><td><b>Generic chosen message attack</b></td><td>C chooses a list of messages <i>before</i> attacking A's scheme, independent of A's public key.</td></tr>
+<tr><td><b>Directed chosen message attack</b></td><td>Like generic, but the list is chosen <i>after</i> C knows A's public key and before any signature is seen.</td></tr>
+<tr><td><b>Adaptive chosen message attack</b></td><td>C uses A as an "oracle": C may ask for signatures of messages that depend on earlier message–signature pairs.</td></tr></tbody></table></div>
+<p>Success is measured by the kind of forgery (in decreasing severity):</p>
+<div class="tw"><table><tbody><tr><th>Forgery</th><th>Meaning</th></tr>
+<tr><td><b>Total break</b></td><td>C determines A's <b>private key</b>.</td></tr>
+<tr><td><b>Universal forgery</b></td><td>C finds an efficient signing algorithm equivalent to A's, so can sign <b>any</b> message.</td></tr>
+<tr><td><b>Selective forgery</b></td><td>C forges a signature for a <b>particular message chosen by C</b>.</td></tr>
+<tr><td><b>Existential forgery</b></td><td>C forges a signature for <b>at least one</b> message, but has no control over which. May be only a minor nuisance to A.</td></tr></tbody></table></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>Remember "<b>K G G D A</b>" for attacks (key-only, known, generic, directed, adaptive) and "<b>T U S E</b>" for forgeries (total, universal, selective, existential). A scheme should resist existential forgery under an adaptive chosen message attack.</p></div>
+<h4 id="t11c">Requirements of a digital signature</h4>
+<ol><li>The signature must be a <b>bit pattern that depends on the message</b> being signed.</li>
+<li>It must use <b>information unique to the sender</b> to prevent both forgery and denial.</li>
+<li>It must be <b>relatively easy to produce</b>.</li>
+<li>It must be <b>relatively easy to recognise and verify</b>.</li>
+<li>It must be <b>computationally infeasible to forge</b>, either by constructing a new message for an existing signature or a fraudulent signature for a given message.</li>
+<li>It must be <b>practical to retain a copy</b> of the signature in storage.</li></ol>
+<h4 id="t11d">Direct digital signature <span class="src s-sb">Stallings §13.1</span></h4>
+<div class="box def"><span class="tag">Definition</span><p>A <b>direct digital signature</b> involves <b>only the communicating parties</b> (source and destination). It is assumed that the destination knows the source's public key. The signature can be made by encrypting the whole message, or just its hash code, with the sender's private key.</p></div>
+<ul><li><b>Confidentiality</b> can be added by encrypting message plus signature with the receiver's public key or a shared secret key. The <b>signature must be done first</b>, then the outer encryption, so that a third party can later check the signature on the plaintext in a dispute.</li>
+<li><b>Weakness 1:</b> validity depends on the security of the sender's private key. A sender who wants to deny a message can claim the key was lost or stolen and the signature was forged.</li>
+<li><b>Weakness 2:</b> a private key could really be stolen at time T and used to sign a message with an earlier time stamp.</li>
+<li><b>Remedies:</b> include a timestamp in every signed message and require prompt reporting of compromised keys to a central authority. A trusted third party (arbitrated digital signature) removes the problem <span class="src s-extra">Extra</span>.</li></ul>
+<div class="tw"><table><tbody><tr><th>Direct</th><th>Arbitrated <span class="src s-extra">Extra</span></th></tr>
+<tr><td>Only sender and receiver</td><td>A trusted arbiter checks every signed message and re-dates it</td></tr>
+<tr><td>Depends on sender's key secrecy</td><td>Depends on trust in the arbiter</td></tr>
+<tr><td>Simple, no third party</td><td>Arbiter can be a bottleneck</td></tr></tbody></table></div>
+
+<h3 id="t12">3.12 ElGamal digital signature</h3>
+<p><span class="src s-notes">Slides U3 39–40</span> <span class="src s-sb">Stallings §13.3</span></p>
+<div class="box def"><span class="tag">Idea</span><p>The ElGamal signature scheme uses the same field as Diffie–Hellman. Its security rests on the difficulty of the <b>discrete logarithm</b> problem: given α, q and α<sup>x</sup> mod q, finding x is infeasible when q is large.</p></div>
+<h4>Algorithm</h4>
+<p><b>Global public elements:</b> a prime q and a primitive root α of q.</p>
+<p><b>Key generation (user A).</b> Choose private key X<sub>A</sub> with 1 &lt; X<sub>A</sub> &lt; q − 1. Compute public key <b>Y<sub>A</sub> = α<sup>X<sub>A</sub></sup> mod q</b>.</p>
+<p><b>Signing.</b> Let m = H(M) be the hash (0 ≤ m ≤ q − 1). Choose a random integer k with 1 ≤ k ≤ q − 1 and <b>gcd(k, q − 1) = 1</b>. Compute</p>
+$$S_1=\alpha^{k}\bmod q,\qquad S_2=k^{-1}\,(m-X_A S_1)\bmod (q-1)$$
+<p>where k<sup>−1</sup> is the inverse of k modulo q − 1. The signature is the pair <b>(S<sub>1</sub>, S<sub>2</sub>)</b>.</p>
+<p><b>Verification (anyone with Y<sub>A</sub>).</b></p>
+$$V_1=\alpha^{m}\bmod q,\qquad V_2=(Y_A)^{S_1}(S_1)^{S_2}\bmod q;\quad\text{valid if }V_1=V_2$$
+{{fig:fig-elgamal}}
+<div class="box why"><span class="tag">Why it works</span><p>Since S<sub>2</sub> = k<sup>−1</sup>(m − X<sub>A</sub>S<sub>1</sub>) mod (q − 1), we get k·S<sub>2</sub> ≡ m − X<sub>A</sub>S<sub>1</sub>, so m ≡ X<sub>A</sub>S<sub>1</sub> + kS<sub>2</sub> (mod q − 1). Then α<sup>m</sup> = α<sup>X<sub>A</sub>S<sub>1</sub></sup> · α<sup>kS<sub>2</sub></sup> = (Y<sub>A</sub>)<sup>S<sub>1</sub></sup> (S<sub>1</sub>)<sup>S<sub>2</sub></sup> mod q. Exponents are reduced mod q − 1 because α<sup>q−1</sup> ≡ 1 (Fermat).</p></div>
+<div class="box warn"><span class="tag">Rules for k</span><p>k must be <b>coprime to q − 1</b> (otherwise k<sup>−1</sup> does not exist) and must be <b>fresh for every message</b>; reusing k lets an attacker solve for X<sub>A</sub> <span class="src s-extra">Extra</span>. For q = 467 the number q − 1 = 466 = 2 × 233, so any odd k except 233 is fine; k = 101 is coprime (N1).</p></div>
+<div class="tw"><table><tbody><tr><th>Advantages <span class="src s-notes">Slides U3 40</span></th><th>Limitations</th></tr>
+<tr><td><b>Ease of implementation</b> compared with other signature schemes</td><td><b>Computationally intensive</b>: needs much processing power</td></tr>
+<tr><td><b>Security</b> against forgery, tampering and impersonation</td><td><b>Large key sizes</b> are needed, which hurt performance</td></tr>
+<tr><td><b>Key security</b>: the private key is never transmitted or shared</td><td>Vulnerable to <b>key compromise</b> and <b>side-channel</b> attacks; the signature is twice the size of q</td></tr></tbody></table></div>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "S1 is α to the k, S2 is the 'k-inverse special'; verify by making both sides equal to α-to-the-m."<br>✅ <b>Clean shortcut:</b> work mod q for powers, mod q − 1 for exponents and k<sup>−1</sup>.</p></div>

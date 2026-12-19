@@ -1,0 +1,126 @@
+<h2 class="sec" id="partC">Part C · Numericals (6-step method, all values Python-checked)</h2>
+<div class="box flag"><span class="tag">Read this first</span><p>The Jan 2026 paper asked <b>no numerical</b> in Unit 4. These eight cards are size and counting exercises I wrote in the paper's style, so that you can reason about record lengths, padding, hash iterations and key splits. All values are recomputed by <code>cns/tools/u4_calc.py</code>. If a question gives different numbers, change them in the same steps.</p></div>
+
+<div class="grp-h"><h3 id="nc1">C1 · SSL record and MAC</h3></div>
+<div class="card" id="N1"><h3><span class="pill">N1</span> SSL record processing of a 40 000-byte message</h3><p><span class="src s-extra">Extra</span></p>
+<div class="q"><span class="meta">Practice (exam-style, not from a paper) · 8 marks</span><span class="wording">"An application sends a 40 000-byte message over SSL. No compression is used, the MAC is SHA-1 based (20 bytes) and the cipher is AES in CBC mode (16-byte blocks). Find the number of SSL records, the encrypted length of each, and the total bytes sent."</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b>Message $= 40\,000$ bytes. Maximum fragment $2^{14} = 16\,384$ bytes. MAC $m = 20$ bytes. Block size $b = 16$. Record header $= 5$ bytes. No compression, so fragment length $d$ is unchanged.</div>
+<div class="step"><b class="h">Step 2 · Find</b>The number of fragments (records), the encrypted length $E$ and padding of each, the record sizes and the total bytes on the wire.</div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b>Fragments $n = \lceil \text{message} / 2^{14} \rceil$. For each fragment: $E = b\lceil (d + m + 1)/b \rceil$, $\text{pad} = E - d - m - 1$, $\text{record} = 5 + E$ (<a href="#F2">F2</a>). The "+1" is the one-byte padding length.</div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b>$n = \lceil 40000/16384 \rceil = \lceil 2.44 \rceil = 3$. Fragments: $16384$, $16384$ and $40000 - 2 \times 16384 = 7232$ bytes.</div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b>
+<div class="tw"><table><tbody><tr><th>Fragment</th><th>$d$</th><th>$d + m$</th><th>$d + m + 1$</th><th>$E$ (next multiple of 16)</th><th>Padding bytes (+1 length byte)</th><th>Record = $5 + E$</th></tr>
+<tr><td>1</td><td>16384</td><td>16404</td><td>16405</td><td>16416</td><td>11 (+1 = 12)</td><td>16421</td></tr>
+<tr><td>2</td><td>16384</td><td>16404</td><td>16405</td><td>16416</td><td>11 (+1 = 12)</td><td>16421</td></tr>
+<tr><td>3</td><td>7232</td><td>7252</td><td>7253</td><td>7264</td><td>11 (+1 = 12)</td><td>7269</td></tr></tbody></table></div>
+<p>Check: $16405 / 16 = 1025.3$, so $E = 1026 \times 16 = 16416$. $7253/16 = 453.3$, so $E = 454 \times 16 = 7264$. Total encrypted $= 16416 + 16416 + 7264 = 40096$. Total sent $= 16421 + 16421 + 7269 = 40111$.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore the message needs 3 SSL records (16 421, 16 421 and 7 269 bytes), 40 111 bytes in total: an overhead of 111 bytes (37 per record: 5 header + 20 MAC + 12 padding and length), about 0.28 %.</div></div>
+</div><p class="small">Marks split: formula and fragment count (2) · substitution (2) · working table (3) · final (1).</p></div>
+
+<div class="card" id="N2"><h3><span class="pill">N2</span> Block-cipher padding vs stream cipher</h3><p><span class="src s-extra">Extra</span></p>
+<div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">"A 100-byte HTTP request is sent in one SSL record using MD5 as the MAC. Find the record length if the cipher is (a) 3DES in CBC mode (8-byte blocks) and (b) RC4 (a stream cipher)."</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b>$d = 100$ bytes, MD5 MAC $m = 16$ bytes, header 5 bytes. (a) block size $b = 8$. (b) stream cipher.</div>
+<div class="step"><b class="h">Step 2 · Find</b>Record length in each case, and the padding.</div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b>Block cipher: $E = b\lceil (d+m+1)/b \rceil$. Stream cipher: $E = d + m$ (no padding). Record $= 5 + E$ (<a href="#F2">F2</a>).</div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b>(a) $d + m + 1 = 100 + 16 + 1 = 117$. (b) $d + m = 116$.</div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b><p>(a) $117 / 8 = 14.6$, so round up to $15 \times 8 = 120$. $E = 120$. Padding total $= 120 - 116 = 4$ bytes: 3 padding bytes plus the length byte (value 3). Record $= 5 + 120 = 125$.</p><p>(b) $E = 116$, no padding. Record $= 5 + 116 = 121$.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore the record is 125 bytes with 3DES-CBC (3 padding bytes + 1 length byte) and 121 bytes with RC4. The block cipher costs 4 extra bytes.</div></div>
+</div><p class="small">Marks split: formulas (1) · substitution (2) · working (2) · final (1).</p></div>
+
+<div class="card" id="N3"><h3><span class="pill">N3</span> SSL MAC computation layout</h3><p><span class="src s-extra">Extra</span></p>
+<div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">"Using the SSL MAC formula, state the exact input length of the inner and outer hash when SHA-1 is the MAC algorithm (20-byte secret) and the fragment is 100 bytes. Repeat for MD5 (16-byte secret)."</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b>Fragment 100 bytes. SHA-1: secret 20 bytes, output 20 bytes, pad length 40. MD5: secret 16, output 16, pad length 48. Sequence number 8 bytes, type 1 byte, length 2 bytes.</div>
+<div class="step"><b class="h">Step 2 · Find</b>Input length of the inner hash, the outer hash, and the MAC size.</div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b>$$MAC = H(K \Vert pad\_2 \Vert H(K \Vert pad\_1 \Vert seq \Vert type \Vert length \Vert fragment))$$ (<a href="#F1">F1</a>). Inner input $= |K| + |pad| + 8 + 1 + 2 + |fragment|$. Outer input $= |K| + |pad| + |H\text{ output}|$.</div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b>SHA-1: inner $= 20 + 40 + 8 + 1 + 2 + 100$; outer $= 20 + 40 + 20$. MD5: inner $= 16 + 48 + 8 + 1 + 2 + 100$; outer $= 16 + 48 + 16$.</div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b>
+<div class="tw"><table><tbody><tr><th></th><th>SHA-1 MAC</th><th>MD5 MAC</th></tr>
+<tr><td>Inner hash input</td><td>171 bytes</td><td>175 bytes</td></tr><tr><td>Inner hash output</td><td>20 bytes</td><td>16 bytes</td></tr>
+<tr><td>Outer hash input</td><td>20 + 40 + 20 = 80 bytes</td><td>16 + 48 + 16 = 80 bytes</td></tr><tr><td>MAC (outer output)</td><td>20 bytes</td><td>16 bytes</td></tr></tbody></table></div>
+<p>For SHA-1 (64-byte blocks, 9 bytes of hash padding minimum), the inner input needs $\lceil (171 + 9)/64 \rceil = 3$ blocks and the outer $\lceil (80 + 9)/64 \rceil = 2$ blocks.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore with SHA-1 the inner hash reads 171 bytes and the outer 80 bytes, giving a 20-byte MAC; with MD5 the inner hash reads 175 bytes and the outer 80 bytes, giving a 16-byte MAC.</div></div>
+</div><p class="small">Marks split: formula (1) · substitution (2) · working (2) · final (1).</p></div>
+
+<div class="grp-h"><h3 id="nc2">C2 · TLS key material</h3></div>
+<div class="card" id="N4"><h3><span class="pill">N4</span> TLS key block size and P_hash iterations</h3><p><span class="src s-extra">Extra</span></p>
+<div class="q"><span class="meta">Practice (exam-style, not from a paper) · 8 marks</span><span class="wording">"A TLS connection uses AES-128 in CBC mode with HMAC-SHA-1. Find the size of the key block (MAC secrets, keys and IVs) and the number of P_hash iterations needed to produce it with P_MD5, P_SHA-1 and P_SHA-256. Show how the key block is split."</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b>MAC key (SHA-1) 20 bytes, AES-128 key 16 bytes, IV 16 bytes (the 6-value list of the slides). Hash sizes: MD5 16, SHA-1 20, SHA-256 32 bytes.</div>
+<div class="step"><b class="h">Step 2 · Find</b>Key block length $L$, iterations $n$ for each hash, and the split.</div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b>Key block $= 2(\text{MAC}) + 2(\text{key}) + 2(\text{IV})$ in the order client MAC, server MAC, client key, server key, client IV, server IV (<a href="#F6">F6</a>). Iterations $n = \lceil L / h \rceil$ (<a href="#F4">F4</a>).</div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b>$L = 2(20) + 2(16) + 2(16) = 40 + 32 + 32 = 104$ bytes.</div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b>
+<div class="tw"><table><tbody><tr><th>Hash</th><th>$h$</th><th>$n = \lceil 104/h \rceil$</th><th>Bytes produced</th><th>Discarded</th><th>HMAC runs ($2n$)</th></tr>
+<tr><td>P_MD5</td><td>16</td><td>7</td><td>112</td><td>8</td><td>14</td></tr><tr><td>P_SHA-1</td><td>20</td><td>6</td><td>120</td><td>16</td><td>12</td></tr><tr><td>P_SHA-256</td><td>32</td><td>4</td><td>128</td><td>24</td><td>8</td></tr></tbody></table></div>
+<p>Split of the 104 bytes: client write MAC secret bytes 0 to 19; server write MAC secret 20 to 39; client write key 40 to 55; server write key 56 to 71; client write IV 72 to 87; server write IV 88 to 103. TLS 1.0/1.1 PRF runs both P_MD5 (7 iterations) and P_SHA-1 (6 iterations) on the secret halves and XORs the first 104 bytes. In TLS 1.1 and later the CBC IVs are sent explicitly in each record, so the key block is only $40 + 32 = 72$ bytes: 5 iterations of P_MD5, 4 of P_SHA-1 or 3 of P_SHA-256 <span class="src s-extra">Extra</span>.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore the key block is 104 bytes. It needs 7 iterations of P_MD5, 6 of P_SHA-1 or 4 of P_SHA-256 (8 HMAC runs, 24 bytes discarded). The book's example: 80 bytes needs 3 iterations of P_SHA-256 (96 bytes, 16 discarded) and 5 of P_MD5.</div></div>
+</div><p class="small">Marks split: key block size (2) · formula (1) · iteration table (3) · split and final (2).</p></div>
+
+<div class="grp-h"><h3 id="nc3">C3 · SSH packets and keys</h3></div>
+<div class="card" id="N5"><h3><span class="pill">N5</span> SSH packet length and padding</h3><p><span class="src s-extra">Extra</span></p>
+<div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">"An SSH transport packet carries a 45-byte payload. The negotiated cipher is AES-128-CBC and the MAC is HMAC-SHA1 (20 bytes). Find the padding, the packet_length field and the total bytes sent. Repeat for a 43-byte payload and for a 100-byte payload with a stream cipher."</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b>(a) $P = 45$, block 16, MAC 20. (b) $P = 43$, block 16, MAC 20. (c) $P = 100$, stream cipher (use 8), MAC 20.</div>
+<div class="step"><b class="h">Step 2 · Find</b>Padding length, packet_length field, encrypted part and total sent.</div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b>$4 + 1 + P + pad \equiv 0 \pmod{c}$, $c = \max(8, \text{block})$, $pad \ge 4$. $\text{packet\_length} = 1 + P + pad$. Total sent $= 4 + \text{packet\_length} + \text{MAC}$ (<a href="#F7">F7</a>).</div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b>(a) $4 + 1 + 45 = 50$. (b) $4 + 1 + 43 = 48$. (c) $4 + 1 + 100 = 105$.</div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b>
+<div class="tw"><table><tbody><tr><th>Case</th><th>Base</th><th>Next multiple of $c$</th><th>pad</th><th>packet_length</th><th>Encrypted part</th><th>Sent (+ MAC)</th></tr>
+<tr><td>(a) AES, $P = 45$</td><td>50</td><td>64 (multiple of 16; $64 - 50 = 14 \ge 4$)</td><td>14</td><td>$1 + 45 + 14 = 60$</td><td>64</td><td>$64 + 20 = 84$</td></tr>
+<tr><td>(b) AES, $P = 43$</td><td>48</td><td>48 gives pad 0, which is below 4, so use 64</td><td>16</td><td>$1 + 43 + 16 = 60$</td><td>64</td><td>84</td></tr>
+<tr><td>(c) stream, $P = 100$</td><td>105</td><td>112 (multiple of 8; $112 - 105 = 7 \ge 4$)</td><td>7</td><td>$1 + 100 + 7 = 108$</td><td>112</td><td>$112 + 20 = 132$</td></tr></tbody></table></div></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore (a) padding 14, packet_length 60, 84 bytes sent; (b) padding 16 (the 4-byte minimum forces an extra block), packet_length 60, 84 bytes sent; (c) padding 7, packet_length 108, 132 bytes sent.</div></div>
+</div><p class="small">Marks split: formula (1) · substitution (2) · working (2) · final (1). Note: if the question uses only the textbook rule (multiple of block size, no 4-byte minimum), case (b) gives padding 0.</p></div>
+
+<div class="card" id="N6"><h3><span class="pill">N6</span> SSH key generation: how many hash calls and bytes</h3><p><span class="src s-extra">Extra</span></p>
+<div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">"After SSH key exchange the cipher is AES-128-CBC, the MAC is HMAC-SHA1 (20-byte key) and HASH is SHA-1. List the six derived values with their lengths, the hash calls needed and the total key material. Repeat for AES-256."</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b>HASH = SHA-1 (20-byte output). AES block (IV) 16 bytes. AES-128 key 16 bytes, AES-256 key 32 bytes. Integrity key 20 bytes.</div>
+<div class="step"><b class="h">Step 2 · Find</b>Length of each of the six values A to F, the number of SHA-1 calls, the total key material.</div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b>$\text{Key}_X = HASH(K \Vert H \Vert X \Vert session\_id)$ for $X = A \ldots F$ (<a href="#F8">F8</a>). If a value is longer than 20 bytes, extend: $K_2 = HASH(K \Vert H \Vert K_1)$ and join $K_1 \Vert K_2$, then truncate (<span class="src s-extra">Extra</span> RFC 4253). Calls for a value $= \lceil \text{bytes} / 20 \rceil$.</div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b>AES-128: A and B (IVs) 16 each, C and D (keys) 16 each, E and F (integrity) 20 each. AES-256: keys C and D are 32 bytes.</div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b>
+<div class="tw"><table><tbody><tr><th>Value</th><th>AES-128 bytes</th><th>calls</th><th>AES-256 bytes</th><th>calls</th></tr>
+<tr><td>A IV c→s</td><td>16</td><td>1</td><td>16</td><td>1</td></tr><tr><td>B IV s→c</td><td>16</td><td>1</td><td>16</td><td>1</td></tr>
+<tr><td>C key c→s</td><td>16</td><td>1</td><td>32</td><td>$\lceil 32/20 \rceil = 2$</td></tr><tr><td>D key s→c</td><td>16</td><td>1</td><td>32</td><td>2</td></tr>
+<tr><td>E integrity c→s</td><td>20</td><td>1</td><td>20</td><td>1</td></tr><tr><td>F integrity s→c</td><td>20</td><td>1</td><td>20</td><td>1</td></tr>
+<tr><td><b>Total</b></td><td><b>$2(16 + 16 + 20) = 104$</b></td><td><b>6</b> (120 bytes made, 16 cut)</td><td><b>$2(16 + 32 + 20) = 136$</b></td><td><b>8</b> (160 bytes made)</td></tr></tbody></table></div></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore AES-128 + HMAC-SHA1 needs 6 SHA-1 calls and uses 104 bytes of key material; AES-256 + HMAC-SHA1 needs 8 calls (the two 32-byte keys need 2 each) and uses 136 bytes.</div></div>
+</div><p class="small">Marks split: formula (1) · substitution (2) · working table (2) · final (1).</p></div>
+
+<div class="grp-h"><h3 id="nc4">C4 · 802.11i keys and the 4-way handshake</h3></div>
+<div class="card" id="N7"><h3><span class="pill">N7</span> PTK size, split and PRF runs for CCMP and TKIP</h3><p><span class="src s-extra">Extra</span></p>
+<div class="q"><span class="meta">Practice (exam-style, not from a paper) · 8 marks</span><span class="wording">"For IEEE 802.11i, find the size of the PTK, the number of HMAC-SHA-1 runs of the PRF and the split into KCK, KEK and TK for (a) CCMP and (b) TKIP. Also find the runs needed for a 256-bit GTK."</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b>PRF built on HMAC-SHA-1: each run gives 160 bits. KCK 128 bits and KEK 128 bits. TK 128 bits for CCMP (AES key); TK 256 bits for TKIP (two 64-bit MIC keys + a 128-bit RC4 key). GTK length 256 bits.</div>
+<div class="step"><b class="h">Step 2 · Find</b>PTK length $Len$, runs $\lceil Len/160 \rceil$, bits discarded, split.</div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b>$PTK = PRF(PMK, \text{"Pairwise key expansion"}, B, Len)$ with $Len = KCK + KEK + TK$; runs $= \lceil Len/160 \rceil$ with counter $i = 0 \ldots \text{runs} - 1$ (<a href="#F9">F9</a>, <a href="#F10">F10</a>).</div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b>CCMP: $Len = 128 + 128 + 128 = 384$. TKIP: $Len = 128 + 128 + 256 = 512$. GTK: $Len = 256$.</div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b>
+<div class="tw"><table><tbody><tr><th></th><th>$Len$ (bits / bytes)</th><th>runs $\lceil Len/160 \rceil$</th><th>Bits made</th><th>Discarded</th><th>Split (byte positions)</th></tr>
+<tr><td>CCMP PTK</td><td>384 / 48</td><td>$\lceil 2.4 \rceil = 3$ ($i = 0, 1, 2$)</td><td>480</td><td>96</td><td>KCK 0–15, KEK 16–31, TK 32–47</td></tr>
+<tr><td>TKIP PTK</td><td>512 / 64</td><td>$\lceil 3.2 \rceil = 4$ ($i = 0..3$)</td><td>640</td><td>128</td><td>KCK 0–15, KEK 16–31, TK 32–63 (128 RC4 + 64 + 64 MIC)</td></tr>
+<tr><td>GTK</td><td>256 / 32</td><td>$\lceil 1.6 \rceil = 2$</td><td>320</td><td>64</td><td>one 256-bit key</td></tr></tbody></table></div>
+<p>The input $B$ is $6 + 6 + 32 + 32 = 76$ bytes (two MAC addresses and two 32-byte nonces). Each HMAC run reads $22 + 1 + 76 + 1 = 100$ bytes: label "Pairwise key expansion" (22 bytes), the zero byte, $B$, and the counter byte.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore the CCMP PTK is 384 bits (3 runs: KCK 128 + KEK 128 + TK 128), the TKIP PTK is 512 bits (4 runs: KCK 128 + KEK 128 + TK 256) and a 256-bit GTK needs 2 runs.</div></div>
+</div><p class="small">Marks split: formula (1) · substitution (2) · working table (3) · final (2).</p></div>
+
+<div class="card" id="N8"><h3><span class="pill">N8</span> Four-way handshake trace with a worked PTK</h3><p><span class="src s-extra">Extra</span></p>
+<div class="q"><span class="meta">Practice (exam-style, not from a paper) · 8 marks</span><span class="wording">"Trace the 802.11i four-way handshake between an AP (MAC 00:aa:bb:cc:dd:01) and a STA (MAC 00:11:22:33:44:55). Show what each message carries, how the PTK input string is ordered and how the PTK splits for CCMP. (Use illustrative values.)"</span></div>
+<div class="steps">
+<div class="step"><b class="h">Step 1 · Given</b>AA (AP) $= $ 00:aa:bb:cc:dd:01; SPA (STA) $= $ 00:11:22:33:44:55. Illustrative PMK = bytes 00 01 02 … 1f (32 bytes). ANonce = 32 bytes a0 a1 … af repeated twice; SNonce = 32 bytes 10 11 … 1f repeated twice. CCMP cipher suite. Both sides already hold the PMK (from EAP or PSK).</div>
+<div class="step"><b class="h">Step 2 · Find</b>The four messages with their contents, the ordered input string $B$ and the PTK parts.</div>
+<div class="step"><b class="h">Step 3 · Formula / rule selection</b>$PTK = PRF(PMK, \text{"Pairwise key expansion"}, \min(AA,SPA) \Vert \max(AA,SPA) \Vert \min(ANonce,SNonce) \Vert \max(ANonce,SNonce), 384)$ (<a href="#F10">F10</a>). Comparison is byte by byte (numerically).</div>
+<div class="step"><b class="h">Step 4 · Setup / substitution</b>Addresses: 00:11:… $<$ 00:aa:… so $\min = $ SPA (00:11:22:33:44:55), $\max = $ AA (00:aa:bb:cc:dd:01). Nonces: first byte 0x10 $<$ 0xa0, so $\min = $ SNonce, $\max = $ ANonce. So $B = $ SPA ‖ AA ‖ SNonce ‖ ANonce (76 bytes).</div>
+<div class="step"><b class="h">Step 5 · Step-by-step working</b>
+<div class="tw"><table><tbody><tr><th>Message</th><th>Direction</th><th>Contents</th><th>Who knows what afterwards</th></tr>
+<tr><td>1</td><td>AP → STA</td><td>EAPOL-Key with ANonce (no MIC)</td><td>STA can compute PTK (has PMK, ANonce, its own SNonce, both MACs)</td></tr>
+<tr><td>2</td><td>STA → AP</td><td>SNonce, RSN information element, <b>MIC</b> computed with the KCK</td><td>AP computes the same PTK and checks the MIC: this proves the STA holds the PMK</td></tr>
+<tr><td>3</td><td>AP → STA</td><td>ANonce again, RSN IE (cipher suite), <b>MIC</b>, GTK encrypted with the KEK</td><td>STA checks the MIC and the cipher-suite choice; installs the GTK</td></tr>
+<tr><td>4</td><td>STA → AP</td><td>EAPOL-Key with MIC (acknowledgement)</td><td>Both install the PTK; the controlled port opens for data</td></tr></tbody></table></div>
+<p>Python result (HMAC-SHA-1 PRF, 3 runs, 48 bytes kept; <b>illustrative only, from made-up inputs</b>): KCK $= $ 65c0ff24 9f38d665 839c2a6b caa3f2f5; KEK $= $ b4bb424f 78111702 7f27e586 757486ff; TK $= $ 67a59fda 91af8738 d84992b4 36215ff8. If TKIP were chosen, the 512-bit run gives the same first 48 bytes and a 32-byte TK.</p></div>
+<div class="step"><b class="h">Step 6 · Final answer</b><div class="final">Therefore the PTK input string is SPA ‖ AA ‖ SNonce ‖ ANonce (76 bytes) and the 384-bit CCMP PTK splits into a 128-bit KCK (MIC on messages 2 to 4), a 128-bit KEK (encrypts the GTK in message 3) and a 128-bit TK (protects data). The handshake proves PMK possession, confirms the cipher suite and gives a fresh PTK.</div></div>
+</div><p class="small">Marks split: message table (3) · ordering of $B$ (2) · PTK split (2) · conclusion (1).</p></div>

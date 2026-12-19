@@ -1,0 +1,99 @@
+
+<h2 class="sec" id="partB">Part B · Formula reference (F1–F16)</h2>
+<p>Every formula and rule in Unit 3, with symbols, conditions and a memory hook. The badge shows where it comes from.</p>
+
+<div class="card" id="F1"><h4 style="margin-top:2px"><span class="pill">F1</span> Hash function <span class="src s-notes">Slides U3 2</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$h=H(M)$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$M$</td><td>message of any length</td></tr><tr><td>$H$</td><td>hash function</td></tr><tr><td>$h$</td><td>fixed-length hash value (message digest), $n$ bits</td></tr></tbody></table></div>
+<p><b>When and why:</b> To get a fixed-size fingerprint of any message. <b>Conditions:</b> preimage resistance, second-preimage resistance, collision resistance.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> a blender: easy to make a smoothie, impossible to get the fruit back.<br>✅ <b>Clean shortcut:</b> any size in, fixed size out, one way.</p></div></div>
+
+<div class="card" id="F2"><h4 style="margin-top:2px"><span class="pill">F2</span> Effort to break an n-bit hash <span class="src s-extra">Extra</span> <span class="src s-sb">Stallings §11.1</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\text{preimage / second preimage}\approx 2^{n},\qquad \text{collision}\approx 2^{n/2}$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$n$</td><td>hash length in bits (SHA-512: 512)</td></tr></tbody></table></div>
+<p><b>When and why:</b> To say how strong a hash is: SHA-512 needs about $2^{512}$ for a preimage and $2^{256}$ for a collision. <b>Conditions:</b> brute force, best known generic attacks.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> finding a twin in a crowd is easier than finding your own twin (birthday paradox).<br>✅ <b>Clean shortcut:</b> collision = half the bits.</p></div></div>
+
+<div class="card" id="F3"><h4 style="margin-top:2px"><span class="pill">F3</span> Message authentication code <span class="src s-notes">Slides U3 21</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\mathrm{MAC}=C(K,M)$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$M$</td><td>input message</td></tr><tr><td>$C$</td><td>MAC function</td></tr><tr><td>$K$</td><td>shared secret key</td></tr></tbody></table></div>
+<p><b>When and why:</b> The sender appends it; the receiver recomputes and compares. <b>Conditions:</b> many-to-one, need not be reversible, key is secret.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> a hash wearing a secret-key badge.<br>✅ <b>Clean shortcut:</b> key + message in, tag out.</p></div></div>
+
+<div class="card" id="F4"><h4 style="margin-top:2px"><span class="pill">F4</span> SHA-512 padding and number of blocks <span class="src s-notes">Slides U3 14</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\ell + p\equiv 896 \pmod{1024},\quad 1\le p\le 1024,\qquad N=\frac{\ell+p+128}{1024}$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$\ell$</td><td>message length in bits</td></tr><tr><td>$p$</td><td>padding bits: a 1 followed by $p-1$ zeros</td></tr><tr><td>128</td><td>bits of the appended length field</td></tr><tr><td>$N$</td><td>number of 1024-bit blocks</td></tr></tbody></table></div>
+<p><b>When and why:</b> Compute $p=(896-\ell)\bmod 1024$; if the result is 0, use 1024. <b>Conditions:</b> padding is always added, so $\ell=896$ gives $p=1024$.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "896 plus 128 makes a perfect 1024 lunch box".<br>✅ <b>Clean shortcut:</b> $p=(896-\ell)\bmod 1024$, 0 becomes 1024.</p></div></div>
+
+<div class="card" id="F5"><h4 style="margin-top:2px"><span class="pill">F5</span> SHA-512 chaining <span class="src s-notes">Slides U3 14</span> <span class="src s-sb">Stallings §11.6</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$H_0=IV,\qquad H_i=H_{i-1}+_{64}\mathrm{abcdefgh}_i,\qquad MD=H_N$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$IV$</td><td>eight 64-bit initial values (square roots of first 8 primes)</td></tr><tr><td>$\mathrm{abcdefgh}_i$</td><td>buffer after the 80 rounds on block $i$</td></tr><tr><td>$+_{64}$</td><td>addition mod $2^{64}$, word by word</td></tr><tr><td>$MD$</td><td>512-bit message digest</td></tr></tbody></table></div>
+<p><b>When and why:</b> Joins the blocks and makes F one-way. <b>Conditions:</b> N blocks processed in order.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> add the starting buffer back, or the rounds can be run backwards.<br>✅ <b>Clean shortcut:</b> new H = old H + round output.</p></div></div>
+
+<div class="card" id="F6"><h4 style="margin-top:2px"><span class="pill">F6</span> Ch and Maj <span class="src s-sb">Stallings §11.6</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\mathrm{Ch}(e,f,g)=(e\wedge f)\oplus(\lnot e\wedge g),\qquad \mathrm{Maj}(a,b,c)=(a\wedge b)\oplus(a\wedge c)\oplus(b\wedge c)$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$\wedge,\ \oplus,\ \lnot$</td><td>bitwise AND, XOR, NOT</td></tr></tbody></table></div>
+<p><b>When and why:</b> Non-linear mixing in every round. Ch: bit of $f$ where $e=1$, else bit of $g$. Maj: the majority bit. <b>Conditions:</b> 64-bit words.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> Ch = "e decides who gets the chai (f or g)"; Maj = "democracy: two out of three win".<br>✅ <b>Clean shortcut:</b> Ch selects, Maj votes.</p></div></div>
+
+<div class="card" id="F7"><h4 style="margin-top:2px"><span class="pill">F7</span> Σ and σ functions <span class="src s-sb">Stallings §11.6</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\begin{aligned}\Sigma_0(a)&=\mathrm{ROTR}^{28}(a)\oplus\mathrm{ROTR}^{34}(a)\oplus\mathrm{ROTR}^{39}(a)\\ \Sigma_1(e)&=\mathrm{ROTR}^{14}(e)\oplus\mathrm{ROTR}^{18}(e)\oplus\mathrm{ROTR}^{41}(e)\\ \sigma_0(x)&=\mathrm{ROTR}^{1}(x)\oplus\mathrm{ROTR}^{8}(x)\oplus\mathrm{SHR}^{7}(x)\\ \sigma_1(x)&=\mathrm{ROTR}^{19}(x)\oplus\mathrm{ROTR}^{61}(x)\oplus\mathrm{SHR}^{6}(x)\end{aligned}$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$\mathrm{ROTR}^n$</td><td>circular right rotation by $n$ bits</td></tr><tr><td>$\mathrm{SHR}^n$</td><td>right shift by $n$ bits (zeros enter)</td></tr></tbody></table></div>
+<p><b>When and why:</b> $\Sigma$ is used in the round (on $a$ and $e$); $\sigma$ in the message schedule. Only $\sigma$ uses shifts. <b>Conditions:</b> 64-bit words.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> rotation numbers: Σ0 "28-34-39", Σ1 "14-18-41", σ0 "1-8-7", σ1 "19-61-6" (a phone number from hell).<br>✅ <b>Clean shortcut:</b> capital Σ = round, small σ = schedule (and has a SHR).</p></div></div>
+
+<div class="card" id="F8"><h4 style="margin-top:2px"><span class="pill">F8</span> Message schedule $W_t$ <span class="src s-sb">Stallings §11.6</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$W_t=\begin{cases}M_t^{(i)}&0\le t\le15\\ \sigma_1(W_{t-2})+W_{t-7}+\sigma_0(W_{t-15})+W_{t-16}&16\le t\le79\end{cases}$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$M_t^{(i)}$</td><td>$t$-th 64-bit word of block $i$</td></tr><tr><td>$W_t$</td><td>64-bit word used in round $t$</td></tr></tbody></table></div>
+<p><b>When and why:</b> Expands 16 words into 80 so each round has a different word. <b>Conditions:</b> additions mod $2^{64}$.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> offsets 2, 7, 15, 16: "two seven, fifteen sixteen, a school-bus route".<br>✅ <b>Clean shortcut:</b> first 16 copied, next 64 mixed from earlier ones.</p></div></div>
+
+<div class="card" id="F9"><h4 style="margin-top:2px"><span class="pill">F9</span> SHA-512 round function <span class="src s-sb">Stallings §11.6</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\begin{aligned}T_1&=h+\mathrm{Ch}(e,f,g)+\Sigma_1(e)+W_t+K_t\\ T_2&=\Sigma_0(a)+\mathrm{Maj}(a,b,c)\\ a'&=T_1+T_2,\ \ e'=d+T_1,\ \ b'=a,\ c'=b,\ d'=c,\ f'=e,\ g'=f,\ h'=g\end{aligned}$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$a\ldots h$</td><td>registers before the round; primed = after</td></tr><tr><td>$K_t$</td><td>round constant (cube roots of the first 80 primes)</td></tr></tbody></table></div>
+<p><b>When and why:</b> One round; repeated 80 times per block. <b>Conditions:</b> all additions mod $2^{64}$.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> only a and e get a makeover; the rest just shuffle seats.<br>✅ <b>Clean shortcut:</b> $a'=T_1+T_2$, $e'=d+T_1$.</p></div></div>
+
+<div class="card" id="F10"><h4 style="margin-top:2px"><span class="pill">F10</span> HMAC <span class="src s-notes">Slides U3 25–29</span> <span class="src s-sb">RFC 2104</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$\mathrm{HMAC}(K,M)=H\big[(K^{+}\oplus\mathrm{opad})\,\Vert\,H[(K^{+}\oplus\mathrm{ipad})\,\Vert\,M]\big]$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$K^{+}$</td><td>key padded with zeros to $b$ bits</td></tr><tr><td>ipad, opad</td><td>0x36 and 0x5C repeated $b/8$ times</td></tr><tr><td>$S_i,\ S_o$</td><td>$K^+\oplus$ipad and $K^+\oplus$opad</td></tr><tr><td>$\Vert$</td><td>concatenation</td></tr></tbody></table></div>
+<p><b>When and why:</b> A MAC from any hash function with a simple key. <b>Conditions:</b> key longer than $b$ is hashed first; $b=1024$ for SHA-512 and $512$ for SHA-256.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> a hash sandwich: opad bread outside, ipad bread inside, the message is the filling (inside only).<br>✅ <b>Clean shortcut:</b> $H(S_o\Vert H(S_i\Vert M))$.</p></div></div>
+
+<div class="card" id="F11"><h4 style="margin-top:2px"><span class="pill">F11</span> CMAC subkeys <span class="src s-sb">Stallings §12.5</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$L=E(K,0^{b}),\quad K_1=\begin{cases}L\ll1&\mathrm{MSB}(L)=0\\(L\ll1)\oplus R_b&\mathrm{MSB}(L)=1\end{cases},\quad K_2=\text{same rule applied to }K_1$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$b$</td><td>cipher block size (128 for AES)</td></tr><tr><td>$L\ll1$</td><td>shift left by one bit</td></tr><tr><td>$R_b$</td><td>$0^{120}10000111$ (hex 87) for $b=128$; hex 1B for $b=64$</td></tr></tbody></table></div>
+<p><b>When and why:</b> K1 and K2 are XORed into the last block so full and padded last blocks cannot be confused. <b>Conditions:</b> $K_2$ uses the MSB of $K_1$.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> double it; if it overflows, patch the leak with 0x87.<br>✅ <b>Clean shortcut:</b> shift left, XOR 87 if the top bit fell off.</p></div></div>
+
+<div class="card" id="F12"><h4 style="margin-top:2px"><span class="pill">F12</span> CMAC chaining and tag <span class="src s-sb">Stallings §12.5</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$C_1=E(K,M_1),\ \ C_i=E(K,M_i\oplus C_{i-1}),\ \ C_n=E(K,\,M_n^{*}\oplus C_{n-1}\oplus K_j),\ \ T=\mathrm{MSB}_{T_{len}}(C_n)$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$M_n^{*}$</td><td>last block: $M_n$ if complete, else $M_n\Vert10\ldots0$</td></tr><tr><td>$K_j$</td><td>$K_1$ if last block complete, $K_2$ if padded</td></tr><tr><td>$T$</td><td>MAC: leftmost $T_{len}$ bits of $C_n$</td></tr></tbody></table></div>
+<p><b>When and why:</b> A MAC from a block cipher for any message length. <b>Conditions:</b> initial value is all zeros.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> complete block gets K1 (the "first-class" key), padded block gets K2 (the "economy" key).<br>✅ <b>Clean shortcut:</b> CBC chain, last block XOR K1 (full) or K2 (padded).</p></div></div>
+
+<div class="card" id="F13"><h4 style="margin-top:2px"><span class="pill">F13</span> ElGamal key generation <span class="src s-sb">Stallings §13.3</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$Y_A=\alpha^{X_A}\bmod q,\qquad 1<X_A<q-1$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$q$</td><td>prime</td></tr><tr><td>$\alpha$</td><td>primitive root of $q$</td></tr><tr><td>$X_A,\ Y_A$</td><td>private and public key of A</td></tr></tbody></table></div>
+<p><b>When and why:</b> To create the signer's key pair. <b>Conditions:</b> $\alpha$ must be a primitive root of $q$.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> Y is the "why-should-I-worry" public key, X is the one you never show.<br>✅ <b>Clean shortcut:</b> public = α to the private, mod q.</p></div></div>
+
+<div class="card" id="F14"><h4 style="margin-top:2px"><span class="pill">F14</span> ElGamal signing <span class="src s-sb">Stallings §13.3</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$S_1=\alpha^{k}\bmod q,\qquad S_2=k^{-1}(m-X_AS_1)\bmod(q-1)$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$m$</td><td>hash of the message $H(M)$, $0\le m\le q-1$</td></tr><tr><td>$k$</td><td>random, $1\le k\le q-1$, $\gcd(k,q-1)=1$</td></tr><tr><td>$k^{-1}$</td><td>inverse of $k$ modulo $q-1$</td></tr></tbody></table></div>
+<p><b>When and why:</b> To sign. Signature = $(S_1,S_2)$. <b>Conditions:</b> check $\gcd(k,q-1)=1$ first; use a new $k$ each time; reduce a negative $m-X_AS_1$ modulo $q-1$ before multiplying.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> S2 is "k-inverse times (m minus the secret times S1)", and q minus one is the modulus, not q.<br>✅ <b>Clean shortcut:</b> S1 mod q; S2 mod (q−1).</p></div></div>
+
+<div class="card" id="F15"><h4 style="margin-top:2px"><span class="pill">F15</span> ElGamal verification <span class="src s-sb">Stallings §13.3</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$V_1=\alpha^{m}\bmod q,\qquad V_2=(Y_A)^{S_1}(S_1)^{S_2}\bmod q,\qquad \text{valid}\iff V_1=V_2$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$V_1,\ V_2$</td><td>the two values compared</td></tr></tbody></table></div>
+<p><b>When and why:</b> The receiver verifies with the public key only. <b>Conditions:</b> use the same $m=H(M)$; a tampered message gives $V_1\ne V_2$.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> two roads to the same village: V1 is the highway, V2 the lane through Y and S1.<br>✅ <b>Clean shortcut:</b> $\alpha^m$ must equal $Y^{S_1}S_1^{S_2}$.</p></div></div>
+
+<div class="card" id="F16"><h4 style="margin-top:2px"><span class="pill">F16</span> X.509 certificate notation and chain <span class="src s-notes">Slides U3 51–54</span></h4>
+<div class="box formula"><span class="tag">Formula</span>$$CA\ll A\gg=CA\{V,SN,AI,CA,UCA,A,UA,A_p,T_A\},\qquad X_1\ll X_2\gg\,X_2\ll B\gg$$</div>
+<div class="tw"><table><tbody><tr><th style="width:28%">Symbol</th><th>Meaning</th></tr><tr><td>$Y\ll X\gg$</td><td>certificate of $X$ issued by CA $Y$</td></tr><tr><td>$Y\{I\}$</td><td>$I$ signed by $Y$ (with encrypted hash appended)</td></tr><tr><td>$V,SN,AI$</td><td>version, serial number, algorithm id</td></tr><tr><td>$UCA,UA$</td><td>optional unique identifiers</td></tr><tr><td>$A_p,T_A$</td><td>A's public key, validity period</td></tr></tbody></table></div>
+<p><b>When and why:</b> To write who signed whose key; the chain $X_1\ll X_2\gg X_2\ll B\gg$ gives A, who trusts $X_1$, the public key of B. <b>Conditions:</b> each link must be verified with the previous key.</p>
+<div class="box mn"><span class="tag">Mnemonic</span><p>😏 <b>Cheeky:</b> "Y&lt;&lt;X&gt;&gt;: Y vouches for X"; the arrows point to the one vouched for.<br>✅ <b>Clean shortcut:</b> issuer outside, subject inside.</p></div></div>

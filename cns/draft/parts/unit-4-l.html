@@ -1,0 +1,179 @@
+<h2 class="sec" id="prac">D+ · Exam-style practice (Unit 4)</h2>
+<div class="box flag"><span class="tag">Read this first</span><p>Every question here is practice I wrote in the paper's style, not from a paper. Answers are short scheme answers: try the question first, then compare.</p></div>
+
+<div class="card" id="p4-q1"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 8 marks</span><span class="wording">"Distinguish between an SSL connection and an SSL session. List the parameters that define the session state and the connection state."</span></div>
+<div class="ans"><p><b>Connection (1.5 marks).</b> A transport that provides a suitable service; transient, peer-to-peer; each connection belongs to one session.</p>
+<p><b>Session (1.5 marks).</b> An association between client and server created by the Handshake Protocol; defines security parameters that many connections share, avoiding costly renegotiation.</p>
+<p><b>Session state (2.5 marks).</b> Session identifier, peer certificate, compression method, cipher spec, master secret (48 bytes), is resumable.</p>
+<p><b>Connection state (2.5 marks).</b> Server and client random, server and client write MAC secrets, server and client write keys, initialisation vectors, sequence numbers (reset at change_cipher_spec, at most $2^{64} - 1$).</p>
+<p class="small">Total: 8 marks.</p></div></div>
+
+<div class="card" id="p4-q2"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">"Describe the SSL Alert Protocol and Change Cipher Spec Protocol. Name the alerts that are always fatal."</span></div>
+<div class="ans"><p><b>Change Cipher Spec (2 marks).</b> One message of one byte (value 1); copies the pending state into the current state so the new cipher suite is used.</p>
+<p><b>Alert Protocol (2 marks).</b> Two-byte messages: level (warning 1, fatal 2) and alert code; fatal ends the connection immediately, other connections of the session may continue but no new ones can start; alerts are compressed and encrypted like other data.</p>
+<p><b>Always fatal (2 marks).</b> unexpected_message, bad_record_mac, decompression_failure, handshake_failure, illegal_parameter.</p>
+<p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p4-q3"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 8 marks</span><span class="wording">"Explain how the master secret and the cryptographic parameters are created in the SSL/TLS Handshake Protocol, for RSA and for Diffie-Hellman key exchange."</span></div>
+<div class="ans"><p><b>Pre_master_secret (3 marks).</b> RSA: the client creates a 48-byte pre_master_secret, encrypts it with the server's public RSA key (from its certificate) and sends it in client_key_exchange; the server decrypts it with its private key. DH: both sides exchange DH public values and compute the same shared value as pre_master_secret.</p>
+<p><b>Master secret (2 marks).</b> 48 bytes: $PRF(pre\_master, \text{"master secret"}, ClientHello.random \Vert ServerHello.random)$; the randoms act as salt.</p>
+<p><b>Cryptographic parameters (3 marks).</b> $key\_block = PRF(master, \text{"key expansion"}, server\_random \Vert client\_random)$ is cut into client write MAC secret, server write MAC secret, client write key, server write key, client write IV, server write IV, in that order (<a href="#N4">N4</a>).</p>
+<p class="small">Total: 8 marks.</p></div></div>
+
+<div class="card" id="p4-q4"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">"Describe the SSH User Authentication Protocol: its message types, the message exchange and the three authentication methods."</span></div>
+<div class="ans"><p><b>Messages (2 marks).</b> USERAUTH_REQUEST (50: user name, service name, method name, method fields); USERAUTH_FAILURE (51: usable methods, partial success flag); USERAUTH_SUCCESS (52).</p>
+<p><b>Exchange (2 marks).</b> Request with method none; invalid user gives FAILURE (partial false), valid user gives FAILURE with the list of methods; client picks one and sends a request; repeat if more methods are required (partial true); SUCCESS when all required methods succeed.</p>
+<p><b>Methods (2 marks).</b> publickey (signed message), password (inside the encrypted transport), hostbased (the client host's signature).</p>
+<p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p4-q5"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 8 marks</span><span class="wording">"Explain SSH port forwarding with local and remote forwarding examples. Draw a neat diagram."</span></div>
+<div class="ans"><p><b>Concept and diagram (3 marks).</b> Port forwarding turns an insecure TCP connection into a secure SSH one (SSH tunnelling): client application (port $x$) to local SSH entity, through the tunnel, to the remote SSH entity and server application (port $y$) (<a href="#fig-port-fwd">figure</a>).</p>
+<p><b>Local forwarding (3 marks).</b> SSH listens on a local port and sends traffic through the tunnel. Example: POP3 mail, local port 9999 to mailserver port 110: SSH client tells the server to connect to mailserver:110; bits from port 9999 are encrypted, decrypted by the SSH server and sent to port 110; replies return the same way.</p>
+<p><b>Remote forwarding (2 marks).</b> The SSH client acts on the server's behalf. Example: from work open an SSH connection to the home computer (outgoing connections pass the firewall); configure the ports; at home use port 2222 to log in to the work server.</p>
+<p class="small">Total: 8 marks.</p></div></div>
+
+<div class="card" id="p4-q6"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">"Explain IEEE 802.1X access control and the EAP exchange used in the authentication phase of IEEE 802.11i."</span></div>
+<div class="ans"><p><b>802.1X (2 marks).</b> Port-based network access control with a supplicant (STA), an authenticator (AP) and an authentication server (AS). Uncontrolled port: carries only authentication messages. Controlled port: blocked until the supplicant is authenticated and keys are installed.</p>
+<p><b>EAP exchange (3 marks).</b> EAP-Request/Identity, EAP-Response/Identity (forwarded as RADIUS Access-Request), RADIUS Access-Challenge as EAP-Request, EAP-Response (repeat), Access-Accept, EAP-Success. EAPOL between STA and AP, RADIUS between AP and AS.</p>
+<p><b>Outcome (1 mark).</b> The AS generates and delivers the MSK (AAA key), from which the PMK is taken.</p>
+<p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p4-q7"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 8 marks</span><span class="wording">"With a neat diagram, explain the IEEE 802.11i pairwise and group key hierarchies."</span></div>
+<div class="ans"><p><b>Pairwise hierarchy (4 marks).</b> PSK or MSK (256 bits) gives the PMK (PSK itself, or MSK truncated); the PMK with the PRF, both MAC addresses and both nonces gives the PTK: KCK 128 (integrity and proof of PMK possession), KEK 128 (encrypts keys), TK (128 for CCMP, 256 for TKIP, protects data). PTK = 384 (CCMP) or 512 (TKIP) bits.</p>
+<p><b>Group hierarchy (2 marks).</b> GMK gives the GTK via the PRF; made by the AP only; sent encrypted with the KEK; changed when a device leaves.</p>
+<p><b>Diagram (2 marks).</b> <a href="#fig-keyhier">Key hierarchy figure</a>.</p>
+<p class="small">Total: 8 marks.</p></div></div>
+
+<div class="card" id="p4-q8"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 6 marks</span><span class="wording">"Compare TKIP and CCMP used in IEEE 802.11i."</span></div>
+<div class="ans"><p><b>Purpose (1 mark).</b> Both give message integrity and confidentiality; TKIP is a software fix for WEP hardware, CCMP is for newer AES hardware.</p>
+<p><b>Comparison (4 marks).</b> Confidentiality: RC4 vs AES in CTR mode. Integrity: Michael MIC vs CBC-MAC. Key: 256-bit TK (two 64-bit MIC keys + 128-bit RC4 key) vs one 128-bit AES key for both. Replay: TSC and per-frame key mixing vs a 48-bit packet number nonce. PTK: 512 bits vs 384 bits.</p>
+<p><b>Conclusion (1 mark).</b> CCMP is stronger and is mandatory in WPA2; TKIP is interim.</p>
+<p class="small">Total: 6 marks.</p></div></div>
+
+<div class="card" id="p4-q9"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 4 marks</span><span class="wording">"List the IEEE 802.11 services and the three mobility transition types."</span></div>
+<div class="ans"><p><b>Services (2 marks).</b> Association, reassociation, disassociation, distribution, integration, MSDU delivery, authentication, deauthentication, privacy (nine; provided by the station or the DS).</p>
+<p><b>Transitions (2 marks).</b> No transition; BSS transition (within one ESS); ESS transition (to another ESS: connections may be disrupted).</p>
+<p class="small">Total: 4 marks.</p></div></div>
+
+<div class="card" id="p4-q10"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 12 marks</span><span class="wording">"Illustrate and analyze the four phases of the SSL Handshake Protocol with a neat diagram, and explain the role of the finished message."</span></div>
+<div class="ans"><p><b>Introduction (1 mark).</b> The handshake authenticates client and server and negotiates algorithms and keys before data is sent.</p>
+<p><b>Diagram (3 marks).</b> <a href="#fig-handshake">Handshake figure</a>: the four phases with every message.</p>
+<p><b>Phases (5 marks).</b> Phase 1 hellos and CipherSuite; phase 2 certificate, server_key_exchange, certificate_request, server_done; phase 3 certificate, client_key_exchange, certificate_verify; phase 4 change_cipher_spec and finished from both sides. Include the key exchange methods: RSA, fixed DH, ephemeral DH, anonymous DH.</p>
+<p><b>Role of finished (2 marks).</b> Sent under the new keys; its value is $PRF(master\_secret, label, MD5(hm) \Vert SHA\text{-}1(hm))$; verifies that key exchange and authentication succeeded and that nobody changed the earlier handshake messages.</p>
+<p><b>Conclusion (1 mark).</b> After the finished messages, application data is encrypted with the new keys.</p>
+<p class="small">Total: 12 marks.</p></div></div>
+
+<h2 class="sec" id="partE">Part E · Exam-oriented revision</h2>
+<h3 id="sheet">E1 · Consolidated formula sheet</h3>
+<div class="tw"><table><tbody><tr><th>#</th><th>Name</th><th>One-line form</th></tr>
+<tr><td><a href="#F1">F1</a></td><td>SSL MAC</td><td>H(K ‖ pad_2 ‖ H(K ‖ pad_1 ‖ seq ‖ type ‖ length ‖ fragment))</td></tr>
+<tr><td><a href="#F2">F2</a></td><td>SSL record size</td><td>E = b·⌈(d + m + 1)/b⌉; record = 5 + E</td></tr>
+<tr><td><a href="#F3">F3</a></td><td>TLS HMAC</td><td>H[(K⁺ ⊕ opad) ‖ H[(K⁺ ⊕ ipad) ‖ M]]</td></tr>
+<tr><td><a href="#F4">F4</a></td><td>P_hash</td><td>HMAC(s, A(1)‖seed) ‖ HMAC(s, A(2)‖seed) …; A(i) = HMAC(s, A(i−1)); n = ⌈L/h⌉</td></tr>
+<tr><td><a href="#F5">F5</a></td><td>TLS PRF</td><td>P_MD5(S1, label‖seed) ⊕ P_SHA-1(S2, label‖seed)</td></tr>
+<tr><td><a href="#F6">F6</a></td><td>Master secret, key block</td><td>PRF(pre_master, "master secret", CR‖SR); PRF(master, "key expansion", SR‖CR)</td></tr>
+<tr><td><a href="#F7">F7</a></td><td>SSH packet padding</td><td>4 + 1 + P + pad ≡ 0 mod c, pad ≥ 4; length = 1 + P + pad</td></tr>
+<tr><td><a href="#F8">F8</a></td><td>SSH MAC, keys</td><td>mac(key, seq ‖ packet); HASH(K ‖ H ‖ X ‖ session_id), X = A…F</td></tr>
+<tr><td><a href="#F9">F9</a></td><td>802.11i PRF</td><td>HMAC-SHA-1(K, A ‖ 0 ‖ B ‖ i), runs = ⌈Len/160⌉</td></tr>
+<tr><td><a href="#F10">F10</a></td><td>PTK</td><td>PRF(PMK, "Pairwise key expansion", min/max addresses ‖ min/max nonces, 384 or 512)</td></tr>
+<tr><td><a href="#F11">F11</a></td><td>GTK, nonce</td><td>PRF(GMK, "Group key expansion", MAC ‖ Gnonce, 256)</td></tr>
+<tr><td><a href="#F12">F12</a></td><td>finished, certificate_verify</td><td>PRF(master, label, MD5(hm) ‖ SHA-1(hm))</td></tr></tbody></table></div>
+
+<h3 id="defs">E2 · Definitions and terminology</h3>
+<div class="tw"><table><tbody><tr><th>Term</th><th>One-line definition</th></tr>
+<tr><td>SSL / TLS</td><td>Security protocol just above TCP giving a reliable end-to-end secure service; TLS is the IETF standard version (RFC 5246).</td></tr>
+<tr><td>SSL connection</td><td>A transient transport that provides a suitable type of service; each belongs to one session.</td></tr>
+<tr><td>SSL session</td><td>An association between client and server created by the Handshake, shared by many connections.</td></tr>
+<tr><td>Record Protocol</td><td>Fragment, compress, MAC, encrypt, add header: confidentiality and integrity for SSL data.</td></tr>
+<tr><td>Change Cipher Spec</td><td>One byte (1) that moves the pending cipher state into use.</td></tr>
+<tr><td>Alert</td><td>Two bytes: level (warning 1, fatal 2) and code.</td></tr>
+<tr><td>Handshake</td><td>Messages that authenticate parties and set algorithms and keys; four phases.</td></tr>
+<tr><td>pre_master_secret / master_secret</td><td>Exchanged secret (48 bytes via RSA) / 48-byte session secret from the PRF.</td></tr>
+<tr><td>PRF / P_hash</td><td>Expansion of a small secret into long pseudorandom data using HMAC.</td></tr>
+<tr><td>HTTPS</td><td>HTTP over SSL/TLS (RFC 2818), port 443.</td></tr>
+<tr><td>SSH</td><td>Secure remote login protocol with Transport, User Authentication and Connection protocols.</td></tr>
+<tr><td>Host key</td><td>The server's public/private key pair used to authenticate it in SSH key exchange.</td></tr>
+<tr><td>Port forwarding</td><td>Carrying a TCP connection through an SSH tunnel (local or remote).</td></tr>
+<tr><td>Passive / active wireless threat</td><td>Listening only / altering, injecting or impersonating.</td></tr>
+<tr><td>BYOD</td><td>Bring your own device: personal devices allowed to use corporate resources.</td></tr>
+<tr><td>MSDU / MPDU</td><td>MAC service data unit (data from LLC) / MAC protocol data unit (the frame).</td></tr>
+<tr><td>BSS / IBSS / ESS / DS / AP</td><td>Basic service set / independent (ad hoc) BSS / extended service set / distribution system / access point.</td></tr>
+<tr><td>RSN</td><td>Robust Security Network: the final 802.11i (WPA2).</td></tr>
+<tr><td>802.1X, EAP, AS</td><td>Port-based access control, Extensible Authentication Protocol, authentication server (RADIUS).</td></tr>
+<tr><td>PSK, MSK, PMK, PTK, GTK, GMK</td><td>Pre-shared key, master session key, pairwise master key, pairwise transient key, group temporal key, group master key.</td></tr>
+<tr><td>KCK, KEK, TK</td><td>Key confirmation key, key encryption key, temporal key (the three parts of the PTK).</td></tr>
+<tr><td>TKIP / CCMP</td><td>RC4 + Michael MIC (WEP upgrade) / AES-CTR + CBC-MAC.</td></tr></tbody></table></div>
+
+<h3 id="repeat">E3 · Most-asked topics</h3>
+<div class="tw"><table><tbody><tr><th>Theme</th><th>Where</th><th>Priority</th></tr>
+<tr><td>IEEE 802.11i phases with diagram</td><td>Jan 2026 Q8b (12) · QB 21 · internals Q10</td><td>⭐⭐⭐</td></tr>
+<tr><td>SSH protocol stack and layers</td><td>Jan 2026 Q7b (12) · QB 11</td><td>⭐⭐⭐</td></tr>
+<tr><td>SSL Record Protocol operations</td><td>Jan 2026 Q8a (8) · QB 7 · internals Q5</td><td>⭐⭐⭐</td></tr>
+<tr><td>Mobile device security elements</td><td>Jan 2026 Q7a (8) · QB 18 · internals Q6</td><td>⭐⭐⭐</td></tr>
+<tr><td>SSL Handshake (steps and failure points)</td><td>QB 8 · internals Q7</td><td>⭐⭐⭐</td></tr>
+<tr><td>Web threats, consequences, countermeasures; compromised server</td><td>QB 2, 3 · internals Q8, Q11</td><td>⭐⭐</td></tr>
+<tr><td>SSL vs TLS; TLS PRF</td><td>QB 5, 9 · internals Q2</td><td>⭐⭐</td></tr>
+<tr><td>SSH transport packet exchange and formation; connection protocol</td><td>QB 12, 13, 14</td><td>⭐⭐</td></tr>
+<tr><td>Wireless threats and measures; mobile concerns</td><td>QB 15, 16, 17</td><td>⭐⭐</td></tr>
+<tr><td>802.11 MPDU, components and architecture; 802.11i PRF</td><td>QB 19, 20, 22</td><td>⭐⭐</td></tr>
+<tr><td>HTTP vs HTTPS; SSL stack; e-commerce SSL steps</td><td>QB 10, 6, 4</td><td>⭐</td></tr></tbody></table></div>
+<p class="small">The paper has an OR choice, so the four Jan 2026 pairs are one choice: Q7a+Q7b or Q8a+Q8b. Prepare both pairs.</p>
+
+<h3 id="impqb">E4 · Important bank questions</h3>
+<p>Ranked by how close they are to the Jan 2026 paper:</p>
+<ol><li><a href="#qb-21">QB 21</a> 802.11i phases (= Q8b, 12 marks)</li><li><a href="#qb-11">QB 11</a> SSH stack (= Q7b, 12 marks)</li><li><a href="#qb-7">QB 7</a> SSL record protocol (= Q8a)</li><li><a href="#qb-18">QB 18</a> mobile device security elements (= Q7a), with <a href="#qb-17">QB 17</a> concerns</li><li><a href="#qb-8">QB 8</a> handshake and failure points</li><li><a href="#qb-12">QB 12</a>, <a href="#qb-13">13</a>, <a href="#qb-14">14</a> SSH transport and connection details (possible 12-mark variants)</li><li><a href="#qb-5">QB 5</a> and <a href="#qb-9">QB 9</a> TLS</li><li><a href="#qb-3">QB 3</a>, <a href="#qb-2">QB 2</a>, <a href="#qb-1">QB 1</a> web security</li><li><a href="#qb-15">QB 15</a>, <a href="#qb-16">16</a> wireless threats and measures</li><li><a href="#qb-19">QB 19</a>, <a href="#qb-20">20</a>, <a href="#qb-22">22</a> 802.11 and PRF</li></ol>
+
+<h3 id="tested">E5 · Commonly tested</h3>
+<ul><li>A "neat diagram" in every 12-mark and most 8-mark answers: SSH stack, 802.11i phases, SSL record operation, mobile security elements, handshake, BSS/ESS.</li>
+<li>The four-phase SSL handshake with <b>every message in order</b>.</li>
+<li>Record protocol: five steps, MAC formula, header fields (type, version, length).</li>
+<li>SSH: stack, five transport steps, packet fields and padding, six keys A to F, three authentication methods, channel messages.</li>
+<li>802.11i: five phases, EAP exchange, PMK to PTK to GTK, 4-way handshake, TKIP vs CCMP.</li>
+<li>Lists: seven mobile concerns, eight wireless threats, three measure categories, 802.11 services.</li></ul>
+
+<h3 id="mistakes">E6 · Common mistakes</h3>
+<ol><li>Writing "SSL has a Record layer on top of the Handshake": it is the opposite. The Record Protocol is below; Handshake, Change Cipher Spec and Alert are above it.</li>
+<li>Calling Change Cipher Spec part of the Handshake. It is a separate protocol (although it is sent in phase 4).</li>
+<li>Mixing the MAC and encryption order. SSL and SSH: MAC first, then encrypt (SSH does not encrypt the MAC itself).</li>
+<li>Saying the SSL record header is encrypted. It is not; the fragment, MAC and padding are.</li>
+<li>In SSH, forgetting that the sequence number is in the MAC but is <b>not sent</b>, and that the padding is at least 4 bytes.</li>
+<li>Confusing the SSH Connection Protocol with User Authentication: authentication proves the user; the Connection Protocol multiplexes channels.</li>
+<li>In 802.11i, mixing PMK, PTK and GTK: PMK (256 bits) is the root; PTK is made from PMK and nonces; GTK is made by the AP only.</li>
+<li>Saying 802.11i gives end-to-end security. It protects only the STA to AP link.</li>
+<li>Writing "master_secret = PRF(…SR‖CR)": the master secret uses Client‖Server randoms; the key block uses Server‖Client.</li>
+<li>Giving a 12-mark answer with no diagram. Always draw.</li></ol>
+
+<h3 id="quick">E7 · Quick revision notes (one screen)</h3>
+<div class="grid2"><div class="card"><b>Web, SSL/TLS, SSH</b><ul><li>Threats: integrity, confidentiality, DoS, authentication; countermeasures: checksums, encryption, (none), crypto techniques.</li><li>Approaches: IPsec (transparent), SSL/TLS above TCP, application-specific.</li><li>SSL = Record + Handshake + CCS + Alert. Session shared by connections.</li><li>Record: fragment ($2^{14}$), compress, MAC, encrypt, header (type, version, length).</li><li>Handshake: 1 hellos, 2 server cert/key/request/done, 3 client cert/key/verify, 4 CCS + finished.</li><li>TLS: HMAC, PRF, version 3.3, padding up to 255, no no_certificate, no Fortezza.</li><li>HTTPS: port 443; encrypts URL, forms, cookies, headers.</li><li>SSH: Transport (server auth, confidentiality, integrity), User Auth (publickey, password, hostbased), Connection (channels). Steps: ID string, KEXINIT, DH, NEWKEYS, SERVICE_REQUEST. Keys A–F.</li></ul></div>
+<div class="card"><b>Wireless, mobile, 802.11i</b><ul><li>Threats: accidental and malicious association, ad hoc, nontraditional, MAC spoofing, MITM, DoS, network injection.</li><li>Measures: transmissions (signal hiding, encryption), access points (802.1X), networks (encryption, firewall, MAC filter ...).</li><li>Mobile: 7 concerns; device, traffic, barrier security.</li><li>802.11: MSDU in MPDU; BSS, IBSS, ESS, DS, AP, portal.</li><li>802.11i phases: discovery, authentication, key management, protected data transfer, termination.</li><li>MSK → PMK → PTK (KCK, KEK, TK); 4-way handshake; GTK by AP.</li><li>CCMP: AES-CTR + CBC-MAC; TKIP: RC4 + Michael.</li><li>PRF: HMAC-SHA-1(K, A‖0‖B‖i), runs = ⌈Len/160⌉.</li></ul></div></div>
+
+<h3 id="checklist">E8 · Final checklist (ticks are saved on this device)</h3>
+<ul class="check"><li><label><input type="checkbox" data-k="c0"> I can redraw the SSH protocol stack and explain how the layers interact (Q7b, 12 marks).</label></li>
+<li><label><input type="checkbox" data-k="c1"> I can redraw the 802.11i five-phase diagram and explain each phase's role (Q8b, 12 marks).</label></li>
+<li><label><input type="checkbox" data-k="c2"> I can draw the mobile device security elements and explain encryption, firewall, configuration server and access control server (Q7a).</label></li>
+<li><label><input type="checkbox" data-k="c3"> I can draw the SSL record operation, write the MAC formula and give the record header fields (Q8a).</label></li>
+<li><label><input type="checkbox" data-k="c4"> I can list the handshake messages of all four phases in order.</label></li>
+<li><label><input type="checkbox" data-k="c5"> I can write the web threat table (integrity, confidentiality, DoS, authentication).</label></li>
+<li><label><input type="checkbox" data-k="c6"> I can compare SSL and TLS in a table and explain the PRF with P_hash.</label></li>
+<li><label><input type="checkbox" data-k="c7"> I can list the SSH transport steps, packet fields, padding rule and the six derived values A to F.</label></li>
+<li><label><input type="checkbox" data-k="c8"> I can name the three SSH authentication methods and the channel messages.</label></li>
+<li><label><input type="checkbox" data-k="c9"> I can list the eight wireless threats and the three measure categories.</label></li>
+<li><label><input type="checkbox" data-k="c10"> I can list the seven mobile device concerns.</label></li>
+<li><label><input type="checkbox" data-k="c11"> I can draw BSS, ESS, DS and portal and name the 802.11 services.</label></li>
+<li><label><input type="checkbox" data-k="c12"> I can draw the PMK, PTK and GTK hierarchy and trace the 4-way handshake.</label></li>
+<li><label><input type="checkbox" data-k="c13"> I can compare TKIP and CCMP and write the 802.11i PRF.</label></li>
+<li><label><input type="checkbox" data-k="c14"> I have done the size numericals N1, N4, N5 and N7.</label></li></ul>
+
+<h2 class="sec" id="sources">8. Source notes and gaps</h2>
+<div class="tw"><table><tbody><tr><th>Source</th><th>Used for</th><th>Status</th></tr>
+<tr><td>Jan 2026 paper (22AMG73)</td><td>Q7a, Q7b, Q8a, Q8b: wording, marks, CO</td><td>Fully legible; answered in D1</td></tr>
+<tr><td>Faculty slides, Unit 4 (PPT)</td><td>The syllabus: all topics, in the faculty's terms</td><td><b>Gap:</b> many tables and figures are images with no text (Table 17.1 threats, alert lists, handshake message table, SSH packet format, 802.11 services table, key hierarchy, PRF figure). Filled from Stallings. The slides start with wireless; this guide reorders to web first.</td></tr>
+<tr><td>Unit 4 question bank (22 questions) and internals bank</td><td>Part D, all 22 questions answered; internals Unit 4 questions mapped</td><td>Bank gives no marks; answered for 8 (some 4 or 6)</td></tr>
+<tr><td>QB model answers (Units 3 to 5 file, Unit 4 part)</td><td>QB 1, 2, 4 and 5 ideas (comparison, compromised server, e-commerce steps, upgrade reasons)</td><td>Checked against the slides and Stallings; the e-commerce deployment steps are Extra</td></tr>
+<tr><td>Stallings, 7th ed., chapters 17 and 18</td><td>Gap filling: Table 17.1, alerts, handshake details, SSH, 802.11, 802.11i, PRF</td><td>Used for all facts. <b>Book error noted:</b> the P_MD5 example in the P_hash text (4 iterations for 80 bytes) is wrong; see <a href="#t8b">4.8</a></td></tr>
+<tr><td>SSL record padding, key block size, SSH padding minimum of 4 bytes, SSH key extension, TLS 1.1+ explicit IV</td><td>Part C numericals</td><td><b>Extra</b> (RFC details outside the slides). Numbers checked in <code>cns/tools/u4_calc.py</code></td></tr>
+<tr><td>Student's handwritten notes</td><td>None for Unit 4</td><td>No handwritten pages cover this unit</td></tr>
+<tr><td>Practice section D+</td><td>10 exam-style questions</td><td><b>Extra</b> · my own, not from any paper</td></tr></tbody></table></div>
+<div class="box extra"><span class="tag">Extra (not prescribed)</span><p>Mine, not from your sources: the everyday examples (IRCTC, bank lockers, parcels, hostel laptop, college Wi-Fi), the mnemonics, the compromised-server mitigation list, the e-commerce deployment and verification steps, the strengths/weaknesses table of the TLS PRF, the numerical exercises N1 to N8 and the practice section.</p></div>
+<p class="small" style="margin-top:30px">Unit 4 of 5 · Built for Anirudha · Next: say "Make the study guide for Unit 5" when ready.</p>
+</main>

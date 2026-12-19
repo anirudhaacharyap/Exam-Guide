@@ -1,0 +1,78 @@
+<nav class="toc" aria-label="Table of contents"><details id="tocd" open><summary>☰ Contents · Unit 1</summary>
+<a href="#how">0. How to use this guide</a>
+<a href="#map">1. Syllabus → sources → exam questions map</a>
+<div class="grp">Part A · Learn the concepts</div>
+<a href="#t1">1.1 Security terms and goals</a>
+<a href="#t2">1.2 Attacks on confidentiality, integrity, availability</a>
+<a href="#t3">1.3 OSI security architecture</a>
+<a href="#t4">1.4 Passive and active attacks</a>
+<a href="#t5">1.5 X.800 security services</a>
+<a href="#t6">1.6 X.800 security mechanisms</a>
+<a class="l2" href="#t6a">Services × mechanisms</a>
+<a href="#t7">1.7 Model for network security</a>
+<a href="#t8">1.8 Network access security model</a>
+<a href="#t9">1.9 Symmetric cipher model</a>
+<a href="#t10">1.10 Cryptography: three dimensions</a>
+<a href="#t11">1.11 Attacking a cipher, and kinds of security</a>
+<a href="#t12">1.12 Substitution ciphers</a>
+<a class="l2" href="#t12a">Caesar</a><a class="l2" href="#t12b">Monoalphabetic</a><a class="l2" href="#t12c">Playfair</a><a class="l2" href="#t12d">Hill</a><a class="l2" href="#t12e">Vigenère and autokey</a><a class="l2" href="#t12f">Vernam and one-time pad</a>
+<a href="#t13">1.13 Transposition ciphers</a>
+<a class="l2" href="#t13a">Rail fence</a><a class="l2" href="#t13b">Row transposition</a><a class="l2" href="#t13c">Double transposition</a>
+<div class="grp">Part B · Formulas</div><a href="#partB">3. Formula reference</a>
+<div class="grp">Part C · Numericals</div>
+<a href="#partC">4. Solved numericals</a>
+<a class="l2" href="#nc1">C1 · Jan 2026 paper</a><a class="l2" href="#nc2">C2 · Question-bank ciphers</a><a class="l2" href="#nc3">C3 · Class-notes examples</a>
+<div class="grp">Part D · Exam questions</div><a href="#partD">5. PYQ and question-bank answers</a>
+<a class="l2" href="#d1">D1 · X.800 services and mechanisms</a><a class="l2" href="#d2">D2 · Attacks and models</a><a class="l2" href="#d3">D3 · Symmetric model and cryptanalysis</a><a class="l2" href="#d4">D4 · Cipher questions</a>
+<a href="#prac">D+ · Exam-style practice</a>
+<div class="grp">Part E · Revise</div><a href="#sheet">E1 Formula sheet</a><a href="#defs">E2 Definitions</a><a href="#repeat">E3 Most-asked topics</a><a href="#impqb">E4 Important bank questions</a><a href="#tested">E5 Commonly tested</a><a href="#mistakes">E6 Common mistakes</a><a href="#quick">E7 Quick revision</a><a href="#checklist">E8 Final checklist</a>
+<a href="#sources">8. Source notes and gaps</a>
+</details></nav>
+<main>
+<header class="hero"><h1>Cryptography and Network Security (22AMG73) · Unit 1<br>Security Concepts and Classical Encryption Techniques</h1>
+<p>This guide teaches Unit 1 from zero: what we are protecting and why, the attacks, the X.800 services and mechanisms, the security models, and then every classical cipher you can be asked to work out (Caesar, Playfair, Hill, Vigenère, Vernam, rail fence, row transposition). Every cipher answer is calculated step by step and checked by a Python script. All six questions of the Jan 2026 paper for this unit and all 17 question-bank questions are answered in the faculty's marks format.</p>
+<div class="chips"><span>CIA triad</span><span>Passive and active attacks</span><span>X.800 services</span><span>X.800 mechanisms</span><span>Security models</span><span>Symmetric cipher model</span><span>Cryptanalysis</span><span>Playfair</span><span>Hill</span><span>Vigenère</span><span>Vernam / one-time pad</span><span>Rail fence</span><span>Row transposition</span></div></header>
+
+<h2 class="sec" id="how">0. How to use this guide</h2>
+<div class="grid2">
+<div class="card"><h4 style="margin-top:0">Study order (2 days left? do this)</h4>
+<ol><li><b>Theory first (1 hour).</b> Read Part A, sections 1.1 to 1.11. The 8-mark theory question is always from here: X.800 services (Q1a), X.800 mechanisms (Q2a).</li>
+<li><b>Ciphers next (2 hours).</b> Read 1.12 and 1.13, then redo N1 to N4 (the Jan 2026 numericals) on paper without looking.</li>
+<li><b>Formulas</b> in Part B: five minutes each, with the memory hooks.</li>
+<li><b>Numericals</b> in Part C: one cipher at a time. Cover the working, try it, then compare.</li>
+<li><b>Exam questions</b> in Part D, then <b>practice</b> in D+ (fresh numbers), then Part E to revise.</li></ol></div>
+<div class="card"><h4 style="margin-top:0">Exam pattern and marks rule</h4>
+<p>The paper is <b>100 marks, 3 hours, one question per unit with an OR choice</b>. From the Jan 2026 paper:</p>
+<ul><li><b>Units 1 and 2:</b> 8 (theory) + 6 + 6 (numericals).</li><li><b>Units 3 and 4:</b> 8 + 12 (the 12 is an "Analyze …" question with a diagram).</li><li><b>Unit 5:</b> 8 + 8 + 4.</li></ul>
+<p>Unit 1 in 2026 was: <b>Q1a</b> X.800 services (8), <b>Q1b</b> Playfair (6), <b>Q1c</b> Vigenère (6); OR <b>Q2a</b> X.800 mechanisms (8), <b>Q2b</b> break a 2×2 Hill cipher (6), <b>Q2c</b> rail fence + decryption approach (6).</p>
+<p class="small">So 12 of the 20 marks are cipher working. Every numerical answer is written as: Formula (1) · Substitution (2) · Working (2) · Final answer (1).</p></div></div>
+<div class="card"><b>Source badges</b><br>
+<span class="src s-p26">PYQ Jan 2026</span> the paper &nbsp; <span class="src s-notes">Slides U1</span> faculty lecture slides (the syllabus) &nbsp; <span class="src s-notes">Class notes</span> your handwritten notes &nbsp; <span class="src s-comp">Question bank</span> the QB and its model answers &nbsp; <span class="src s-sb">Stallings</span> the textbook, 7th ed. &nbsp; <span class="src s-extra">Extra</span> my addition, not in the faculty material.</div>
+<div class="box warn"><span class="tag">Two corrections to your class notes</span>
+<p>I recomputed every handwritten example. Two need fixing, and both are explained where they appear:</p>
+<ul><li><b>MOSQUE / MONARCHY:</b> your notes have SQ → ST. S and Q are in the same row (L P Q S T), so each moves right: S → T and Q → S, giving <b>TS</b>. The ciphertext is <b>ONTSML</b>, not ONSTML (see <a href="#N13">N13</a>).</li>
+<li><b>Decrypt GATLMZCLROTX:</b> the fifth pair is <b>RQ</b> (the letter Q written like an O). With RQ the plaintext is INSTRUMENTSZ, which is what your notes reach. Read as RO it would give AM (see <a href="#N15">N15</a>).</li></ul></div>
+<div class="box flag"><span class="tag">Conventions used for every cipher (write these in the exam)</span>
+<ul><li><b>Letter numbers:</b> A = 0, B = 1, … Z = 25. All arithmetic is mod 26.</li>
+<li><b>Playfair:</b> 5×5 matrix, I and J share one cell; a doubled letter inside a pair gets the filler <b>X</b> between them; an odd last letter gets a final X. Row: take the letter to the right (wrap round). Column: take the letter below (wrap round). Otherwise rectangle: each letter takes the column of the other.</li>
+<li><b>Hill:</b> <b>row vectors</b>, as in Stallings and your notes: $C = P\,K \bmod 26$ and $P = C\,K^{-1} \bmod 26$. The key must have $\gcd(\det K, 26) = 1$. If you meet a question in column-vector form ($C = KP$), the key is the transpose of ours.</li>
+<li><b>Vigenère:</b> $C_i = (P_i + K_{i \bmod m}) \bmod 26$; spaces are dropped and the keyword repeats.</li>
+<li><b>Rail fence:</b> write letters in a zig-zag over the rails, read rail 1, then rail 2, then rail 3.</li>
+<li>Cipher text is written in <b>capitals</b>, plaintext in small letters.</li></ul></div>
+
+<h2 class="sec" id="map">1. Syllabus → sources → exam questions map</h2>
+<p><b>Unit 1 syllabus:</b> security concepts and attacks, OSI security architecture, X.800 services and mechanisms, models for network security, symmetric cipher model, cryptanalysis, and classical substitution and transposition ciphers.</p>
+<div class="tw"><table><tbody><tr><th>Topic</th><th>Your material</th><th>Exam questions</th></tr>
+<tr><td>Security goals, CIA, attacks on each goal</td><td>Slides U1; class notes p.1 (hw1); Stallings §1.1–1.2</td><td>QB (implied); <a href="#t1">1.1</a>, <a href="#t2">1.2</a></td></tr>
+<tr><td>OSI security architecture; passive and active attacks</td><td>Slides U1; class notes p.1; Stallings §1.3</td><td>QB Q3</td></tr>
+<tr><td>X.800 security services</td><td>Slides U1; Stallings §1.4</td><td><b>Jan 2026 Q1a (8)</b>; QB Q1</td></tr>
+<tr><td>X.800 security mechanisms (specific, pervasive, reversible, irreversible)</td><td>Slides U1; Stallings §1.5</td><td><b>Jan 2026 Q2a (8)</b>; QB Q2</td></tr>
+<tr><td>Model for network security; network access security model</td><td>Slides U1; Stallings §1.7</td><td>QB Q4, Q5</td></tr>
+<tr><td>Symmetric cipher model; block vs stream; dimensions</td><td>Slides U1; class notes p.2, p.8; Stallings §3.1</td><td>QB Q6, Q7</td></tr>
+<tr><td>Cryptanalysis vs brute force; attack types; unconditional vs computational security</td><td>Slides U1; Stallings §3.1</td><td>QB Q8, Q9, Q10</td></tr>
+<tr><td>Caesar</td><td>Slides U1; Stallings §3.2</td><td>QB Q11</td></tr>
+<tr><td>Playfair</td><td>Slides U1; class notes p.3–5</td><td><b>Jan 2026 Q1b (6)</b>; QB Q12, Q13</td></tr>
+<tr><td>Hill</td><td>Slides U1; class notes p.6–7</td><td><b>Jan 2026 Q2b (6)</b>; QB Q14, Q15</td></tr>
+<tr><td>Vigenère, autokey, Vernam, one-time pad</td><td>Slides U1; Stallings §3.2</td><td><b>Jan 2026 Q1c (6)</b>; QB Q16</td></tr>
+<tr><td>Rail fence, row transposition, double transposition</td><td>Slides U1; Stallings §3.4</td><td><b>Jan 2026 Q2c (6)</b>; QB Q17</td></tr></tbody></table></div>
+<div class="fig" id="fig-story">@@fig:story@@<figcaption>Figure 1 · The story of Unit 1.</figcaption></div>

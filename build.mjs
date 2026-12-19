@@ -32,15 +32,28 @@ function addVideos(u) {
 }
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { load } from 'cheerio';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1'));
-const SRC = path.join(ROOT, 'source');
 const SITE = path.join(ROOT, 'site');
 const OUT = path.join(ROOT, 'public');
 
-const COURSE = { code: '22AM72', name: 'Reinforcement Learning' };
-const EXAM = '2026-12-18T13:00:00+05:30';
+// Each subject is built the same way. RL keeps its original URLs (units at /unit-N/, home at /rl/);
+// later subjects live under their own folder (/cns/unit-N/, home /cns/). S is the subject being built.
+const SUBJECTS = [
+  { key: 'rl', code: '22AM72', name: 'Reinforcement Learning', short: 'RL', lines: 'RL Lines', base: '', out: '', src: 'source', forecast: 'forecast',
+    exam: '2026-12-18T13:00:00+05:30', examLabel: 'Fri 18 Dec, 1:00 PM', story: true, videos: true, bullet: 'RL',
+    searchHint: 'Bellman, discount, recycling robot…',
+    fcNote: 'Built from the MSE 1 and MSE 2 papers, the 2025 and 2026 papers and the question banks in your guide. It is a forecast to revise from, not part of your guide.',
+    fcHow: '<div class="box fc-how"><p class="fc-why-label">How this faculty sets papers</p><ul><li><b>MSE 2 (19-11-2026) came word for word from the "Question bank (MSE-2)" in your guides.</b> All 16 of its questions are bank questions, taken from the early, shorter part of the bank.</li><li>MSE papers ask define / explain / illustrate (6 + 7 + 7 per unit in MSE 2). End-semester papers add an <b>analyze</b> question in the 12-mark slot (2026: 8 + 12).</li><li>So the bank questions not used yet, especially the analyze ones, are the strongest end-sem candidates. They are in the forecasts below and in the Quiz.</li></ul></div>' },
+  { key: 'cns', code: '22AMG73', name: 'Cryptography and Network Security', short: 'CNS', lines: 'CNS Lines', base: '/cns', out: 'cns/', src: 'cns/source', forecast: 'cns/forecast',
+    exam: '2026-12-21T13:00:00+05:30', examLabel: 'Mon 21 Dec, 1:00 PM', story: false, videos: false, bullet: 'CNS',
+    searchHint: 'Playfair, RSA, SHA-512, IPsec…',
+    fcNote: 'Built from the Jan 2026 end-semester paper and the question banks in your guide. It is a forecast to revise from, not part of your guide.',
+    fcHow: '<div class="box fc-how"><p class="fc-why-label">How this paper is set</p><ul><li><b>One question per unit, with an OR choice.</b> The Jan 2026 paper: Units 1 and 2 = 8 + 6 + 6, Units 3 and 4 = 8 + 12, Unit 5 = 8 + 8 + 4.</li><li>In Units 1 and 2 the two 6-mark parts are numericals: Playfair, Vigenère, Hill, rail fence, RSA, Diffie–Hellman and AES. Units 3 and 4 put an <b>analyze</b> question with a diagram in the 12-mark slot.</li><li>Questions follow the official question banks closely, so the bank questions not asked yet are the strongest candidates. They are in the forecasts below and in the Quiz.</li></ul></div>' },
+];
+let S = SUBJECTS[0];
 const UNIT_COUNT = 5;
 const SPLIT_WORDS = 1200; // sections longer than this split at their sub-headings
 const WPM = 200;
@@ -127,7 +140,7 @@ function parseUnit(file) {
   // The guides link to each other by their download names (RL_Unit5_Study_Guide.html#which); point those at the site's pages.
   $('main a[href^="RL_Unit"]').each((_, a) => {
     const m = ($(a).attr('href') || '').match(/^RL_Unit(\d)_Study_Guide\.html(#.*)?$/);
-    if (m) $(a).attr('href', `/unit-${m[1]}/${m[2] || ''}`);
+    if (m) $(a).attr('href', `${S.base}/unit-${m[1]}/${m[2] || ''}`);
   });
 
   // --- Diagrams (markup only; every drawing and label stays as written) ---
@@ -286,14 +299,14 @@ function parseUnit(file) {
 // ---------- exam forecast (written by Claude, kept apart from the guides) ----------
 // forecast/unit-N.mjs holds 15 likely questions per unit with sources, reasoning and answers. Each unit gets them as its
 // last chapter (three stations of five), and /forecast/ gathers all units on one printable page.
-const FORECAST = {};
-for (let n = 1; n <= UNIT_COUNT; n++) {
-  const f = path.join(ROOT, 'forecast', `unit-${n}.mjs`);
-  if (fs.existsSync(f)) FORECAST[n] = (await import(new URL(`./forecast/unit-${n}.mjs`, import.meta.url))).default;
+for (const sj of SUBJECTS) {
+  sj.FORECAST = {};
+  for (let n = 1; n <= UNIT_COUNT; n++) {
+    const f = path.join(ROOT, sj.forecast, `unit-${n}.mjs`);
+    if (fs.existsSync(f)) sj.FORECAST[n] = (await import(pathToFileURL(f).href)).default;
+  }
 }
 const FC_PER_STOP = 5;
-const FC_HOW = '<div class="box fc-how"><p class="fc-why-label">How this faculty sets papers</p><ul><li><b>MSE 2 (19-11-2026) came word for word from the "Question bank (MSE-2)" in your guides.</b> All 16 of its questions are bank questions, taken from the early, shorter part of the bank.</li><li>MSE papers ask define / explain / illustrate (6 + 7 + 7 per unit in MSE 2). End-semester papers add an <b>analyze</b> question in the 12-mark slot (2026: 8 + 12).</li><li>So the bank questions not used yet, especially the analyze ones, are the strongest end-sem candidates. They are in the forecasts below and in the Quiz.</li></ul></div>';
-const FC_NOTE = 'Built from the MSE 1 and MSE 2 papers, the 2025 and 2026 papers and the question banks in your guide. It is a forecast to revise from, not part of your guide.';
 
 function fcQuestion(q, i, u, idp = '') {
   const no = i + 1;
@@ -315,12 +328,12 @@ function fcQuestion(q, i, u, idp = '') {
 <div class="fc-why"><p class="fc-why-label">${q.notAsked ? 'Why read it anyway' : 'Why this question'}</p><ul class="fc-from">${from}</ul><p>${tex(q.why)}</p></div>
 ${q.draw ? `<p class="fc-draw"><b>Draw</b> ${tex(q.draw)}</p>` : ''}
 ${body}
-<p class="fc-see"><a href="/unit-${u}/#${esc(q.see)}">Read this in your Unit ${u} guide</a></p>
+<p class="fc-see"><a href="${S.base}/unit-${u}/#${esc(q.see)}">Read this in your Unit ${u} guide</a></p>
 </article>`;
 }
 
 function addForecast(u) {
-  const f = FORECAST[u.num];
+  const f = S.FORECAST[u.num];
   if (!f) return;
   const qs = f.questions;
   const groups = [];
@@ -330,8 +343,8 @@ function addForecast(u) {
     const id = `forecast${k ? '-' + (k + 1) : ''}`;
     const label = end - start === 1 ? `Question ${end}` : `Questions ${start + 1}–${end}`;
     const intro = k === 0 ? `<h2 class="sec" id="forecast-top">Exam forecast · 15 likely questions</h2>
-<div class="box fc-note"><p><b>Written by Claude, not from your guide.</b> ${esc(FC_NOTE)}</p></div>
-${FC_HOW}
+<div class="box fc-note"><p><b>Written by Claude, not from your guide.</b> ${esc(S.fcNote)}</p></div>
+${S.fcHow}
 <h3>The pattern in the papers</h3>
 ${tex(f.pattern)}` : qs.slice(start, end).every((q) => q.notAsked) ? `<h2 class="sec">Not asked yet · ${label}</h2>
 <div class="box fc-note"><p><b>Read once, for safety.</b> No MSE or past paper has asked these topics yet, so they are less likely than the 15 above. They fill the gaps so that nothing in the syllabus surprises you.</p></div>` : `<h2 class="sec">Exam forecast · ${label}</h2>`;
@@ -354,32 +367,32 @@ ${qs.slice(start, end).map((q, j) => fcQuestion(q, start + j, u.num)).join('\n')
 }
 
 function forecastPage(units) {
-  const list = units.filter((u) => FORECAST[u.num]);
+  const list = units.filter((u) => S.FORECAST[u.num]);
   const katexCss = [...new Set(units.map((u) => `/assets/${u.katexFile}`))];
   const nav = list.map((u) => `<a href="#fc-unit-${u.num}" style="--line:${LINES[u.num].color}">${bullet(u.num)}<span>Unit ${u.num}</span></a>`).join('');
   const blocks = list.map((u) => {
-    const f = FORECAST[u.num], L = LINES[u.num];
+    const f = S.FORECAST[u.num], L = LINES[u.num];
     return `<section class="rev-unit fc" id="fc-unit-${u.num}" style="--line:${L.color};--line-ink:${L.ink};--line-tint:${L.tint}">
-<div class="rev-head">${bullet(u.num)}<h2>Unit ${u.num} · ${esc(u.unitTitle)}</h2><a class="rev-open" href="/unit-${u.num}/#forecast">Open in the unit</a></div>
+<div class="rev-head">${bullet(u.num)}<h2>Unit ${u.num} · ${esc(u.unitTitle)}</h2><a class="rev-open" href="${S.base}/unit-${u.num}/#forecast">Open in the unit</a></div>
 <h3>The pattern in the papers</h3>
 ${tex(f.pattern)}
 ${f.questions.map((q, i) => fcQuestion(q, i, u.num, `u${u.num}-`)).join('\n')}
 </section>`;
   }).join('\n');
-  return `${head({ title: `Exam forecast · RL ${COURSE.code}`, desc: '15 likely questions per unit with sources, reasoning and 12-point answers.', css: katexCss })}
-<body class="page-revise page-forecast" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
+  return `${head({ title: `Exam forecast · ${S.short} ${S.code}`, desc: '15 likely questions per unit with sources, reasoning and 12-point answers.', css: katexCss })}
+<body data-subject="${S.key}" class="page-revise page-forecast" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
 <a class="skip" href="#main">Skip to content</a>
 ${topbar({})}
 <main id="main" class="reader revise" tabindex="-1">
 <header class="rev-mast"><h1>Exam forecast</h1><p>Fifteen likely questions for each unit: MSE 1, MSE 2 and past-paper questions first, then close variants. Each one says where it came from and why it is likely, and theory answers come in 12 points, most important first, with a line where to stop for the smaller mark values.</p>
-<div class="box fc-note"><p><b>Written by Claude, not from your guide.</b> ${esc(FC_NOTE)}</p></div>
-${FC_HOW}
+<div class="box fc-note"><p><b>Written by Claude, not from your guide.</b> ${esc(S.fcNote)}</p></div>
+${S.fcHow}
 <div class="fs-actions"><button class="btn btn-know" type="button" onclick="print()"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8V3h10v5M5 15H3V9h14v6h-2M6 12h8v5H6z"/></svg>Print or save as PDF</button></div>
 <nav class="rev-nav" aria-label="Units">${nav}</nav></header>
 ${blocks}
 </main>
 <footer class="page-foot">${MADE}</footer>
-${SEARCH_DIALOG}
+${searchDialog()}
 </body>
 </html>`;
 }
@@ -394,7 +407,7 @@ function quizItems(u) {
   const fix = (html) => {
     const w = load(`<div id="__w">${html}</div>`, null, false);
     w('.fig-zoom, .vids').remove();
-    w('a[href^="#"]').each((_, a) => { const h = w(a).attr('href'); if (h.length > 1) w(a).attr('href', `/unit-${num}/${h}`); });
+    w('a[href^="#"]').each((_, a) => { const h = w(a).attr('href'); if (h.length > 1) w(a).attr('href', `${S.base}/unit-${num}/${h}`); });
     return w('#__w').html().trim();
   };
   const where = (el) => {
@@ -419,7 +432,7 @@ function quizItems(u) {
       q: fix($.html(q)),
       a: fix(rest.map((_, r) => $.html(r)).get().join('\n')),
       from: title.length ? squash(title.text()) : '',
-      go: `/unit-${num}/#${id === st.id ? st.id : id}`, station: st.title,
+      go: `${S.base}/unit-${num}/#${id === st.id ? st.id : id}`, station: st.title,
     });
   });
   for (const c of u.cards) {
@@ -427,7 +440,7 @@ function quizItems(u) {
     items.push({
       k: `u${num}${c.id}`, u: num, type: 'f', src: 'Formula', no: c.no, name: c.name,
       a: fix(`<div class="fb-formula">${c.formula}</div>${c.shortcut ? `<p class="fb-short"><b>Shortcut</b> ${c.shortcut}</p>` : ''}`),
-      go: `/unit-${num}/#${c.id}`, station: st ? st.title : '',
+      go: `${S.base}/unit-${num}/#${c.id}`, station: st ? st.title : '',
     });
   }
   return items;
@@ -436,8 +449,8 @@ function quizItems(u) {
 function quizPage(units, counts) {
   const katex = [...new Set(units.map((u) => `/assets/${u.katexFile}`))];
   const chips = units.map((u) => `<label class="qz-chip" style="--line:${LINES[u.num].color}"><input type="checkbox" name="unit" value="${u.num}" checked>${bullet(u.num)}<span>${counts[u.num].q} questions · ${counts[u.num].f} formulas</span></label>`).join('');
-  return `${head({ title: `Quiz · RL ${COURSE.code}`, desc: 'Random questions and formulas from all five units. Miss one and it takes you to the section to read.', css: katex })}
-<body class="page-quiz" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
+  return `${head({ title: `Quiz · ${S.short} ${S.code}`, desc: 'Random questions and formulas from all five units. Miss one and it takes you to the section to read.', css: katex })}
+<body data-subject="${S.key}" class="page-quiz" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
 <a class="skip" href="#main">Skip to content</a>
 ${topbar({})}
 <main id="main" class="reader quiz" tabindex="-1">
@@ -455,7 +468,7 @@ ${topbar({})}
 <button class="qz-reset" id="qz-reset" type="button">Reset quiz history</button>
 </main>
 <footer class="page-foot">${MADE}</footer>
-${SEARCH_DIALOG}
+${searchDialog()}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>`;
@@ -505,7 +518,7 @@ function topbar({ unit, stopsCount, subjects }) {
   <div class="tb-actions"></div>
 </header>`;
   return `<header class="topbar">
-  <a class="tb-home" href="/rl/" aria-label="All Reinforcement Learning units">${ICONS.map}<span>RL Lines</span></a>
+  <a class="tb-home" href="/${S.key}/" aria-label="All ${S.name} units">${ICONS.map}<span>${S.lines}</span></a>
   ${unit ? `<div class="tb-where">${bullet(unit.num, `style="--line:${LINES[unit.num].color};view-transition-name:line-${unit.num}"`)}<div class="tb-text"><span class="tb-title">${esc(unit.unitTitle)}</span><span class="tb-meta" id="tb-meta">${stopsCount} stations</span></div></div>` : '<div class="tb-where"></div>'}
   <div class="tb-actions">
     ${unit ? `<button class="tb-btn" type="button" data-action="deck" aria-label="Formula flashcards" title="Formula flashcards">${ICONS.deck}<span class="tb-label">Flashcards</span></button>
@@ -518,10 +531,10 @@ function topbar({ unit, stopsCount, subjects }) {
 </header>`;
 }
 
-const SEARCH_DIALOG = `<dialog class="search" id="search" aria-label="Search">
+const searchDialog = () => `<dialog class="search" id="search" aria-label="Search">
   <div class="search-box">
     ${ICONS.search}
-    <input id="search-input" type="search" placeholder="Search every unit: Bellman, discount, recycling robot…" autocomplete="off" spellcheck="false" aria-controls="search-results">
+    <input id="search-input" type="search" placeholder="Search every unit: ${S.searchHint}" autocomplete="off" spellcheck="false" aria-controls="search-results">
     <button class="icon-btn" type="button" data-action="close-search" aria-label="Close search">${ICONS.close}</button>
   </div>
   <ol class="search-results" id="search-results" role="listbox"></ol>
@@ -548,8 +561,8 @@ function unitPage(u, allUnits) {
   const articles = u.stops.map((s, i) => `<article class="stop" id="stop-${esc(s.id)}" data-stop="${esc(s.id)}"${i ? ' hidden' : ''}>
 ${s.html}
 </article>`).join('\n');
-  return `${head({ title: `Unit ${u.num} · ${u.unitTitle} · RL ${COURSE.code}`, desc: `${COURSE.name} Unit ${u.num}: ${u.unitTitle}. Study guide split into stations.`, css: [`/assets/${u.katexFile}`] })}
-<body class="page-unit" style="--line:${line.color};--line-ink:${line.ink};--line-tint:${line.tint}">
+  return `${head({ title: `Unit ${u.num} · ${u.unitTitle} · ${S.short} ${S.code}`, desc: `${S.name} Unit ${u.num}: ${u.unitTitle}. Study guide split into stations.`, css: [`/assets/${u.katexFile}`] })}
+<body data-subject="${S.key}" class="page-unit" style="--line:${line.color};--line-ink:${line.ink};--line-tint:${line.tint}">
 <a class="skip" href="#main">Skip to content</a>
 ${topbar({ unit: u, stopsCount: u.stops.length })}
 <nav class="rail" id="rail" aria-label="Unit ${u.num} stations">
@@ -565,14 +578,14 @@ ${articles}
 <div class="peek" id="peek" role="dialog" aria-modal="false" hidden></div>
 <div class="deck" id="deck" role="dialog" aria-modal="true" aria-label="Formula flashcards" hidden></div>
 <div class="terminus" id="terminus" role="dialog" aria-modal="true" aria-label="Unit complete" hidden></div>
-${SEARCH_DIALOG}
+${searchDialog()}
 <script type="application/json" id="unit-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
 </body>
 </html>`;
 }
 
 function landingPage(units) {
-  const storyTotal = CHAPTERS.reduce((a, c) => a + c.stops.length, 0);
+  const storyTotal = S.story ? CHAPTERS.reduce((a, c) => a + c.stops.length, 0) : 0;
   const storyDots = '<span class="route-fill"></span>' + CHAPTERS.map((c) => `<i class="st" data-ids="${c.stops.map((s) => s.id).join(' ')}" style="--line:${c.unit ? LINES[c.unit].color : '#16191f'}" title="${esc(c.title)}"></i>`).join('');
   const story = `<li class="line-row service story-row" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3" data-story data-total="${storyTotal}">
   <a class="line-link" href="/story/">
@@ -596,13 +609,13 @@ function landingPage(units) {
     for (const s of u.stops) { const g = groups.at(-1); if (g && g.p === s.parent) g.ids.push(s.id); else groups.push({ p: s.parent, title: s.title, ids: [s.id] }); }
     const stations = '<span class="route-fill"></span>' + groups.map((g) => `<i class="st" data-ids="${esc(g.ids.join(' '))}" title="${esc(g.title)}"></i>`).join('');
     rows.push(`<li class="line-row" style="--line:${line.color};--line-ink:${line.ink};--line-tint:${line.tint}" data-unit="${n}" data-total="${u.stops.length}">
-  <a class="line-link" href="/unit-${n}/">
+  <a class="line-link" href="${S.base}/unit-${n}/">
     <div class="line-id"><span class="bullet-stack"><span class="unit-word">Unit</span>${bullet(n, `style="--line:${line.color};view-transition-name:line-${n}"`)}</span><div><span class="line-name">${esc(u.unitTitle)}</span><span class="line-sub"><span data-done>0</span> of ${u.stops.length} stations · ${u.stats.formulas} formulas · ${u.stats.numericals} numericals</span><span class="ticket-stamp">Cleared</span></div></div>
     <div class="route" aria-hidden="true">${stations}</div>
   </a>
 </li>`);
   }
-  const decks = units.filter((u) => u.cards.length).map((u) => `<a class="deck-chip" href="/unit-${u.num}/#deck" style="--line:${LINES[u.num].color}" aria-label="Unit ${u.num}: ${u.cards.length} cards">${bullet(u.num)}<span>${u.cards.length}</span></a>`).join('');
+  const decks = units.filter((u) => u.cards.length).map((u) => `<a class="deck-chip" href="${S.base}/unit-${u.num}/#deck" style="--line:${LINES[u.num].color}" aria-label="Unit ${u.num}: ${u.cards.length} cards">${bullet(u.num)}<span>${u.cards.length}</span></a>`).join('');
   const formulaCount = units.reduce((a, u) => a + u.cards.length, 0);
   const hasPrac = units.some((u) => u.stops.some((s) => s.parent === 'prac'));
   const arrow = '<svg class="tool-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>';
@@ -610,44 +623,44 @@ function landingPage(units) {
   <a class="line-link" href="${href}"><div class="line-id"><span class="bullet">${b}</span><div><span class="line-name">${name}</span><span class="line-sub">${sub}</span></div></div>${arrow}</a>
 </li>`;
   const tools = [
-    Object.keys(FORECAST).length ? tool('/forecast/', 'E', 'Exam forecast', '15 likely questions per unit, with why and 12-point answers') : '',
-    tool('/quiz/', 'Q', 'Quiz', 'Random questions and formulas from every unit. Miss one and it shows you where to read', ' data-quiz'),
-    hasPrac ? tool('/practice/', 'P', 'Practice line', 'Scenario, numerical and "pick the method" practice from every unit') : '',
-    tool('/revise/', 'R', 'Night-before express', 'Every unit\'s revision pages on one line'),
-    tool('/formulas/', 'F', 'Formula sheet', `All ${formulaCount} formulas on one page, ready to print`),
+    Object.keys(S.FORECAST).length ? tool(`${S.base}/forecast/`, 'E', 'Exam forecast', '15 likely questions per unit, with why and 12-point answers') : '',
+    tool(`${S.base}/quiz/`, 'Q', 'Quiz', 'Random questions and formulas from every unit. Miss one and it shows you where to read', ' data-quiz'),
+    hasPrac ? tool(`${S.base}/practice/`, 'P', 'Practice line', 'Scenario, numerical and "pick the method" practice from every unit') : '',
+    tool(`${S.base}/revise/`, 'R', 'Night-before express', 'Every unit\'s revision pages on one line'),
+    tool(`${S.base}/formulas/`, 'F', 'Formula sheet', `All ${formulaCount} formulas on one page, ready to print`),
     `<li class="line-row service tool-row decks" style="--line:#16191f;--line-ink:#16191f">
   <div class="line-link"><div class="line-id"><span class="bullet deck-bullet">${ICONS.deck}</span><div><span class="line-name">Formula flashcards</span><span class="line-sub">Recall each formula, then flip to check</span></div></div>
   <div class="deck-chips" aria-label="Flashcards by unit">${decks}</div></div>
 </li>`,
   ].filter(Boolean).join('\n');
-  return `${head({ title: `${COURSE.name} (${COURSE.code}) · Study lines`, desc: 'Unit-by-unit study guide for Reinforcement Learning 22AM72: concepts, formulas, solved numericals, PYQs and revision.' })}
-<body class="page-home">
+  return `${head({ title: `${S.name} (${S.code}) · Study lines`, desc: `Unit-by-unit study guide for ${S.name} ${S.code}: concepts, formulas, solved numericals, past-paper questions and revision.` })}
+<body data-subject="${S.key}" class="page-home">
 <a class="skip" href="#main">Skip to content</a>
 ${topbar({})}
 <main id="main" class="home" tabindex="-1">
   <section class="masthead">
     <div class="mast-title">
       <a class="mast-back" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg>All subjects</a>
-      <h1>${COURSE.name}</h1>
-      <p class="mast-sub">${COURSE.code} · five units, one station at a time</p>
+      <h1>${S.name}</h1>
+      <p class="mast-sub">${S.code} · five units, one station at a time</p>
     </div>
-    <div class="countdown" id="countdown" data-exam="${EXAM}" hidden>
+    <div class="countdown" id="countdown" data-exam="${S.exam}" hidden>
       <p class="cd-num" id="cd-num"></p>
-      <p class="cd-label">to the exam · Fri 18 Dec, 1:00 PM</p>
+      <p class="cd-label">to the exam · ${S.examLabel}</p>
     </div>
   </section>
-  <a class="resume" id="resume" href="/rl/" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 18V3h9l-2 3.5L14 10H5"/></svg><span><b>Resume</b> <span id="resume-text"></span></span></a>
-  <div class="home-grid">
+  <a class="resume" id="resume" href="/${S.key}/" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 18V3h9l-2 3.5L14 10H5"/></svg><span><b>Resume</b> <span id="resume-text"></span></span></a>
+  <div class="home-grid${S.story ? '' : ' no-story'}">
     <section class="hg-units" aria-labelledby="h-units"><h2 class="hg-label" id="h-units">Unit notes</h2>
       <ol class="network">
 ${rows.join('\n')}
       </ol>
     </section>
-    <section class="hg-story" aria-labelledby="h-story"><h2 class="hg-label" id="h-story">The big picture</h2>
+${S.story ? `    <section class="hg-story" aria-labelledby="h-story"><h2 class="hg-label" id="h-story">The big picture</h2>
       <ol class="network">
 ${story}
       </ol>
-    </section>
+    </section>` : ''}
     <section class="hg-tools" aria-labelledby="h-tools"><h2 class="hg-label" id="h-tools">Practise and revise</h2>
       <ol class="network">
 ${tools}
@@ -657,17 +670,25 @@ ${tools}
   <p class="home-foot">Tips: <kbd>Ctrl K</kbd> searches everything · <kbd>←</kbd> <kbd>→</kbd> move between stations · works offline after your first visit<button class="install" id="install" type="button" hidden>Install app</button></p>
 </main>
 <footer class="page-foot">${MADE}</footer>
-${SEARCH_DIALOG}
+${searchDialog()}
 </body>
 </html>`;
 }
 
-// The front door: one line per subject. Reinforcement Learning is the first.
-function subjectsPage(units) {
-  const total = units.reduce((a, u) => a + u.stops.length, 0);
-  const dots = '<span class="route-fill"></span>' + units.map((u) => `<i class="st" data-unit="${u.num}" data-total="${u.stops.length}" style="--line:${LINES[u.num].color}" title="Unit ${u.num} · ${esc(u.unitTitle)}"></i>`).join('');
-  return `${head({ title: 'Study Lines · Subjects', desc: 'Study guides, one subject at a time: Reinforcement Learning (22AM72) and more to come.' })}
-<body class="page-subjects">
+// The front door: one line per subject.
+function subjectsPage(built) {
+  const rows = built.map(({ sj, units }) => {
+    const total = units.reduce((a, u) => a + u.stops.length, 0);
+    const dots = '<span class="route-fill"></span>' + units.map((u) => `<i class="st" data-unit="${u.num}" data-total="${u.stops.length}" style="--line:${LINES[u.num].color}" title="Unit ${u.num} · ${esc(u.unitTitle)}"></i>`).join('');
+    return `    <li class="line-row subject-row" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3" data-subject="${sj.key}" data-total="${total}">
+      <a class="line-link" href="/${sj.key}/">
+        <div class="line-id"><span class="bullet subject-bullet">${sj.bullet}</span><div><span class="line-name">${esc(sj.name)}</span><span class="line-sub">${sj.code} · ${units.length} units · <span data-done>0</span> of ${total} stations</span></div></div>
+        <div class="route" aria-hidden="true">${dots}</div>
+      </a>
+    </li>`;
+  }).join('\n');
+  return `${head({ title: 'Study Lines · Subjects', desc: `Study guides, one subject at a time: ${built.map(({ sj }) => `${sj.name} (${sj.code})`).join(', ')}.` })}
+<body data-subject="rl" class="page-subjects">
 <a class="skip" href="#main">Skip to content</a>
 ${topbar({ subjects: true })}
 <main id="main" class="home subjects" tabindex="-1">
@@ -678,16 +699,7 @@ ${topbar({ subjects: true })}
     </div>
   </section>
   <ol class="network subject-list">
-    <li class="line-row subject-row" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3" data-subject="rl" data-total="${total}">
-      <a class="line-link" href="/rl/">
-        <div class="line-id"><span class="bullet subject-bullet">RL</span><div><span class="line-name">${esc(COURSE.name)}</span><span class="line-sub">${COURSE.code} · ${units.length} units · <span data-done>0</span> of ${total} stations</span></div></div>
-        <div class="route" aria-hidden="true">${dots}</div>
-      </a>
-    </li>
-    <li class="line-row soon" style="--line:#9aa1ad;--line-ink:#5b6270">
-      <div class="line-id"><span class="bullet subject-bullet">+</span><div><span class="line-name">Next subject</span><span class="line-sub">Opens when its guides are added</span></div></div>
-      <div class="route soon-route" aria-hidden="true"></div>
-    </li>
+${rows}
   </ol>
 </main>
 <footer class="page-foot">${MADE}</footer>
@@ -705,16 +717,16 @@ function revisePage(units) {
     const html = st.map((s) => s.html).join('\n')
       .replace(/\sid="([^"]+)"/g, ` id="u${u.num}-$1"`)
       .replace(/url\(#([^)]+)\)/g, `url(#u${u.num}-$1)`)
-      .replace(/href="#([^"]+)"/g, (m, id) => (st.some((s) => s.html.includes(` id="${id}"`)) ? `href="#u${u.num}-${id}"` : `href="/unit-${u.num}/#${id}"`));
+      .replace(/href="#([^"]+)"/g, (m, id) => (st.some((s) => s.html.includes(` id="${id}"`)) ? `href="#u${u.num}-${id}"` : `href="${S.base}/unit-${u.num}/#${id}"`));
     nav.push(`<a href="#unit-${u.num}" style="--line:${LINES[u.num].color}">${bullet(u.num)}<span>${esc(u.unitTitle)}</span></a>`);
     blocks.push(`<section class="rev-unit" id="unit-${u.num}" style="--line:${LINES[u.num].color};--line-ink:${LINES[u.num].ink};--line-tint:${LINES[u.num].tint}" data-unit="${u.num}">
-<div class="rev-head">${bullet(u.num)}<h2>Unit ${u.num} · ${esc(u.unitTitle)}</h2><a class="rev-open" href="/unit-${u.num}/">Open the full unit</a></div>
+<div class="rev-head">${bullet(u.num)}<h2>Unit ${u.num} · ${esc(u.unitTitle)}</h2><a class="rev-open" href="${S.base}/unit-${u.num}/">Open the full unit</a></div>
 ${html}
 </section>`);
   }
   const katex = [...new Set(units.map((u) => `/assets/${u.katexFile}`))];
-  return `${head({ title: `Night-before express · RL ${COURSE.code}`, desc: 'Every unit\'s revision section on one page.', css: katex })}
-<body class="page-revise" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
+  return `${head({ title: `Night-before express · ${S.short} ${S.code}`, desc: 'Every unit\'s revision section on one page.', css: katex })}
+<body data-subject="${S.key}" class="page-revise" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
 <a class="skip" href="#main">Skip to content</a>
 ${topbar({})}
 <main id="main" class="reader revise" tabindex="-1">
@@ -722,7 +734,7 @@ ${topbar({})}
 ${blocks.join('\n')}
 </main>
 <footer class="page-foot">${MADE}</footer>
-${SEARCH_DIALOG}
+${searchDialog()}
 </body>
 </html>`;
 }
@@ -740,11 +752,11 @@ function storyPage(units) {
   const chapters = CHAPTERS.map((c) => {
     const col = c.unit ? LINES[c.unit] : { color: '#16191f', ink: '#16191f', tint: '#eef0f3' };
     const head = c.unit
-      ? `<div class="ch-head">${bullet(c.unit)}<div><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p></div><a class="ch-open" href="/unit-${c.unit}/">Open Unit ${c.unit}</a></div>`
+      ? `<div class="ch-head">${bullet(c.unit)}<div><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p></div><a class="ch-open" href="${S.base}/unit-${c.unit}/">Open Unit ${c.unit}</a></div>`
       : `<div class="ch-head"><span class="bullet">P</span><div><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p></div></div>`;
     const stops = c.stops.map((s) => {
       k++;
-      const go = s.go.map(([u, id, label]) => `<a class="s-go-link" href="/unit-${u}/#${id}" style="--line:${LINES[u].color}" title="Unit ${u}: ${esc(unitTitle(u))}">${bullet(u)}<span>${esc(label)}</span></a>`).join('');
+      const go = s.go.map(([u, id, label]) => `<a class="s-go-link" href="${S.base}/unit-${u}/#${id}" style="--line:${LINES[u].color}" title="Unit ${u}: ${esc(unitTitle(u))}">${bullet(u)}<span>${esc(label)}</span></a>`).join('');
       return `<li class="sstop" id="${s.id}" data-k="${k}">
   <h3><span class="sdot" aria-hidden="true"></span><span class="s-num">${k}</span>${esc(s.title)}</h3>
   <div class="s-body">${tex(s.body)}</div>
@@ -762,8 +774,8 @@ ${stops}
   }).join('\n');
   const rows = EPILOGUE.rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${tex(c)}</td>` : `<th scope="row">${tex(c)}</th>`)).join('')}</tr>`).join('');
   const katexCss = units[0] ? [`/assets/${units[0].katexFile}`] : [];
-  return `${head({ title: `The whole story · RL ${COURSE.code}`, desc: 'Reinforcement Learning, Units 1 to 5, told as one story with links into every unit.', css: katexCss })}
-<body class="page-story" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3">
+  return `${head({ title: `The whole story · ${S.short} ${S.code}`, desc: 'Reinforcement Learning, Units 1 to 5, told as one story with links into every unit.', css: katexCss })}
+<body data-subject="${S.key}" class="page-story" style="--line:#16191f;--line-ink:#16191f;--line-tint:#eef0f3">
 <a class="skip" href="#main">Skip to content</a>
 ${topbar({})}
 <div class="story-progress" aria-hidden="true"><span id="story-bar"></span></div>
@@ -785,7 +797,7 @@ ${chapters}
 </section>
 </main>
 <footer class="page-foot">${MADE}</footer>
-${SEARCH_DIALOG}
+${searchDialog()}
 </body>
 </html>`;
 }
@@ -798,20 +810,20 @@ function practicePage(units) {
     const html = st.map((s) => s.html).join('\n')
       .replace(/\sid="([^"]+)"/g, ` id="u${u.num}-$1"`)
       .replace(/url\(#([^)]+)\)/g, `url(#u${u.num}-$1)`)
-      .replace(/href="#([^"]+)"/g, (m, id) => (st.some((s) => s.html.includes(` id="${id}"`)) ? `href="#u${u.num}-${id}"` : `href="/unit-${u.num}/#${id}"`));
+      .replace(/href="#([^"]+)"/g, (m, id) => (st.some((s) => s.html.includes(` id="${id}"`)) ? `href="#u${u.num}-${id}"` : `href="${S.base}/unit-${u.num}/#${id}"`));
     nav.push(`<a href="#unit-${u.num}" style="--line:${LINES[u.num].color}">${bullet(u.num)}<span>${esc(u.unitTitle)}</span></a>`);
     blocks.push(`<section class="rev-unit" id="unit-${u.num}" style="--line:${LINES[u.num].color};--line-ink:${LINES[u.num].ink};--line-tint:${LINES[u.num].tint}" data-unit="${u.num}">
-<div class="rev-head">${bullet(u.num)}<h2>Unit ${u.num} · ${esc(u.unitTitle)}</h2><a class="rev-open" href="/unit-${u.num}/#prac">Open in the unit</a></div>
+<div class="rev-head">${bullet(u.num)}<h2>Unit ${u.num} · ${esc(u.unitTitle)}</h2><a class="rev-open" href="${S.base}/unit-${u.num}/#prac">Open in the unit</a></div>
 ${html}
 </section>`);
   }
   // A link to another unit's section that is also on this page stays on this page.
   const page = blocks.join('\n');
-  const joined = page.replace(/href="\/unit-(\d)\/#([^"]+)"/g, (m, n, id) => (page.includes(` id="u${n}-${id}"`) ? `href="#u${n}-${id}"` : m));
+  const joined = page.replace(new RegExp(`href="${S.base}/unit-(\\d)/#([^"]+)"`, 'g'), (m, n, id) => (page.includes(` id="u${n}-${id}"`) ? `href="#u${n}-${id}"` : m));
   blocks.length = 0; blocks.push(joined);
   const katex = [...new Set(units.map((u) => `/assets/${u.katexFile}`))];
-  return `${head({ title: `Practice line · RL ${COURSE.code}`, desc: 'Every unit\'s MSE-style practice on one page: scenarios, numerical drills, symbolic templates and example banks.', css: katex })}
-<body class="page-revise page-practice" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
+  return `${head({ title: `Practice line · ${S.short} ${S.code}`, desc: 'Every unit\'s MSE-style practice on one page: scenarios, numerical drills, symbolic templates and example banks.', css: katex })}
+<body data-subject="${S.key}" class="page-revise page-practice" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
 <a class="skip" href="#main">Skip to content</a>
 ${topbar({})}
 <main id="main" class="reader revise" tabindex="-1">
@@ -819,7 +831,7 @@ ${topbar({})}
 ${blocks.join('\n')}
 </main>
 <footer class="page-foot">${MADE}</footer>
-${SEARCH_DIALOG}
+${searchDialog()}
 </body>
 </html>`;
 }
@@ -833,7 +845,7 @@ function formulaSheetPage(units) {
   const blocks = units.filter((u) => u.cards.length).map((u) => {
     const L = LINES[u.num];
     const cards = u.cards.map((c) => `<article class="fs-card" id="fs-u${u.num}-${esc(c.id)}">
-  <h3><span class="pill">${esc(c.no)}</span><span class="fs-name">${esc(c.name)}</span><a class="fs-open" href="/unit-${u.num}/#${esc(c.id)}" aria-label="Open ${esc(c.no)} in Unit ${u.num}" title="Open in the unit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4h8v8M16 4 6 14"/></svg></a></h3>
+  <h3><span class="pill">${esc(c.no)}</span><span class="fs-name">${esc(c.name)}</span><a class="fs-open" href="${S.base}/unit-${u.num}/#${esc(c.id)}" aria-label="Open ${esc(c.no)} in Unit ${u.num}" title="Open in the unit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4h8v8M16 4 6 14"/></svg></a></h3>
   <div class="fb-formula">${c.formula}</div>
   ${c.shortcut ? `<p class="fb-short"><b>Shortcut</b> ${c.shortcut}</p>` : ''}
 </article>`).join('\n');
@@ -844,8 +856,8 @@ ${cards}
 </div>
 </section>`;
   }).join('\n');
-  return `${head({ title: `Formula sheet · RL ${COURSE.code}`, desc: `All ${total} formulas from the five units on one page, with their shortcuts. Ready to print or save as PDF.`, css: katex })}
-<body class="page-formulas" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
+  return `${head({ title: `Formula sheet · ${S.short} ${S.code}`, desc: `All ${total} formulas from the five units on one page, with their shortcuts. Ready to print or save as PDF.`, css: katex })}
+<body data-subject="${S.key}" class="page-formulas" style="--line:#16191f;--line-ink:#16191f;--line-tint:#f1f2f4">
 <a class="skip" href="#main">Skip to content</a>
 ${topbar({})}
 <main id="main" class="reader formulas" tabindex="-1">
@@ -853,10 +865,10 @@ ${topbar({})}
 <div class="fs-actions"><button class="btn btn-know" type="button" id="fs-print"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8V3h10v5M5 15H3V9h14v6h-2M6 12h8v5H6z"/></svg>Print or save as PDF</button><label class="fs-toggle"><input type="checkbox" id="fs-short" checked> Show shortcuts</label></div>
 <nav class="rev-nav" aria-label="Units">${nav}</nav></header>
 ${blocks}
-<p class="fs-print-foot">RL ${COURSE.code} formula sheet · from the RL Lines study guide</p>
+<p class="fs-print-foot">${S.short} ${S.code} formula sheet · from the ${S.lines} study guide</p>
 </main>
 <footer class="page-foot">${MADE}</footer>
-${SEARCH_DIALOG}
+${searchDialog()}
 </body>
 </html>`;
 }
@@ -864,38 +876,54 @@ ${SEARCH_DIALOG}
 // ---------- build ----------
 let BUILD = '';
 function main() {
-  const files = fs.readdirSync(SRC).filter((f) => /^unit-\d+\.html$/i.test(f)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)));
-  const units = files.map((f) => parseUnit(path.join(SRC, f)));
-  units.forEach(addVideos);
-  units.forEach(addForecast);
-  BUILD = hash(files.map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('') + fs.readFileSync(path.join(SITE, 'assets', 'site.css'), 'utf8') + fs.readFileSync(path.join(SITE, 'assets', 'app.js'), 'utf8') + fs.readFileSync(new URL(import.meta.url), 'utf8') + fs.readFileSync(new URL('./story.mjs', import.meta.url), 'utf8') + fs.readFileSync(new URL('./videos.mjs', import.meta.url), 'utf8') + Object.keys(FORECAST).map((n) => fs.readFileSync(path.join(ROOT, 'forecast', `unit-${n}.mjs`), 'utf8')).join(''));
+  const built = [];
+  let hashSrc = '';
+  for (const sj of SUBJECTS) {
+    S = sj;
+    const SRC = path.join(ROOT, sj.src);
+    if (!fs.existsSync(SRC)) continue;
+    const files = fs.readdirSync(SRC).filter((f) => /^unit-\d+\.html$/i.test(f)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)));
+    if (!files.length) continue;
+    const units = files.map((f) => parseUnit(path.join(SRC, f)));
+    if (sj.videos) units.forEach(addVideos);
+    units.forEach(addForecast);
+    hashSrc += files.map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('') + Object.keys(sj.FORECAST).map((n) => fs.readFileSync(path.join(ROOT, sj.forecast, `unit-${n}.mjs`), 'utf8')).join('');
+    built.push({ sj, units });
+  }
+  BUILD = hash(hashSrc + fs.readFileSync(path.join(SITE, 'assets', 'site.css'), 'utf8') + fs.readFileSync(path.join(SITE, 'assets', 'app.js'), 'utf8') + fs.readFileSync(new URL(import.meta.url), 'utf8') + fs.readFileSync(new URL('./story.mjs', import.meta.url), 'utf8') + fs.readFileSync(new URL('./videos.mjs', import.meta.url), 'utf8'));
 
   rmrf(OUT);
   copyDir(SITE, OUT);
 
-  for (const u of units) {
-    const name = `katex-${hash(u.katexCss)}.css`;
-    u.katexFile = name;
-    if (!fs.existsSync(path.join(OUT, 'assets', name))) write(`assets/${name}`, u.katexCss);
-    write(`unit-${u.num}/index.html`, unitPage(u, units));
+  for (const { sj, units } of built) {
+    S = sj;
+    const o = sj.out;
+    for (const u of units) {
+      const name = `katex-${hash(u.katexCss)}.css`;
+      u.katexFile = name;
+      if (!fs.existsSync(path.join(OUT, 'assets', name))) write(`assets/${name}`, u.katexCss);
+      write(`${o}unit-${u.num}/index.html`, unitPage(u, units));
+    }
+    write(`${sj.key}/index.html`, landingPage(units));
+    write(`${o}revise/index.html`, revisePage(units));
+    if (sj.story) write(`${o}story/index.html`, storyPage(units));
+    write(`${o}practice/index.html`, practicePage(units));
+    write(`${o}formulas/index.html`, formulaSheetPage(units));
+    if (Object.keys(sj.FORECAST).length) write(`${o}forecast/index.html`, forecastPage(units));
+    const quiz = units.flatMap(quizItems);
+    const counts = Object.fromEntries(units.map((u) => [u.num, { q: quiz.filter((x) => x.u === u.num && x.type === 'q').length, f: quiz.filter((x) => x.u === u.num && x.type === 'f').length }]));
+    write(`${o}quiz/index.html`, quizPage(units, counts));
+    write(`${o}quiz/items.json`, JSON.stringify(quiz));
+    write(`${o}search-index.json`, JSON.stringify({
+      units: units.map((u) => ({ n: u.num, t: u.unitTitle, s: Object.fromEntries(u.stops.map((s) => [s.id, s.title])) })),
+      docs: units.flatMap((u) => u.docs),
+    }));
+    write(`${o}units.json`, JSON.stringify(units.map((u) => ({ n: u.num, t: u.unitTitle, stops: u.stops.map((s) => ({ id: s.id, title: s.title })) }))));
+    console.log(`[${sj.short}] Quiz: ${quiz.filter((x) => x.type === 'q').length} questions, ${quiz.filter((x) => x.type === 'f').length} formulas`);
+    for (const u of units) console.log(`[${sj.short}] Unit ${u.num}: ${u.unitTitle} — ${u.stops.length} stations, ${u.docs.length} search entries, ${u.cards.length} flashcards`);
   }
-  write('rl/index.html', landingPage(units));
-  write('index.html', subjectsPage(units));
-  write('revise/index.html', revisePage(units));
-  write('story/index.html', storyPage(units));
-  write('practice/index.html', practicePage(units));
-  write('formulas/index.html', formulaSheetPage(units));
-  if (Object.keys(FORECAST).length) write('forecast/index.html', forecastPage(units));
-  const quiz = units.flatMap(quizItems);
-  const counts = Object.fromEntries(units.map((u) => [u.num, { q: quiz.filter((x) => x.u === u.num && x.type === 'q').length, f: quiz.filter((x) => x.u === u.num && x.type === 'f').length }]));
-  write('quiz/index.html', quizPage(units, counts));
-  write('quiz/items.json', JSON.stringify(quiz));
-  console.log(`Quiz: ${quiz.filter((x) => x.type === 'q').length} questions, ${quiz.filter((x) => x.type === 'f').length} formulas`);
-  write('search-index.json', JSON.stringify({
-    units: units.map((u) => ({ n: u.num, t: u.unitTitle, s: Object.fromEntries(u.stops.map((s) => [s.id, s.title])) })),
-    docs: units.flatMap((u) => u.docs),
-  }));
-  write('units.json', JSON.stringify(units.map((u) => ({ n: u.num, t: u.unitTitle, stops: u.stops.map((s) => ({ id: s.id, title: s.title })) }))));
+  S = SUBJECTS[0];
+  write('index.html', subjectsPage(built));
 
   // Service worker precache list.
   const all = [];
@@ -910,8 +938,6 @@ function main() {
     .replace('__VERSION__', BUILD)
     .replace('__PRECACHE__', JSON.stringify(all.map((p) => (/\.(css|js)$/.test(p) && /site\.css|app\.js/.test(p) ? `${p}?v=${BUILD}` : p))));
   fs.writeFileSync(path.join(OUT, 'sw.js'), swSrc);
-
-  for (const u of units) console.log(`Unit ${u.num}: ${u.unitTitle} — ${u.stops.length} stations, ${u.docs.length} search entries, ${u.cards.length} flashcards`);
-  console.log(`Built ${units.length} unit(s) into public/ (build ${BUILD})`);
+  console.log(`Built ${built.map(({ sj, units }) => `${sj.short}: ${units.length} unit(s)`).join(', ')} into public/ (build ${BUILD})`);
 }
 main();

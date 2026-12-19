@@ -2,3 +2,5 @@ node_modules/
 public/
 .impeccable/review/
 .impeccable/mocks/
+__pycache__/
+*.pyc

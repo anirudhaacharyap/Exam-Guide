@@ -1,0 +1,101 @@
+<h2 class="sec" id="partD">Part D · PYQs and question-bank questions, answered</h2>
+<p>Exact wording, marks and CO are kept. The Jan 2026 paper has <b>6</b> Unit 1 questions (Q1a to Q1c, and the OR choice Q2a to Q2c). The question bank has <b>17</b> Unit 1 questions (Q1 to Q17). Duplicates are answered once and the other copies point to that answer. The numerical questions are fully worked in <a href="#partC">Part C</a>; their cards here link to the working.</p>
+<h3 id="d1">D1 · X.800 services and mechanisms</h3>
+<div class="card" id="p26-1a"><div class="q"><span class="meta">PYQ Jan 2026 · 22AMG73 · Unit I Q1a · 8 marks · CO 1:2</span><span class="wording">"The X.800 standard defines security services that help protect information and system resources from various threats. Interpret the security services described in the X.800 standard in the context of protecting system resources."</span></div>
+<div class="ans">
+<p><b>Definition (1 mark).</b> A <b>security service</b> is a service provided by a protocol layer of communicating open systems that ensures adequate security of the systems or of data transfers (X.800). X.800 divides the services into <b>5 categories and 14 specific services</b>. Each service counters one or more attacks and is built from mechanisms (Section <a href="#t6a">1.6</a>).</p>
+<p><b>1. Authentication (2 marks).</b> Assures that a communication is authentic. For a single message (a warning or alarm) it assures the receiver that the message comes from the claimed source. For an ongoing connection it assures that both entities are who they claim to be at start, and that no third party can masquerade as one of them later. Two specific services: <b>peer entity authentication</b> (confirms the identity of the peer in an association) and <b>data origin authentication</b> (confirms the source of a data unit; gives no protection against duplication or modification). <i>Protects against masquerade and replay.</i></p>
+<p><b>2. Access control (1 mark).</b> Limits and controls access to host systems and applications over communication links. Each entity must first be identified or authenticated so rights can be tailored to the person. <i>Stops unauthorised use of resources.</i></p>
+<p><b>3. Data confidentiality (1 mark).</b> Protects transmitted data from passive attacks. The broadest form protects all user data between two users over a period of time; the other aspect protects <b>traffic flow</b> from analysis (source, destination, frequency, length). Specific services: connection, connectionless, selective-field and traffic-flow confidentiality.</p>
+<p><b>4. Data integrity (1 mark).</b> Applies to a stream of messages, a single message or selected fields. Connection-oriented integrity ensures messages arrive as sent, with no duplication, insertion, modification, reordering or replay; connectionless integrity protects individual messages, generally against modification only. Five specific services (with or without recovery, selective-field).</p>
+<p><b>5. Nonrepudiation (1 mark).</b> Prevents sender or receiver from denying a transmitted message: the receiver can prove the alleged sender sent it, and the sender can prove the alleged receiver received it.</p>
+<p><b>Availability and example (1 mark).</b> Availability (X.800 and RFC 4949) is the property of a resource being accessible and usable on demand by an authorised entity; it answers denial-of-service attacks and relies on access control. <i>Example, college portal:</i> OTP login = authentication; students cannot open faculty pages = access control; HTTPS = confidentiality; tamper-proof marks = integrity; a faculty member cannot deny a grade upload = nonrepudiation; portal works on result day = availability.</p>
+<p class="small">Total: 8 marks (1 + 2 + 1 + 1 + 1 + 1 + 1). If asked for 10 marks, add the list of the 14 specific services (Section <a href="#t5">1.5</a>) and the table of attacks countered.</p></div></div>
+<div class="card" id="qb-1"><div class="q"><span class="meta">Question bank · Q1</span><span class="wording">"Analyze various security services of X.800 in detail."</span></div><div class="dup">🔁 Same as <a href="#p26-1a">Jan 2026 Q1a</a> (the paper asks for 8 marks; the bank for 10, so add the 14 specific services from <a href="#t5">1.5</a>).</div></div>
+
+<div class="card" id="p26-2a"><div class="q"><span class="meta">PYQ Jan 2026 · 22AMG73 · Unit I Q2a · 8 marks · CO 1:2</span><span class="wording">"Security mechanisms are classified into those implemented within specific protocol layers and those that are independent of any particular protocol layer or security service. Describe the security mechanisms defined in the X.800 standard."</span></div>
+<div class="ans">
+<p><b>Definition and classification (1 mark).</b> A <b>security mechanism</b> is a process (or a device incorporating one) designed to detect, prevent or recover from a security attack. X.800 divides mechanisms into <b>specific</b> (implemented in a particular protocol layer, such as TCP or an application protocol) and <b>pervasive</b> (not tied to any layer or service).</p>
+<p><b>Specific mechanisms, 8 (4 marks).</b></p>
+<ul><li><b>Encipherment:</b> mathematical algorithms that make data unintelligible; recovery depends on an algorithm and zero or more keys.</li>
+<li><b>Digital signature:</b> data appended to, or a cryptographic transformation of, a data unit, letting the receiver prove source and integrity and guard against forgery.</li>
+<li><b>Access control:</b> mechanisms that enforce access rights to resources.</li>
+<li><b>Data integrity:</b> mechanisms that assure the integrity of a data unit or stream of data units.</li>
+<li><b>Authentication exchange:</b> ensures the identity of an entity by exchanging information.</li>
+<li><b>Traffic padding:</b> inserting bits into gaps in a data stream to frustrate traffic analysis.</li>
+<li><b>Routing control:</b> chooses physically secure routes and allows routing changes when a breach is suspected.</li>
+<li><b>Notarization:</b> a trusted third party assures properties of a data exchange.</li></ul>
+<p><b>Pervasive mechanisms, 5 (2 marks).</b> <b>Trusted functionality</b> (perceived to be correct against a policy); <b>security label</b> (marking that names the security attributes of a resource); <b>event detection</b> (detects security-relevant events); <b>security audit trail</b> (data collected for an independent security audit); <b>security recovery</b> (handles requests from event handling and takes recovery actions).</p>
+<p><b>Reversible and irreversible encipherment (1 mark).</b> Reversible = ordinary encryption (encrypt then decrypt). Irreversible = hash algorithms and message authentication codes, used in digital signatures and message authentication. Link to services: Table in <a href="#t6a">1.6</a> (for example nonrepudiation uses digital signature, data integrity and notarization).</p>
+<p class="small">Total: 8 marks (1 + 4 + 2 + 1).</p></div></div>
+<div class="card" id="qb-2"><div class="q"><span class="meta">Question bank · Q2</span><span class="wording">"Analyze various security mechanisms of X.800 in detail."</span></div><div class="dup">🔁 Same as <a href="#p26-2a">Jan 2026 Q2a</a> (for 10 marks add the services-versus-mechanisms table in <a href="#t6a">1.6</a>).</div></div>
+
+<h3 id="d2">D2 · Attacks and security models</h3>
+<div class="card" id="qb-3"><div class="q"><span class="meta">Question bank · Q3</span><span class="wording">"Differentiate between active attacks and passive attacks."</span></div>
+<div class="ans">
+<p><b>Definition (2 marks).</b> A security attack is any action that compromises the security of information owned by an organisation. A <b>passive attack</b> is eavesdropping on or monitoring of transmissions; the goal is to obtain the information being transmitted. An <b>active attack</b> modifies the data stream or creates a false stream.</p>
+<p><b>Types (3 marks).</b> Passive: <i>release of message contents</i> and <i>traffic analysis</i> (location, identity, frequency and length of messages are seen even when contents are encrypted). Active: <i>masquerade</i> (one entity pretends to be another), <i>replay</i> (capture and retransmit), <i>modification of messages</i> (alter, delay or reorder; "John Smith" becomes "Fred Brown"), <i>denial of service</i> (suppress a destination's messages or overload the network).</p>
+<p><b>Comparison table (3 marks).</b></p>
+<div class="tw"><table><tbody><tr><th>Basis</th><th>Passive</th><th>Active</th></tr><tr><td>Nature</td><td>Eavesdropping, monitoring</td><td>Modification or creation of data</td></tr><tr><td>Data altered</td><td>No</td><td>Yes</td></tr><tr><td>Detection</td><td>Very difficult</td><td>Easier</td></tr><tr><td>Prevention</td><td>Possible, usually by encryption</td><td>Hard to prevent absolutely</td></tr><tr><td>Emphasis</td><td>Prevention</td><td>Detection and recovery</td></tr><tr><td>Goal violated</td><td>Confidentiality</td><td>Integrity, authenticity, availability</td></tr></tbody></table></div>
+<p><b>Diagram (2 marks).</b> See <a href="#fig-passive-active">Figure 4</a> (Bob, Alice, Darth) and <a href="#fig-attack-tree">Figure 5</a>.</p>
+<p class="small">Total: 10 marks. For 6 marks give the table and the types list.</p></div></div>
+
+<div class="card" id="qb-4"><div class="q"><span class="meta">Question bank · Q4</span><span class="wording">"With a neat diagram explain in detail the model for network security."</span></div>
+<div class="ans">
+<p><b>Introduction (2 marks).</b> A message is sent from one party to another over an internet service. The two <b>principals</b> must cooperate. A logical <b>information channel</b> is set up by choosing a route from source to destination and using protocols such as TCP/IP together. An opponent may threaten confidentiality, authenticity or integrity on this channel.</p>
+<p><b>Diagram (3 marks).</b> <a href="#fig-netmodel">Figure 6</a>: sender (message, security-related transformation, secret information), information channel, receiver (the reverse transformation, secret information), trusted third party above, opponent attacking the channel. Labels: message, secure message, secret information, trusted third party, opponent.</p>
+<p><b>Two components of every security technique (2 marks).</b> (i) A <b>security-related transformation</b> of the information, such as encryption or a code computed from the message that proves the sender. (ii) <b>Secret information</b> shared by the principals and unknown to the opponent, such as an encryption key.</p>
+<p><b>Trusted third party (1 mark).</b> May distribute the secret information to both principals while keeping it from the opponent, or arbitrate disputes about the authenticity of a message.</p>
+<p><b>Four design tasks (2 marks).</b> (1) Design an algorithm for the transformation that the opponent cannot defeat. (2) Generate the secret information. (3) Develop methods to distribute and share it. (4) Specify a protocol that uses the algorithm and secret information to provide the service.</p>
+<p class="small">Total: 10 marks.</p></div></div>
+
+<div class="card" id="qb-5"><div class="q"><span class="meta">Question bank · Q5</span><span class="wording">"With a neat diagram explain in detail network access security model."</span></div>
+<div class="ans">
+<p><b>Introduction (2 marks).</b> The model reflects the concern of protecting an information system from <b>unwanted access</b>. The intruder may be a hacker who enjoys breaking in, a disgruntled employee, or a criminal seeking money (credit card numbers, illegal transfers).</p>
+<p><b>Diagram (3 marks).</b> <a href="#fig-access">Figure 7</a>: opponent (human or software) → access channel → <b>gatekeeper function</b> → information system (computing resources: processor, memory, I/O; data; processes; software) with <b>internal security controls</b>.</p>
+<p><b>Nature of the threats (2 marks).</b> Unwanted logic that exploits system weaknesses (viruses, worms) can affect application programs and utilities. Two kinds: <b>information access threats</b> (intercept or modify data for unauthorised users) and <b>service threats</b> (exploit service flaws to stop legitimate use). Such software can come on a disk or across a network (the greater worry).</p>
+<p><b>Two lines of defence (3 marks).</b> <b>Gatekeeper function:</b> password-based login to deny all but authorised users, and screening logic to detect and reject worms and viruses. <b>Internal controls:</b> monitor activity and analyse stored information to detect intruders who got past the gatekeeper.</p>
+<p class="small">Total: 10 marks.</p></div></div>
+
+<h3 id="d3">D3 · Symmetric model and cryptanalysis</h3>
+<div class="card" id="qb-6"><div class="q"><span class="meta">Question bank · Q6</span><span class="wording">"With a neat diagram explain in detail the simplified model of conventional encryption."</span></div>
+<div class="ans">
+<p><b>Introduction (1 mark).</b> In conventional (symmetric, secret-key) encryption the sender and receiver use the <b>same key</b>.</p>
+<p><b>Diagram (3 marks).</b> <a href="#fig-symm">Figure 8</a>: plaintext $X$ → encryption algorithm (with key $K$) → ciphertext $Y$ → decryption algorithm (with key $K$) → plaintext $X$; the key reaches both ends over a secure channel; a cryptanalyst watches the ciphertext and tries to estimate $X$ and $K$.</p>
+<p><b>Five ingredients (4 marks).</b> <b>Plaintext</b> (original message fed in); <b>encryption algorithm</b> (substitutions and transformations); <b>secret key</b> (independent of plaintext and algorithm; the transformations depend on it); <b>ciphertext</b> (scrambled output, depends on plaintext and key; two keys give two ciphertexts); <b>decryption algorithm</b> (encryption in reverse). Formally $Y = E(K, X)$ and $X = D(K, Y)$.</p>
+<p><b>Two requirements (2 marks).</b> A strong encryption algorithm (the opponent, knowing the algorithm and some ciphertext, cannot decipher it or find the key); and a secure way to share the key, kept secret. The algorithm need not be secret, so chip implementations are cheap; the key's secrecy is the main problem.</p>
+<p class="small">Total: 10 marks.</p></div></div>
+
+<div class="card" id="qb-7"><div class="q"><span class="meta">Question bank · Q7</span><span class="wording">"What is the difference between a block cipher and a stream cipher?"</span></div>
+<div class="ans">
+<p><b>Context (2 marks).</b> The way plaintext is processed is one of the three dimensions of cryptographic systems (the others: type of operation, number of keys).</p>
+<p><b>Block cipher (2 marks).</b> Processes the input one block of elements at a time and produces an output block for each input block. Typical block size 64 to 128 bits. Examples: DES (64-bit), AES (128-bit).</p>
+<p><b>Stream cipher (2 marks).</b> Processes the input elements continuously, producing one output element at a time (a bit or a byte). Examples: autokey Vigenère, Vernam.</p>
+<p><b>Comparison (4 marks).</b></p>
+<div class="tw"><table><tbody><tr><th>Basis</th><th>Block cipher</th><th>Stream cipher</th></tr><tr><td>Unit</td><td>Fixed-size block</td><td>One bit or byte</td></tr><tr><td>Output</td><td>Block of equal length</td><td>One element per input element</td></tr><tr><td>Padding</td><td>Needed (multiple of block size)</td><td>Not needed</td></tr><tr><td>Use</td><td>Files, databases</td><td>Real-time links, voice</td></tr><tr><td>Examples</td><td>DES, AES</td><td>Vernam, autokey</td></tr></tbody></table></div>
+<p class="small">Total: 10 marks. Most general-purpose systems use block ciphers.</p></div></div>
+
+<div class="card" id="qb-8"><div class="q"><span class="meta">Question bank · Q8</span><span class="wording">"What are the two general approaches to attacking a cipher? Analyze."</span></div>
+<div class="ans">
+<p><b>Cryptanalysis (3 marks).</b> Relies on the nature of the algorithm plus some knowledge of the general characteristics of the plaintext, or some plaintext-ciphertext pairs. It exploits the algorithm to find a plaintext or the key (for example letter frequencies and digram counts). If the key is found, all past and future messages under it are compromised.</p>
+<p><b>Brute-force attack (3 marks).</b> Try every possible key on a ciphertext until an intelligible plaintext appears. On average <b>half</b> of all keys must be tried: $X/2$ for $X$ keys. The attacker needs some knowledge of the likely plaintext and a way to recognise plaintext.</p>
+<p><b>Analysis (2 marks).</b></p>
+<div class="tw"><table><tbody><tr><th>Basis</th><th>Cryptanalysis</th><th>Brute force</th></tr><tr><td>Knowledge used</td><td>Algorithm structure, language statistics</td><td>Algorithm only</td></tr><tr><td>Effort</td><td>May be far less than exhaustive search</td><td>Proportional to key space, $X/2$</td></tr><tr><td>Defence</td><td>Strong algorithm design</td><td>Large key space</td></tr></tbody></table></div>
+<p><b>Example (2 marks).</b> Caesar: 25 keys, known algorithm, recognisable language, so brute force is easy. A monoalphabetic cipher has $26!$ keys but still falls to frequency analysis.</p>
+<p class="small">Total: 10 marks.</p></div></div>
+
+<div class="card" id="qb-9"><div class="q"><span class="meta">Question bank · Q9</span><span class="wording">"List and briefly define types of cryptanalytic attacks based on what is known to the attacker."</span></div>
+<div class="ans">
+<p><b>Introduction (2 marks).</b> The attacks are classified by how much the cryptanalyst knows. In each case the encryption algorithm is known.</p>
+<p><b>Attack table (8 marks, about 1.5 each).</b></p>
+<div class="tw"><table><tbody><tr><th>Type</th><th>Known to the cryptanalyst</th></tr><tr><td>Ciphertext only</td><td>Algorithm, ciphertext</td></tr><tr><td>Known plaintext</td><td>Algorithm, ciphertext, one or more plaintext-ciphertext pairs made with the secret key</td></tr><tr><td>Chosen plaintext</td><td>Algorithm, ciphertext, plaintext chosen by the analyst with its ciphertext</td></tr><tr><td>Chosen ciphertext</td><td>Algorithm, ciphertext, purported ciphertext chosen by the analyst with its decrypted plaintext</td></tr><tr><td>Chosen text</td><td>Algorithm, ciphertext, chosen plaintext with its ciphertext, and chosen ciphertext with its plaintext</td></tr></tbody></table></div>
+<p class="small">Total: 10 marks. Ciphertext only is the hardest for the attacker; chosen text is the strongest position. Good algorithms must resist the strong attacks too.</p></div></div>
+
+<div class="card" id="qb-10"><div class="q"><span class="meta">Question bank · Q10</span><span class="wording">"What is the difference between an unconditionally secure cipher and a computationally secure cipher?"</span></div>
+<div class="ans">
+<p><b>Unconditionally secure (3 marks).</b> The ciphertext does not contain enough information to determine the plaintext uniquely, no matter how much ciphertext is available. The attacker fails even with unlimited time and power. Only the one-time pad (random key as long as the message, used once) has this property.</p>
+<p><b>Computationally secure (3 marks).</b> Either the <b>cost</b> of breaking exceeds the value of the information, or the <b>time</b> needed exceeds its useful lifetime. The cipher can be broken in principle, not in practice. DES, AES and RSA aim for this.</p>
+<p><b>Comparison (3 marks).</b></p>
+<div class="tw"><table><tbody><tr><th>Basis</th><th>Unconditional</th><th>Computational</th></tr><tr><td>Attacker's resources</td><td>Unlimited</td><td>Realistically limited</td></tr><tr><td>Breakable in theory?</td><td>No</td><td>Yes</td></tr><tr><td>Example</td><td>One-time pad</td><td>DES, AES, RSA</td></tr><tr><td>Practicality</td><td>Key as long as the message, used once</td><td>Short reusable keys</td></tr></tbody></table></div>
+<p><b>Conclusion (1 mark).</b> Practical systems aim for computational security by making the key space so large that $X/2$ trials are infeasible.</p>
+<p class="small">Total: 10 marks.</p></div></div>

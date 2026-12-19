@@ -1,0 +1,109 @@
+
+<h3 id="t10">5.10 IPsec: applications, benefits, documents, services</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §20.1</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>IPsec</b> (IP Security) is a set of protocols that secures communication at the <b>IP (network) layer</b>: it adds authentication, confidentiality and key management for IP packets. In 1994 the Internet Architecture Board report "Security in the Internet Architecture" (RFC 1636) named authentication and encryption as necessary security features of the next-generation IP, and they were built into IPv6; IPsec works with both IPv4 and IPv6.</p></div>
+<div class="box ex"><span class="tag">Everyday example</span><p>A company has an office in Bengaluru and one in Pune. Instead of renting a private line, both offices send traffic over the Internet, but each office's router puts every packet in a locked, sealed container. The employees see no difference. That is an IPsec VPN.</p></div>
+{{FIG:fig-ipsec-scenario}}
+<p>The figure (Stallings Fig 20.1): an organisation has LANs at dispersed locations with plain IP traffic inside each LAN. Traffic that leaves a site through a private or public WAN is protected by IPsec running in the <b>router or firewall</b> that connects each LAN to the outside. The device encrypts and compresses outgoing traffic and decrypts and decompresses incoming traffic; this is <b>transparent</b> to workstations and servers on the LAN. A user who dials in from home must run IPsec on his own workstation.</p>
+<h4>Applications of IPsec</h4>
+<ul><li><b>Secure branch-office connectivity over the Internet:</b> a secure virtual private network over the Internet or a public WAN; saves the cost of private networks.</li>
+<li><b>Secure remote access over the Internet:</b> an employee with IPsec reaches the company network safely; cuts toll charges for travelling staff and telecommuters.</li>
+<li><b>Extranet and intranet connectivity with partners:</b> authentication, confidentiality and a key-exchange mechanism between organisations.</li>
+<li><b>Enhancing electronic-commerce security:</b> an extra layer for web and e-commerce traffic.</li></ul>
+<h4>Benefits of IPsec <span class="src s-notes">Slides U5</span></h4>
+<ul><li><b>Strong perimeter security:</b> in a firewall or router it protects all traffic crossing the perimeter.</li>
+<li><b>No overhead inside:</b> traffic within the company or workgroup is not slowed by security processing.</li>
+<li><b>Resistant to bypass:</b> if every external packet must use IP and the firewall is the only entrance from the Internet, nothing can go round it.</li>
+<li><b>Transparent to applications:</b> it sits <b>below the transport layer</b> (TCP, UDP), so no change is needed in user or server software, whether in the router or in the end system.</li>
+<li><b>Transparent to end users:</b> no training, no per-user keying material to issue, and nothing to revoke when someone leaves.</li>
+<li><b>Can protect individual users:</b> useful for offsite workers, or to create a secure virtual sub-network inside the organisation for sensitive applications.</li></ul>
+<h4>Routing applications</h4>
+<p>IPsec also protects routing: it ensures that (1) a <b>router advertisement</b> (a new router announcing itself) comes from an authorised router; (2) a <b>neighbour advertisement</b> (a router setting up a neighbour relationship with a router in another routing domain) comes from an authorised router; (3) a <b>redirect message</b> comes from the router to which the original packet was sent; (4) a <b>routing update</b> is not forged. Without this an attacker could redirect or disrupt traffic by injecting fake routing messages.</p>
+<h4>IPsec documents <span class="src s-sb">RFC 6071 roadmap</span></h4>
+<p>IPsec covers three functional areas: authentication, confidentiality and key management.</p>
+<div class="tw"><table><tbody><tr><th>Group</th><th>Content</th></tr>
+<tr><td><b>Architecture</b></td><td>RFC 4301, Security Architecture for the Internet Protocol: general concepts, requirements, definitions, mechanisms.</td></tr>
+<tr><td><b>Authentication Header (AH)</b></td><td>RFC 4302. An extension header for message authentication (now largely replaced by ESP, which can authenticate).</td></tr>
+<tr><td><b>Encapsulating Security Payload (ESP)</b></td><td>RFC 4303. Encapsulating header and trailer for encryption, or combined encryption and authentication.</td></tr>
+<tr><td><b>Internet Key Exchange (IKE)</b></td><td>RFC 5996 (IKEv2) and related RFCs: key-management schemes.</td></tr>
+<tr><td><b>Cryptographic algorithms</b></td><td>Many documents defining algorithms for encryption, authentication, pseudorandom functions and key exchange.</td></tr>
+<tr><td><b>Other</b></td><td>Security policy, management-information-base (MIB) content and more.</td></tr></tbody></table></div>
+<h4>IPsec services</h4>
+<p>Two protocols provide the security: the <b>Authentication Header (AH)</b> for authentication, and <b>Encapsulating Security Payload (ESP)</b> for combined encryption and authentication. IPsec lets a system choose the protocols and algorithms and put the needed keys in place. RFC 4301 lists these services:</p>
+<div class="tw"><table><tbody><tr><th>Service</th><th>AH</th><th>ESP (encryption only)</th><th>ESP (encryption + authentication)</th></tr>
+<tr><td>Access control</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Connectionless integrity</td><td>✓</td><td></td><td>✓</td></tr>
+<tr><td>Data-origin authentication</td><td>✓</td><td></td><td>✓</td></tr>
+<tr><td>Rejection of replayed packets (partial sequence integrity)</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Confidentiality (encryption)</td><td></td><td>✓</td><td>✓</td></tr>
+<tr><td>Limited traffic-flow confidentiality</td><td></td><td>✓</td><td>✓</td></tr></tbody></table></div>
+<p class="small">The slides list the services but not the AH/ESP split; the split is from Stallings (Extra). The key difference: AH authenticates (and covers parts of the outer IP header) but never encrypts; ESP encrypts and can also authenticate.</p>
+
+<h3 id="t11">5.11 Transport and tunnel modes</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §20.1, Table 20.1</span></p>
+<p>Both AH and ESP can be used in two modes.</p>
+{{FIG:fig-modes}}
+<div class="grid2">
+<div class="card"><b>Transport mode</b><ul><li>Protects mainly the <b>upper-layer protocol</b> data (a TCP or UDP segment, an ICMP packet).</li><li>Used for <b>end-to-end</b> communication between two hosts (client and server, two workstations).</li><li>IPv4: payload = data after the IP header. IPv6: data after the IP header and any extension headers.</li><li>ESP: encrypts and optionally authenticates the IP <i>payload</i>, not the IP header. AH: authenticates the payload and selected parts of the IP header.</li></ul></div>
+<div class="card"><b>Tunnel mode</b><ul><li>Protects the <b>entire IP packet</b>.</li><li>After the AH or ESP fields are added, the whole packet plus security fields becomes the payload of a <b>new outer IP packet</b> with a new outer header.</li><li>The inner packet travels through a "tunnel"; no router on the way can read the inner IP header.</li><li>Used when one or both ends of an SA is a <b>security gateway</b> (firewall or router running IPsec).</li><li>ESP: encrypts and optionally authenticates the whole inner packet. AH: authenticates the inner packet and selected parts of the outer header.</li></ul></div></div>
+<div class="tw"><table><tbody><tr><th></th><th>Transport mode SA</th><th>Tunnel mode SA</th></tr>
+<tr><td><b>AH</b></td><td>Authenticates the IP payload and selected parts of the IP header (and IPv6 extension headers)</td><td>Authenticates the entire inner IP packet plus selected parts of the outer header and outer IPv6 extension headers</td></tr>
+<tr><td><b>ESP</b></td><td>Encrypts the IP payload and any IPv6 extension headers after the ESP header</td><td>Encrypts the entire inner IP packet</td></tr>
+<tr><td><b>ESP with authentication</b></td><td>Encrypts the payload and authenticates it (but not the IP header)</td><td>Encrypts and authenticates the inner IP packet</td></tr></tbody></table></div>
+<h4>How a tunnel works (host A to host B through two firewalls)</h4>
+<ol><li>Host A sends a normal IP packet to host B; it is routed to the firewall at the edge of A's network.</li>
+<li>The firewall checks whether the packet needs IPsec. If so, it does the IPsec processing and adds an <b>outer IP header</b> whose source is this firewall and whose destination is B's firewall.</li>
+<li>Routers in between look only at the outer header.</li>
+<li>B's firewall strips the outer header, decrypts if needed, and delivers the inner packet to B.</li></ol>
+<div class="box tip"><span class="tag">Exam tip</span><p>"Transport mode = host to host, payload only, original IP header stays. Tunnel mode = gateway involved, whole packet, new outer IP header." Add the figure and one scenario each, and an 8-mark transport-vs-tunnel answer is complete (QB 4, 8, 20).</p></div>
+
+<h3 id="t12">5.12 IP security policy: SA, SAD, SPD</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §20.2</span></p>
+<p>IPsec policy for each packet is decided by two databases: the <b>Security Association Database (SAD)</b>, which holds the parameters of each SA, and the <b>Security Policy Database (SPD)</b>, which says which traffic gets which protection.</p>
+
+<h3 id="t12a">Security association and SAD</h3>
+<div class="box def"><span class="tag">Definition</span><p>A <b>Security Association (SA)</b> is a <b>one-way logical connection</b> between a sender and a receiver that gives security services to the traffic it carries. For two-way secure exchange, <b>two SAs</b> (one in each direction) are needed. One SA uses either AH or ESP, not both.</p></div>
+<h4>An SA is uniquely identified by three parameters</h4>
+<div class="tw"><table><tbody><tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td><b>Security Parameters Index (SPI)</b></td><td>A 32-bit unsigned integer assigned to this SA, with <b>local significance only</b>. It is carried in the AH or ESP header so the receiver can select the SA under which to process the packet.</td></tr>
+<tr><td><b>IP destination address</b></td><td>Address of the destination end of the SA: an end-user system, or a network system such as a firewall or router. (Only unicast addresses are allowed.)</td></tr>
+<tr><td><b>Security protocol identifier</b></td><td>From the outer IP header; says whether the SA is an <b>AH</b> or an <b>ESP</b> association.</td></tr></tbody></table></div>
+<p>In a received packet the SA is found from the <b>destination address</b> in the IPv4 or IPv6 header and the <b>SPI</b> in the AH or ESP header.</p>
+<h4>SAD entry: parameters of each SA</h4>
+<div class="tw"><table><tbody><tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><b>Security Parameter Index</b></td><td>32-bit value chosen by the <i>receiving</i> end of the SA. Outbound entry: used to build the AH/ESP header. Inbound entry: used to map arriving traffic to the SA.</td></tr>
+<tr><td><b>Sequence number counter</b></td><td>32-bit value used to generate the Sequence Number field of AH or ESP headers.</td></tr>
+<tr><td><b>Sequence counter overflow</b></td><td>Flag: should overflow of the counter raise an auditable event and stop sending on this SA? (required in all implementations)</td></tr>
+<tr><td><b>Anti-replay window</b></td><td>Used to decide whether an inbound packet is a replay (required in all implementations).</td></tr>
+<tr><td><b>AH information</b></td><td>Authentication algorithm, keys, key lifetimes and related parameters for AH.</td></tr>
+<tr><td><b>ESP information</b></td><td>Encryption and authentication algorithms, keys, initialisation values, key lifetimes and related parameters for ESP.</td></tr>
+<tr><td><b>Lifetime of this SA</b></td><td>A time interval or byte count after which the SA must be replaced by a new SA (and new SPI) or ended, with an indication of which action.</td></tr>
+<tr><td><b>IPsec protocol mode</b></td><td>Tunnel, transport or wildcard.</td></tr>
+<tr><td><b>Path MTU</b></td><td>Observed path maximum transmission unit (largest packet that needs no fragmentation) and ageing variables (required in all implementations).</td></tr></tbody></table></div>
+
+<h3 id="t12b">SPD and selectors</h3>
+<div class="box def"><span class="tag">Definition</span><p>Each <b>SPD entry</b> is defined by a set of IP and upper-layer protocol field values called <b>selectors</b>. Outgoing packets are compared with these selectors to find the matching entry, which points to zero or more SAs and names the policy: <b>DISCARD</b>, <b>BYPASS</b> or <b>PROTECT</b>.</p></div>
+<div class="tw"><table><tbody><tr><th>Selector</th><th>Meaning</th></tr>
+<tr><td>Remote IP address</td><td>One address, a list or range, or a wildcard (mask)</td></tr>
+<tr><td>Local IP address</td><td>One address, a list or range, or a wildcard (mask); ranges allow many systems behind a firewall to share one SA</td></tr>
+<tr><td>Next-layer protocol</td><td>The Protocol field (IPv4) or Next Header field (IPv6) that names the protocol above IP (TCP, UDP, ICMP...)</td></tr>
+<tr><td>Name</td><td>A user identifier from the operating system; not an IP header field, but available if IPsec runs on the same OS as the user</td></tr>
+<tr><td>Local and remote ports</td><td>A single TCP/UDP port, a list, or a wildcard</td></tr></tbody></table></div>
+<h4>Example SPD for a host <span class="src s-sb">Stallings Table 20.2</span></h4>
+<div class="tw"><table><tbody><tr><th>#</th><th>Protocol</th><th>Local IP : port</th><th>Remote IP : port</th><th>Action</th><th>Comment</th></tr>
+<tr><td>1</td><td>UDP</td><td>1.2.3.101 : 500</td><td>* : 500</td><td>BYPASS</td><td>IKE itself</td></tr>
+<tr><td>2</td><td>ICMP</td><td>1.2.3.101</td><td>*</td><td>BYPASS</td><td>Error messages</td></tr>
+<tr><td>3</td><td>any</td><td>1.2.3.101</td><td>1.2.3.0/24</td><td>BYPASS</td><td>Intranet traffic left unencrypted</td></tr>
+<tr><td>4</td><td>TCP</td><td>1.2.3.101 : *</td><td>1.2.4.10 : 80</td><td>PROTECT: ESP, transport</td><td>Encrypt to server</td></tr>
+<tr><td>5</td><td>TCP</td><td>1.2.3.101 : *</td><td>1.2.4.10 : 443</td><td>BYPASS</td><td>TLS already encrypts: avoid double encryption</td></tr>
+<tr><td>6</td><td>any</td><td>1.2.3.101</td><td>1.2.4.0/24</td><td>BYPASS</td><td>Others in the DMZ</td></tr>
+<tr><td>7</td><td>any</td><td>1.2.3.101</td><td>*</td><td>DISCARD</td><td>Everything else (Internet)</td></tr></tbody></table></div>
+<p class="small">Order matters: the <b>first</b> matching entry wins, so specific rules come before the general "discard everything" rule. (Stallings' text calls the host 1.2.3.10 in one sentence and 1.2.3.101 in the table; the table address is used here.) N4 traces a packet through this table.</p>
+
+<h3 id="t12c">Outbound and inbound traffic processing</h3>
+<p>IPsec works <b>packet by packet</b>. Outbound packets are processed by the IPsec logic before sending; inbound packets are processed after receipt and before being passed to TCP or UDP.</p>
+{{FIG:fig-spd-sad}}
+<div class="grid2">
+<div class="card"><b>Outbound packet</b><ol><li>A block of data from TCP/UDP reaches IP, which forms an IP packet.</li><li>IPsec searches the <b>SPD</b> for a match. <b>No match: the packet is discarded</b> and an error is raised.</li><li>The <b>first matching entry</b> decides: <b>DISCARD</b> (drop it); <b>BYPASS</b> (forward with no IPsec); <b>PROTECT</b> (go on).</li><li>For PROTECT, search the <b>SAD</b>. If there is no entry, <b>IKE</b> is started to create an SA with the required keys and an entry is added to the SAD.</li><li>The SAD entry says what to do: encryption, authentication or both; transport or tunnel mode.</li><li>The processed packet (AH/ESP) is forwarded.</li></ol></div>
+<div class="card"><b>Inbound packet</b><ol><li>IPsec checks the IP <b>Protocol field (IPv4) or Next Header (IPv6)</b> to see whether the packet has an ESP or AH header.</li><li><b>Unsecured packet:</b> search the SPD. If the first match is BYPASS, strip the IP header and deliver the body to TCP/UDP. If it is PROTECT, DISCARD, or there is no match, <b>discard</b> it.</li><li><b>Secured packet (ESP or AH):</b> search the SAD using SPI, destination address and protocol. <b>No match: discard</b>.</li><li>If found, apply the AH or ESP processing (replay check, ICV check, decrypt).</li><li>Strip the IP header and deliver the body to the next layer (TCP).</li></ol></div></div>
+<div class="box why"><span class="tag">SPD vs SAD in one line</span><p>The <b>SPD</b> is the <i>rulebook</i> ("this kind of packet must be protected with ESP in tunnel mode"). The <b>SAD</b> is the <i>list of live agreements</i> ("here are the keys, algorithms, counters for that protection"). The SPD entry points to the SAD entry; if none exists, IKE makes it.</p></div>

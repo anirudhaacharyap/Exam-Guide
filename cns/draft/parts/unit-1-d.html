@@ -1,0 +1,94 @@
+<h3 id="t12">1.12 Substitution ciphers</h3>
+<p><span class="src s-notes">Slides U1</span> <span class="src s-sb">Stallings §3.2</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A <b>substitution technique</b> replaces the letters of the plaintext by other letters, numbers or symbols. If the plaintext is seen as bits, substitution replaces bit patterns with ciphertext bit patterns. The two basic building blocks of all encryption techniques are <b>substitution</b> and <b>transposition</b>.</p></div>
+<div class="tw"><table><tbody><tr><th>Cipher</th><th>Type</th><th>Key</th><th>Works on</th></tr>
+<tr><td>Caesar</td><td>Monoalphabetic</td><td>A shift $k$ (1 to 25)</td><td>1 letter</td></tr>
+<tr><td>Monoalphabetic</td><td>Monoalphabetic</td><td>A permutation of the alphabet ($26!$ keys)</td><td>1 letter</td></tr>
+<tr><td>Playfair</td><td>Polygraphic (digrams)</td><td>A keyword → 5×5 matrix</td><td>2 letters</td></tr>
+<tr><td>Hill</td><td>Polygraphic</td><td>An $m \times m$ matrix mod 26</td><td>$m$ letters</td></tr>
+<tr><td>Vigenère, autokey</td><td>Polyalphabetic</td><td>A keyword (repeated or extended)</td><td>1 letter</td></tr>
+<tr><td>Vernam / one-time pad</td><td>Polyalphabetic (stream)</td><td>A random key as long as the message</td><td>1 bit or letter</td></tr></tbody></table></div>
+
+<h3 id="t12a">Caesar cipher</h3>
+<div class="box def"><span class="tag">Definition</span><p>The earliest and simplest substitution cipher, used by Julius Caesar: replace each letter by the letter <b>three places further</b> along the alphabet, wrapping Z round to A. In general the shift is $k$ with $1 \le k \le 25$.</p></div>
+<p>With a = 0, …, z = 25: $C = E(k, p) = (p + k) \bmod 26$ and $p = D(k, C) = (C - k) \bmod 26$ (<a href="#F1">F1</a>).</p>
+<pre style="margin:6px 0;overflow-x:auto">plain : a b c d e f g h i j k l m n o p q r s t u v w x y z
+cipher: D E F G H I J K L M N O P Q R S T U V W X Y Z A B C</pre>
+<p><b>Example (k = 3):</b> plaintext <i>meet me after the toga party</i> → ciphertext <b>PHHW PH DIWHU WKH WRJD SDUWB</b> (checked in <a href="#N5">N5</a>).</p>
+<h4>Cryptanalysis: brute force</h4>
+<p>Try all <b>25 keys</b>; the plaintext "leaps out". Three things make this easy: (1) the algorithms are known, (2) there are only 25 keys, (3) the language of the plaintext is known and recognisable. For <i>WKLV LV D WHVW</i> the key 3 gives THIS IS A TEST.</p>
+
+<h3 id="t12b">Monoalphabetic cipher</h3>
+<div class="box def"><span class="tag">Definition</span><p>Instead of a shift, use <b>any permutation</b> of the 26 letters as the cipher alphabet. The key is the permutation, so there are $26! \approx 4 \times 10^{26}$ keys: brute force is impossible.</p></div>
+<p><b>Example</b> (key alphabet <code>DKVQFIBJWPESCXHTMYAUOLRGZN</code> under a to z): <i>ifwewishtoreplaceletters</i> → <b>WIRFRWAJUHYFTSDVFSFUUFYA</b>.</p>
+<p><b>Why it still breaks:</b> it keeps the letter frequencies of the language. In English <b>E</b> is the most common letter (about 12.7%), then T (9.1%), A (8.2%), O, I, N, S, H, R. The attacker matches the most frequent ciphertext letters with these, then uses common digrams (TH, HE, IN, ER) and trigrams (THE, AND) to finish. <span class="src s-sb">Stallings Fig 3.5</span></p>
+<p><b>Better ideas:</b> hide the single-letter frequencies by using digrams (Playfair), by using several alphabets (polyalphabetic ciphers), or by mixing letters with a matrix (Hill).</p>
+
+<h3 id="t12c">Playfair cipher</h3>
+<p><span class="src s-notes">Class notes p.3–5</span></p>
+<div class="box def"><span class="tag">Definition</span><p>The best-known <b>multiple-letter</b> cipher. It treats <b>digrams</b> (letter pairs) as single units and turns each plaintext digram into a ciphertext digram, using a <b>5×5 matrix</b> built from a keyword. There are only 26 letters but $26 \times 26 = 676$ digrams, so frequency analysis is much harder. Used by the British Army in World War I and by Allied forces in World War II.</p></div>
+<h4>Building the matrix</h4>
+<ol><li>Write the keyword <b>without repeated letters</b>, left to right, top to bottom.</li><li>Fill the remaining cells with the other letters in alphabetical order.</li><li><b>I and J share a cell</b> (written I/J).</li></ol>
+<p>Keyword <b>MONARCHY</b>:</p>
+<div class="tw"><table><tbody><tr><td><b>M</b></td><td><b>O</b></td><td><b>N</b></td><td><b>A</b></td><td><b>R</b></td></tr><tr><td><b>C</b></td><td><b>H</b></td><td><b>Y</b></td><td>B</td><td>D</td></tr><tr><td>E</td><td>F</td><td>G</td><td>I/J</td><td>K</td></tr><tr><td>L</td><td>P</td><td>Q</td><td>S</td><td>T</td></tr><tr><td>U</td><td>V</td><td>W</td><td>X</td><td>Z</td></tr></tbody></table></div>
+<h4>Preparing the plaintext</h4>
+<ul><li>Remove spaces and treat J as I. Split into pairs.</li><li>If the two letters of a pair are the <b>same</b>, put a filler <b>X</b> between them. So BALLOON is treated as BA LX LO ON.</li><li>If one letter is left at the end, add <b>X</b>.</li></ul>
+<h4>The three rules</h4>
+<div class="tw"><table><tbody><tr><th>Case</th><th>Rule</th><th>Example (MONARCHY)</th></tr>
+<tr><td><b>Same row</b></td><td>Replace each letter by the one to its <b>right</b>; the last letter of a row wraps to the first.</td><td>AR → <b>RM</b></td></tr>
+<tr><td><b>Same column</b></td><td>Replace each letter by the one <b>below</b>; the bottom wraps to the top.</td><td>MU → <b>CM</b></td></tr>
+<tr><td><b>Rectangle</b> (different row and column)</td><td>Each letter is replaced by the letter in <b>its own row</b> and the <b>column of the other letter</b>. Take the first letter's row first.</td><td>HS → <b>BP</b>, EA → <b>IM</b></td></tr></tbody></table></div>
+<div class="fig" id="fig-playfair">@@fig:playfair@@<figcaption>Figure 9 · The three Playfair rules on the MONARCHY matrix.</figcaption></div>
+<p><b>Decryption</b> reverses the rules: same row → letter to the <b>left</b>; same column → letter <b>above</b>; rectangle → same swap. Then remove the fillers (see <a href="#N15">N15</a>).</p>
+<div class="box warn"><span class="tag">Common mistakes</span><p>(1) Forgetting that I and J share a cell. (2) Splitting pairs before inserting X between doubles: do it while you pair, not before. (3) Rectangle rule: use the <b>row</b> of each letter, not the column. (4) Writing the ciphertext in the wrong order of the pair.</p></div>
+
+<h3 id="t12d">Hill cipher</h3>
+<p><span class="src s-notes">Class notes p.6–7</span> <span class="src s-notes">Slides U1</span> <span class="src s-sb">Stallings §3.3</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A <b>multi-letter</b> cipher invented by Lester Hill in 1929. It takes $m$ successive plaintext letters and replaces them with $m$ ciphertext letters using $m$ linear equations, all arithmetic <b>mod 26</b>. It completely hides single-letter frequencies, and an $m \times m$ Hill cipher hides frequency information of groups up to $m$ letters.</p></div>
+<p>With $P$ the row vector of plaintext numbers and $K$ an $m \times m$ key matrix (<a href="#F5">F5</a>, <a href="#F6">F6</a>):</p>
+<p>$$C = P\,K \bmod 26 \qquad P = C\,K^{-1} \bmod 26$$</p>
+<h4>Finding $K^{-1}$ mod 26</h4>
+<ol><li>Find $\det K$ (for 2×2 $\begin{bmatrix}a&b\\c&d\end{bmatrix}$ it is $ad - bc$). Reduce mod 26.</li>
+<li>$K$ is a valid key only if $\gcd(\det K, 26) = 1$, i.e. $\det K$ is not even and not 13. Otherwise it has no inverse.</li>
+<li>Find the multiplicative inverse $d^{-1}$ of $\det K$ mod 26 from the table below.</li>
+<li>$K^{-1} = d^{-1} \cdot \operatorname{adj}(K) \bmod 26$. For 2×2: $\operatorname{adj} K = \begin{bmatrix}d&-b\\-c&a\end{bmatrix}$. For 3×3: adj is the transpose of the matrix of cofactors.</li>
+<li><b>Check:</b> $K K^{-1} = I \pmod{26}$.</li></ol>
+<div class="tw"><table><tbody><tr><th>$x$</th><td>1</td><td>3</td><td>5</td><td>7</td><td>9</td><td>11</td><td>15</td><td>17</td><td>19</td><td>21</td><td>23</td><td>25</td></tr><tr><th>$x^{-1} \bmod 26$</th><td>1</td><td>9</td><td>21</td><td>15</td><td>3</td><td>19</td><td>7</td><td>23</td><td>11</td><td>5</td><td>17</td><td>25</td></tr></tbody></table></div>
+<p class="small">Only these 12 numbers have an inverse mod 26. Check: $3 \times 9 = 27 \equiv 1$, $5 \times 21 = 105 = 4 \times 26 + 1$, $17 \times 23 = 391 = 15 \times 26 + 1$.</p>
+<h4>Breaking a Hill cipher (known plaintext)</h4>
+<p>For an $m \times m$ Hill cipher, $m$ plaintext blocks and their ciphertext blocks give $Y = X K$, where the rows of $X$ and $Y$ are the blocks. If $X$ is invertible mod 26, then $K = X^{-1} Y \bmod 26$ (<a href="#F7">F7</a>, worked in <a href="#N3">N3</a>). If the chosen blocks give a non-invertible $X$, pick other blocks.</p>
+
+<h3 id="t12e">Polyalphabetic ciphers: Vigenère and autokey</h3>
+<p><span class="src s-notes">Slides U1</span> <span class="src s-sb">Stallings §3.2</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A <b>polyalphabetic substitution cipher</b> uses different monoalphabetic substitutions as it moves through the plaintext. Common features: a set of related monoalphabetic rules is used, and a <b>key</b> decides which rule is used for each letter.</p></div>
+<p>The <b>Vigenère cipher</b> uses the 26 Caesar ciphers (shifts 0 to 25). Each key letter names the shift. The keyword is repeated to the length of the plaintext (<a href="#F8">F8</a>):</p>
+<p>$$C_i = (p_i + k_{i \bmod m}) \bmod 26 \qquad p_i = (C_i - k_{i \bmod m}) \bmod 26$$</p>
+<p><b>Example:</b> key <i>deceptive</i>, plaintext <i>wearediscoveredsaveyourself</i> → <b>ZICVTWQNGRZGVTWAVZHCQYGLMGJ</b>. First letter: $w = 22$, $d = 3$, $22 + 3 = 25 = Z$.</p>
+<p><b>Strength and weakness:</b> several ciphertext letters stand for each plaintext letter, so single-letter frequencies are flattened. But the keyword repeats: in the example the group VTW appears twice, 9 letters apart, which reveals the key length (the <b>Kasiski method</b>). Then each key position is a Caesar cipher attacked by frequency counting.</p>
+<h4>Autokey system</h4>
+<p>To avoid the repeating key, use the keyword once and then continue with the <b>plaintext itself</b> as the key: key = <i>deceptive</i> + <i>wearediscovered…</i>. Same plaintext as above gives <b>ZICVTWQNGKZEIIGASXSTSLVVWLA</b>. It is also weak, because the key contains plaintext with known letter frequencies.</p>
+
+<h3 id="t12f">Vernam cipher and the one-time pad</h3>
+<div class="box def"><span class="tag">Definition</span><p>The ultimate defence against Vigenère cryptanalysis is a key <b>as long as the plaintext with no statistical relation to it</b>. Gilbert Vernam (AT&amp;T, 1918) worked on <b>bits</b>: $c_i = p_i \oplus k_i$ and $p_i = c_i \oplus k_i$ (XOR). XOR is its own inverse, so encryption and decryption are the same operation (<a href="#F9">F9</a>).</p></div>
+<p><b>Example:</b> plaintext H = 01001000, key 10110010 → ciphertext 11111010; XOR with the key again gives 01001000 = H (<a href="#N11">N11</a>).</p>
+<p>Vernam's tape repeated, so it behaved as a long Vigenère. <b>Joseph Mauborgne</b> proposed a <b>random key as long as the message, used only once</b>: the <b>one-time pad</b>. It is unconditionally secure, since the ciphertext has no statistical link with the plaintext. <b>Drawbacks:</b> making large amounts of truly random key, and distributing and protecting it securely. A pad used twice is no longer safe.</p>
+
+<h3 id="t13">1.13 Transposition ciphers</h3>
+<p><span class="src s-notes">Slides U1</span> <span class="src s-sb">Stallings §3.4</span></p>
+<div class="box def"><span class="tag">Definition</span><p>A <b>transposition cipher</b> does not change the letters; it performs a <b>permutation</b> of the plaintext letters. A pure transposition cipher is easy to recognise because it has the <b>same letter frequencies</b> as the plaintext.</p></div>
+<h3 id="t13a">Rail fence technique</h3>
+<p>Write the plaintext as a sequence of diagonals (a zig-zag over the rails), then read off the rows. For depth 2, <i>meet me after the toga party</i>:</p>
+<pre style="margin:6px 0;overflow-x:auto">m e m a t r h t g p r y
+ e t e f e t e o a a t</pre>
+<p>Ciphertext: <b>MEMATRHTGPRYETEFETEOAAT</b>. The key is only the depth, so it is trivial to break. Depth 3 is worked in <a href="#N4">N4</a> (Jan 2026 Q2c).</p>
+<div class="fig" id="fig-railfence">@@fig:railfence@@<figcaption>Figure 10 · Rail fence of depth 3: "educate the young mind". Read the rails one after the other.</figcaption></div>
+<p><b>Decryption approach:</b> the ciphertext length and the depth fix how many letters each rail holds (rows are read in order). Cut the ciphertext into those rail lengths, rewrite the zig-zag with the first rail's letters at the top positions and so on, then read the zig-zag left to right.</p>
+<h3 id="t13b">Row (columnar) transposition</h3>
+<p>Write the message in a <b>rectangle row by row</b>, and read it off <b>column by column</b> in an order given by the key (a permutation). Example, key <b>4312567</b>, plaintext <i>attack postponed until two am</i>, padded with XYZ:</p>
+<div class="tw"><table><tbody><tr><th>Key</th><td>4</td><td>3</td><td>1</td><td>2</td><td>5</td><td>6</td><td>7</td></tr><tr><th>Row 1</th><td>a</td><td>t</td><td>t</td><td>a</td><td>c</td><td>k</td><td>p</td></tr><tr><th>Row 2</th><td>o</td><td>s</td><td>t</td><td>p</td><td>o</td><td>n</td><td>e</td></tr><tr><th>Row 3</th><td>d</td><td>u</td><td>n</td><td>t</td><td>i</td><td>l</td><td>t</td></tr><tr><th>Row 4</th><td>w</td><td>o</td><td>a</td><td>m</td><td>x</td><td>y</td><td>z</td></tr></tbody></table></div>
+<p>Read column 1 (the column labelled 1), then 2, 3, … 7: <b>TTNA APTM TSUO AODW COIX KNLY PETZ</b>. Cryptanalysis is fairly straightforward: lay the ciphertext out in a matrix and try column orders, using digram and trigram tables.</p>
+<h3 id="t13c">Double transposition</h3>
+<p>Doing <b>more than one stage</b> of transposition gives a more complex permutation that is not easily reconstructed. Encrypting the ciphertext above again with the same key:</p>
+<div class="tw"><table><tbody><tr><th>Key</th><td>4</td><td>3</td><td>1</td><td>2</td><td>5</td><td>6</td><td>7</td></tr><tr><th>Row 1</th><td>T</td><td>T</td><td>N</td><td>A</td><td>A</td><td>P</td><td>T</td></tr><tr><th>Row 2</th><td>M</td><td>T</td><td>S</td><td>U</td><td>O</td><td>A</td><td>O</td></tr><tr><th>Row 3</th><td>D</td><td>W</td><td>C</td><td>O</td><td>I</td><td>X</td><td>K</td></tr><tr><th>Row 4</th><td>N</td><td>L</td><td>Y</td><td>P</td><td>E</td><td>T</td><td>Z</td></tr></tbody></table></div>
+<p>New ciphertext: <b>NSCY AUOP TTWL TMDN AOIE PAXT TOKZ</b> (full working in <a href="#N12">N12</a>).</p>
+<p><b>Why it is harder:</b> number the 28 plaintext positions 1 to 28. After one pass they come out as 03, 10, 17, 24, 04, 11, 18, 25, … (a regular step of 7: easy to spot). After the second pass the order is 17, 09, 05, 27, 24, 16, 12, 07, … with <b>no simple pattern</b>. Digram and trigram tables no longer help, because neighbouring letters of the ciphertext do not come from neighbouring columns. The attacker cannot find the key one column at a time. Letter frequencies stay the same, so it is still recognisable as a transposition. <span class="src s-sb">Stallings §3.4</span></p>

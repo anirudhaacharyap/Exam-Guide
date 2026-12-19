@@ -1,0 +1,152 @@
+<nav class="toc" aria-label="Table of contents"><details id="tocd" open><summary>☰ Contents · Unit 5</summary>
+<a href="#how">0. How to use this guide</a>
+<a href="#map">1. Syllabus → sources → exam questions map</a>
+<div class="grp">Part A · Learn the concepts</div>
+<a href="#t1">5.1 PGP: services and notation</a>
+<a href="#t2">5.2 PGP authentication</a>
+<a href="#t3">5.3 PGP confidentiality</a>
+<a class="l2" href="#t3a">Confidentiality and authentication together</a>
+<a href="#t4">5.4 Compression</a>
+<a href="#t5">5.5 E-mail compatibility (radix-64)</a>
+<a href="#t6">5.6 Segmentation and summary of PGP</a>
+<a class="l2" href="#t6a">Transmission and reception flow</a>
+<a href="#t7">5.7 SMTP / RFC 5322 and its limitations</a>
+<a href="#t8">5.8 MIME</a>
+<a href="#t9">5.9 S/MIME</a>
+<a href="#t10">5.10 IPsec: applications, benefits, documents, services</a>
+<a href="#t11">5.11 Transport and tunnel modes</a>
+<a href="#t12">5.12 IP security policy: SA, SAD, SPD</a>
+<a class="l2" href="#t12a">Security association and SAD</a>
+<a class="l2" href="#t12b">SPD and selectors</a>
+<a class="l2" href="#t12c">Outbound and inbound traffic processing</a>
+<a href="#t13">5.13 Encapsulating Security Payload (ESP)</a>
+<a class="l2" href="#t13a">ESP format</a>
+<a class="l2" href="#t13b">Algorithms and padding</a>
+<a class="l2" href="#t13c">Anti-replay service</a>
+<a href="#t14">5.14 Transport-mode and tunnel-mode ESP</a>
+<a href="#t15">5.15 Combining security associations</a>
+<a href="#t16">5.16 Internet Key Exchange (IKE)</a>
+<a class="l2" href="#t16a">Manual vs automated; ISAKMP/Oakley</a>
+<a class="l2" href="#t16b">Weaknesses of Diffie-Hellman and the fixes</a>
+<a class="l2" href="#t16c">IKEv2 exchanges, header, payloads</a>
+<div class="grp">Part B · Formulas</div><a href="#partB">3. Formula reference (F1–F8)</a>
+<div class="grp">Part C · Numericals</div><a href="#partC">4. Solved numericals (N1–N5)</a>
+<div class="grp">Part D · Exam questions</div><a href="#partD">5. PYQ and question-bank answers</a>
+<a class="l2" href="#d1">D1 · PGP</a><a class="l2" href="#d2">D2 · IPsec benefits and SMTP</a><a class="l2" href="#d3">D3 · ESP</a><a class="l2" href="#d4">D4 · IKE and key management</a>
+<a class="l2" href="#d5">D5 · Transport and tunnel modes</a><a class="l2" href="#d6">D6 · Security associations, SAD, SPD</a><a class="l2" href="#d7">D7 · Anti-replay and sequence numbers</a><a class="l2" href="#d8">D8 · Internals bank</a>
+<a href="#prac">D+ · Exam-style practice</a>
+<div class="grp">Part E · Revise</div><a href="#sheet">E1 Formula sheet</a><a href="#defs">E2 Definitions</a><a href="#repeat">E3 Most-asked topics</a><a href="#impqb">E4 Important bank questions</a><a href="#tested">E5 Commonly tested</a><a href="#mistakes">E6 Common mistakes</a><a href="#quick">E7 Quick revision</a><a href="#checklist">E8 Final checklist</a>
+<a href="#sources">8. Source notes and gaps</a>
+</details></nav>
+<main>
+<header class="hero"><h1>Cryptography and Network Security (22AMG73) · Unit 5<br>Email Security and IP Security</h1>
+<p>This guide teaches Unit 5 from zero: how PGP and S/MIME protect e-mail, and how IPsec (AH, ESP, security associations, IKE) protects the IP layer itself. It then gives the formulas and sizes you need, five solved worked examples, and every Jan 2026 and question-bank question answered in the faculty's marks-wise format.</p>
+<div class="chips"><span>PGP</span><span>Radix-64</span><span>SMTP / RFC 5322</span><span>MIME</span><span>S/MIME</span><span>IPsec benefits</span><span>Transport and tunnel</span><span>SA, SAD, SPD</span><span>ESP and padding</span><span>Anti-replay</span><span>Combining SAs</span><span>IKE and Oakley</span><span>IKE header and payloads</span></div></header>
+
+<h2 class="sec" id="how">0. How to use this guide</h2>
+<div class="grid2">
+<div class="card"><h4 style="margin-top:0">Study order (you have 2 days)</h4>
+<ol><li><b>Part A, PGP first (5.1 to 5.6).</b> Learn the five services and be able to redraw Figures 2 to 5. They carry 8 marks twice in the paper.</li>
+<li><b>ESP and IKE next (5.13, 5.16).</b> The ESP format and the IKE header are 8-mark questions.</li>
+<li><b>Then the short topics:</b> IPsec benefits (4 marks), SMTP limitations (4 marks), modes, SA, SAD, SPD.</li>
+<li><b>Part C</b> (anti-replay, padding, radix-64) takes 30 minutes and makes the ESP and PGP answers easy to explain.</li>
+<li><b>Part D</b> has every question answered. Skim Part E the night before.</li></ol></div>
+<div class="card"><h4 style="margin-top:0">Exam pattern and marks rule</h4>
+<p>The paper is 100 marks, 3 hours, one question per unit with an OR choice. Unit 5 is <b>8 + 8 + 4</b> marks (CO 5:2 and 5:3). Units 1 and 2 are 8 + 6 + 6; Units 3 and 4 are 8 + 12.</p>
+<p>Every answer here is written as bold parts with marks (the faculty's scheme). For 4 marks give 2 to 3 parts, for 8 marks give 4 to 5 parts plus the diagram.</p>
+<p class="small">Unit 5 has no calculation question in the paper. Part C exists to make the ESP and anti-replay ideas concrete; a small worked example earns marks in "explain" answers too.</p></div></div>
+<div class="card"><b>Source badges</b><br>
+<span class="src s-p26">PYQ Jan 2026</span> the only past paper &nbsp; <span class="src s-notes">Slides U5</span> the faculty's lecture slides (the syllabus) &nbsp; <span class="src s-notes">Question bank</span> the official Unit 5 bank &nbsp;
+<span class="src s-sb">Stallings</span> Stallings, <i>Cryptography and Network Security</i>, 7th ed., Ch 19 and 20 &nbsp; <span class="src s-extra">Extra</span> my addition, not in the slides.</div>
+<div class="box flag"><span class="tag">Two small differences between slides and book</span>
+<p>(1) The slides say "RFC 5322 (Internet Message Format)" for e-mail text; the older name is RFC 822. They mean the same format. (2) The slides give the IPsec key-management default as "ISAKMP/Oakley" and then explain IKEv2, where those two names are no longer used. Learn both names; the exam wording follows the slides.</p></div>
+
+<h2 class="sec" id="map">1. Syllabus → sources → exam questions map</h2>
+<p><b>Unit 5 syllabus:</b> e-mail security (PGP, S/MIME) and IP security (IPsec architecture, AH and ESP, security associations, key management with IKE).</p>
+<div class="tw"><table><tbody><tr><th>Topic</th><th>Your material</th><th>Exam questions</th></tr>
+<tr><td>PGP services, operation, flow</td><td>Slides U5 (PGP); Stallings §19.3</td><td>Jan 2026 Q9a (8), Q10a (8); QB 1</td></tr>
+<tr><td>SMTP / RFC 5322, MIME, S/MIME</td><td>Slides U5 (S/MIME, MIME); Stallings §19.4 to 19.5</td><td>Jan 2026 Q10c (4)</td></tr>
+<tr><td>IPsec: applications, benefits, services, modes</td><td>Slides U5; Stallings §20.1</td><td>Jan 2026 Q9c (4); QB 4, 8, 20 to 24</td></tr>
+<tr><td>SA, SAD, SPD, traffic processing</td><td>Slides U5; Stallings §20.2</td><td>QB 2, 16 to 19, 25 to 29</td></tr>
+<tr><td>ESP: format, padding, anti-replay, modes</td><td>Slides U5; Stallings §20.3</td><td>Jan 2026 Q10b (8); QB 3, 5 to 11</td></tr>
+<tr><td>Combining SAs</td><td>Slides U5; Stallings §20.4</td><td>(no direct question; supports QB 3, 16)</td></tr>
+<tr><td>IKE: key management, Oakley, IKEv2, header, payloads</td><td>Slides U5; Stallings §20.5</td><td>Jan 2026 Q9b (8); QB 12 to 15</td></tr></tbody></table></div>
+{{FIG:fig-story}}
+
+<h2 class="sec" id="partA">Part A · Learn the concepts (syllabus order)</h2>
+
+<h3 id="t1">5.1 PGP: services and notation</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §19.3</span></p>
+<div class="box def"><span class="tag">Definition</span><p><b>Pretty Good Privacy (PGP)</b> is an open-source, freely available software package for e-mail security. It provides <b>authentication</b> (digital signature), <b>confidentiality</b> (symmetric block encryption), <b>compression</b> (ZIP) and <b>e-mail compatibility</b> (radix-64 encoding), and it also splits long messages into segments.</p></div>
+<div class="box ex"><span class="tag">Everyday example</span><p>You e-mail your marks card to a bank. PGP is like putting the card in a sealed envelope (confidentiality), signing across the flap (authentication), and folding the paper small first (compression), so that nobody can read or change it on the way.</p></div>
+<h4>What, why, how</h4>
+<ul><li><b>Why it grew fast:</b> free on many platforms (paid versions come with support); uses trusted algorithms; works for any file or message; not controlled by any government or organisation.</li>
+<li><b>Five services:</b> authentication, confidentiality, compression, e-mail compatibility, segmentation and reassembly.</li>
+<li><b>Order of operations at the sender:</b> sign, then compress, then encrypt, then radix-64. The receiver undoes them in the opposite order.</li></ul>
+<div class="tw"><table><tbody><tr><th>Job</th><th>Algorithms PGP includes</th></tr>
+<tr><td>Public-key encryption and signatures</td><td>RSA, DSS, Diffie-Hellman (ElGamal)</td></tr>
+<tr><td>Symmetric (message) encryption</td><td>CAST-128, IDEA, 3DES (64-bit CFB mode)</td></tr>
+<tr><td>Hash code</td><td>SHA-1 (160-bit)</td></tr>
+<tr><td>Compression</td><td>ZIP</td></tr>
+<tr><td>E-mail compatibility</td><td>Radix-64 (with a CRC)</td></tr></tbody></table></div>
+<h4>Notation used in every PGP figure <span class="src s-sb">Stallings Table 19.1</span></h4>
+<div class="tw"><table><tbody><tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>K<sub>s</sub></td><td>session key used in symmetric encryption (random, one message only)</td></tr>
+<tr><td>PR<sub>a</sub>, PU<sub>a</sub></td><td>private key and public key of user A (similarly PR<sub>b</sub>, PU<sub>b</sub> for B)</td></tr>
+<tr><td>EP, DP</td><td>public-key encryption, public-key decryption</td></tr>
+<tr><td>EC, DC</td><td>symmetric (conventional) encryption, symmetric decryption</td></tr>
+<tr><td>H</td><td>hash function (SHA-1)</td></tr>
+<tr><td>‖</td><td>concatenation (joining two blocks)</td></tr>
+<tr><td>Z, Z<sup>−1</sup></td><td>compression using ZIP, decompression</td></tr>
+<tr><td>R64</td><td>conversion to radix-64 ASCII format</td></tr></tbody></table></div>
+<div class="box tip"><span class="tag">Exam tip</span><p>Write this notation table (or at least the symbols you use) before any PGP diagram. It costs 20 seconds and shows the examiner you know what EP, DP, EC and DC mean.</p></div>
+
+<h3 id="t2">5.2 PGP authentication</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings Fig 19.1a</span></p>
+<div class="box def"><span class="tag">Definition</span><p>Authentication in PGP is a <b>digital signature</b>: the sender signs the hash of the message with the sender's private key, and the receiver checks it with the sender's public key. It proves who sent the message and that it was not changed.</p></div>
+<h4>Steps</h4>
+<ol><li>The sender creates the message M.</li>
+<li>SHA-1 produces a 160-bit hash code H(M).</li>
+<li>The hash is encrypted with RSA using the sender's private key: EP(PR<sub>a</sub>, H(M)). This is the signature; it is <b>prepended</b> to the message.</li>
+<li>The receiver decrypts the signature with the sender's public key PU<sub>a</sub> to recover the hash.</li>
+<li>The receiver hashes the received message again and <b>compares</b> the two hashes. If they match, the message is accepted as authentic.</li></ol>
+{{FIG:fig-pgp-auth}}
+<div class="box why"><span class="tag">Why it works</span><p>Only the holder of PR<sub>a</sub> can make a signature that PU<sub>a</sub> opens, and any change to M changes the hash.</p></div>
+
+<h3 id="t3">5.3 PGP confidentiality</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings Fig 19.1b</span></p>
+<div class="box def"><span class="tag">Definition</span><p>Confidentiality in PGP means encrypting the message (to send it or to store a file) with a symmetric cipher using a <b>one-time session key</b>, and protecting that session key by encrypting it with the receiver's public key.</p></div>
+<h4>Steps</h4>
+<ol><li>The sender generates the message and a random <b>128-bit session key K<sub>s</sub></b>, used for this message only.</li>
+<li>The message is encrypted with CAST-128 (or IDEA or 3DES, 64-bit CFB mode) using K<sub>s</sub>.</li>
+<li>K<sub>s</sub> is encrypted with RSA using the <b>recipient's public key</b> PU<sub>b</sub> and prepended to the message.</li>
+<li>The receiver decrypts K<sub>s</sub> with its <b>private key</b> PR<sub>b</sub>.</li>
+<li>The receiver uses K<sub>s</sub> to decrypt the message.</li></ol>
+{{FIG:fig-pgp-conf}}
+<div class="box why"><span class="tag">Why a session key at all?</span><p>Symmetric encryption is far faster than RSA for long messages, and each key is used once, so one leaked key exposes only one message. Public-key encryption is used only on the short key. (Slides: "each symmetric key is used only once; the session key is bound to the message.")</p></div>
+
+<h3 id="t3a">Confidentiality and authentication together</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings Fig 19.1c</span></p>
+<p>When both services are used, the sender <b>first signs</b> the plaintext with its own private key (signature prepended to M), <b>then encrypts</b> the message plus signature with the session key (CAST-128, IDEA or 3DES), and <b>finally encrypts the session key</b> with the recipient's public key (RSA or ElGamal). The receiver reverses this: recover K<sub>s</sub> with PR<sub>b</sub>, decrypt, then verify the signature with PU<sub>a</sub>.</p>
+{{FIG:fig-pgp-both}}
+<div class="tw"><table><tbody><tr><th>Service</th><th>Key used by the sender</th><th>Key used by the receiver</th><th>What it gives</th></tr>
+<tr><td>Authentication only</td><td>PR<sub>a</sub> (to sign)</td><td>PU<sub>a</sub></td><td>Source authentication and integrity</td></tr>
+<tr><td>Confidentiality only</td><td>K<sub>s</sub>, then PU<sub>b</sub> on K<sub>s</sub></td><td>PR<sub>b</sub> to get K<sub>s</sub></td><td>Only B can read it</td></tr>
+<tr><td>Both</td><td>PR<sub>a</sub>, K<sub>s</sub>, PU<sub>b</sub></td><td>PR<sub>b</sub>, K<sub>s</sub>, PU<sub>a</sub></td><td>Secret, signed message</td></tr></tbody></table></div>
+
+<h3 id="t4">5.4 Compression</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §19.3</span></p>
+<div class="box def"><span class="tag">Definition</span><p>PGP compresses the message with <b>ZIP</b> <i>after signing but before encryption</i>. Z is compression and Z<sup>−1</sup> is decompression. It saves space for e-mail transmission and file storage.</p></div>
+<h4>Why this order?</h4>
+<ul><li><b>Signature before compression:</b> (1) you can store the uncompressed message with its signature and verify it any time later without recompressing; (2) if the signature were made after compression, verification would need the message to be compressed again, and PGP's compression algorithm is not guaranteed to give identical output (different implementations, versions and parameters), so the check could fail.</li>
+<li><b>Encryption after compression:</b> compressed text has less redundancy, so cryptanalysis (finding patterns in the plaintext) becomes harder.</li></ul>
+<div class="box warn"><span class="tag">Common slip</span><p>Do not write "compress, then sign". The order is <b>sign → compress → encrypt → radix-64</b>.</p></div>
+
+<h3 id="t5">5.5 E-mail compatibility (radix-64)</h3>
+<p><span class="src s-notes">Slides U5</span> <span class="src s-sb">Stallings §19.3, Appendix 19A</span></p>
+<div class="box def"><span class="tag">Definition</span><p>After signing, compressing and encrypting, the message is a stream of arbitrary 8-bit octets, but many e-mail systems only carry printable ASCII text. PGP converts the binary stream to printable ASCII using <b>radix-64 conversion</b>: every group of <b>three octets (24 bits)</b> is mapped to <b>four ASCII characters</b> (6 bits each). A <b>CRC</b> is appended to detect transmission errors.</p></div>
+<ul><li><b>Expansion:</b> 3 bytes become 4 characters, so radix-64 expands the message by <b>33%</b>.</li>
+<li><b>Why this is acceptable:</b> the session-key and signature parts are small, and the message has already been compressed. Compression (about 50% for text) more than pays for the 33% growth, so the net result is smaller than the original (see N3).</li>
+<li><b>Padding:</b> if the last group has 1 or 2 bytes, the output is padded with <code>=</code> characters (1 byte gives 2 characters plus <code>==</code>; 2 bytes give 3 characters plus <code>=</code>).</li>
+<li><b>Example (Extra):</b> "Man" is 01001101 01100001 01101110, which regroups as 010011 010110 000101 101110 = 19, 22, 5, 46, i.e. T, W, F, u: <b>TWFu</b>.</li></ul>
+<div class="box tip"><span class="tag">Exam tip</span><p>Always write "3 octets → 4 characters, 33% expansion, CRC appended". Those three facts are the marks.</p></div>

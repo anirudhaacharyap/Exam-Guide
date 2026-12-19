@@ -1,0 +1,121 @@
+<h2 class="sec" id="partE">Part E · Exam-oriented revision</h2>
+<h3 id="sheet">E1 · Consolidated formula sheet</h3>
+<div class="tw"><table><tbody><tr><th>#</th><th>Name</th><th>Formula or rule</th></tr>
+<tr><td><a href="#F1">F1</a></td><td>Caesar</td><td>$C = (p + k) \bmod 26$, $p = (C - k) \bmod 26$</td></tr>
+<tr><td><a href="#F2">F2</a></td><td>Brute force</td><td>average tries $= X/2$; time $= (X/2)/\text{rate}$</td></tr>
+<tr><td><a href="#F3">F3</a></td><td>Key spaces</td><td>Caesar 25; monoalphabetic $26!$; $n$-bit key $2^n$</td></tr>
+<tr><td><a href="#F4">F4</a></td><td>Playfair</td><td>row → right; column → down; rectangle → swap columns</td></tr>
+<tr><td><a href="#F5">F5</a></td><td>Hill</td><td>$C = PK \bmod 26$, $P = CK^{-1} \bmod 26$</td></tr>
+<tr><td><a href="#F6">F6</a></td><td>Matrix inverse mod 26</td><td>$K^{-1} = (\det K)^{-1}\operatorname{adj}K \bmod 26$, need $\gcd(\det K, 26) = 1$</td></tr>
+<tr><td><a href="#F7">F7</a></td><td>Break Hill</td><td>$K = X^{-1}Y \bmod 26$</td></tr>
+<tr><td><a href="#F8">F8</a></td><td>Vigenère</td><td>$C_i = (p_i + k_{i \bmod m}) \bmod 26$</td></tr>
+<tr><td><a href="#F9">F9</a></td><td>Vernam / OTP</td><td>$c_i = p_i \oplus k_i$</td></tr>
+<tr><td><a href="#F10">F10</a></td><td>Autokey</td><td>key = keyword + plaintext</td></tr>
+<tr><td><a href="#F11">F11</a></td><td>Rail fence</td><td>cycle $2(d - 1)$; read rail 1, 2, … $d$</td></tr>
+<tr><td><a href="#F12">F12</a></td><td>Row transposition</td><td>rows $= \lceil \text{length}/\text{columns} \rceil$; read columns in key order</td></tr></tbody></table></div>
+<p class="small">Mod-26 inverses to remember: 3→9, 5→21, 7→15, 9→3, 11→19, 15→7, 17→23, 19→11, 21→5, 23→17, 25→25.</p>
+
+<h3 id="defs">E2 · Definitions and terminology</h3>
+<div class="tw"><table><tbody><tr><th>Term</th><th>One-line definition</th></tr>
+<tr><td>Computer security</td><td>Protecting an information system so it keeps confidentiality, integrity and availability.</td></tr>
+<tr><td>CIA triad</td><td>Confidentiality, integrity, availability (plus authenticity and accountability).</td></tr>
+<tr><td>Security attack</td><td>Any action that compromises the security of information owned by an organisation.</td></tr>
+<tr><td>Security service</td><td>A service that enhances the security of data processing and transfers.</td></tr>
+<tr><td>Security mechanism</td><td>A process or device that detects, prevents or recovers from an attack.</td></tr>
+<tr><td>Passive attack</td><td>Eavesdropping or monitoring; no change of data; hard to detect.</td></tr>
+<tr><td>Active attack</td><td>Modification or creation of data; hard to prevent; detect and recover.</td></tr>
+<tr><td>Masquerade</td><td>One entity pretends to be another.</td></tr>
+<tr><td>Replay</td><td>Captured data is retransmitted later.</td></tr>
+<tr><td>Denial of service</td><td>Normal use of services or communication is blocked or degraded.</td></tr>
+<tr><td>Traffic analysis</td><td>Learning from who talks to whom, how often and how long, even if the contents are encrypted.</td></tr>
+<tr><td>Nonrepudiation</td><td>Neither sender nor receiver can deny a message.</td></tr>
+<tr><td>Plaintext / ciphertext</td><td>The original intelligible message / the scrambled output.</td></tr>
+<tr><td>Symmetric encryption</td><td>Same secret key for encryption and decryption.</td></tr>
+<tr><td>Cryptanalysis</td><td>Attacking a cipher using knowledge of the algorithm and plaintext characteristics.</td></tr>
+<tr><td>Brute-force attack</td><td>Trying every key; on average half the key space.</td></tr>
+<tr><td>Unconditionally secure</td><td>Ciphertext never contains enough information to fix the plaintext (only the one-time pad).</td></tr>
+<tr><td>Computationally secure</td><td>Breaking cost exceeds the information's value or the time exceeds its useful life.</td></tr>
+<tr><td>Substitution / transposition</td><td>Replace letters / rearrange letters.</td></tr>
+<tr><td>Product cipher</td><td>Several stages of substitution and transposition.</td></tr>
+<tr><td>Block / stream cipher</td><td>One block at a time / one element at a time.</td></tr>
+<tr><td>Polyalphabetic cipher</td><td>Several monoalphabetic substitutions chosen by a key.</td></tr>
+<tr><td>Digram</td><td>A pair of letters; Playfair encrypts digrams.</td></tr>
+<tr><td>One-time pad</td><td>Random key as long as the message, used once.</td></tr>
+<tr><td>Kasiski method</td><td>Finding the Vigenère key length from repeated groups in the ciphertext.</td></tr></tbody></table></div>
+
+<h3 id="repeat">E3 · Most-asked topics</h3>
+<div class="tw"><table><tbody><tr><th>Theme</th><th>Where it appears</th><th>Priority</th></tr>
+<tr><td>X.800 security services</td><td>Jan 2026 Q1a (8) · QB Q1</td><td>⭐⭐⭐</td></tr>
+<tr><td>X.800 security mechanisms</td><td>Jan 2026 Q2a (8) · QB Q2</td><td>⭐⭐⭐</td></tr>
+<tr><td>Playfair (matrix, rules, encryption)</td><td>Jan 2026 Q1b (6) · QB Q12, Q13 · class notes</td><td>⭐⭐⭐</td></tr>
+<tr><td>Hill cipher (encrypt, break, inverse)</td><td>Jan 2026 Q2b (6) · QB Q14, Q15 · class notes</td><td>⭐⭐⭐</td></tr>
+<tr><td>Vigenère (and autokey)</td><td>Jan 2026 Q1c (6) · QB Q16</td><td>⭐⭐⭐</td></tr>
+<tr><td>Rail fence and transposition</td><td>Jan 2026 Q2c (6) · QB Q17</td><td>⭐⭐⭐</td></tr>
+<tr><td>Passive vs active attacks</td><td>QB Q3 · class notes</td><td>⭐⭐</td></tr>
+<tr><td>Models (network security, network access)</td><td>QB Q4, Q5</td><td>⭐⭐</td></tr>
+<tr><td>Symmetric model, block vs stream</td><td>QB Q6, Q7</td><td>⭐⭐</td></tr>
+<tr><td>Cryptanalysis, attack types, secure vs computational</td><td>QB Q8, Q9, Q10</td><td>⭐⭐</td></tr>
+<tr><td>Caesar, Vernam / OTP</td><td>QB Q11, Q16</td><td>⭐</td></tr></tbody></table></div>
+<p class="small">The Jan 2026 paper's Unit I is 8 + 6 + 6 with an OR choice. Because services and mechanisms were the two 8-markers, one of them is unlikely to repeat as the same question next time, so know <b>both</b>, and expect the 6-markers to be a different cipher pair (for example Hill encryption, Playfair decryption, columnar transposition).</p>
+
+<h3 id="impqb">E4 · Important bank questions (ranked)</h3>
+<ol><li><a href="#qb-12">Q12</a> and <a href="#qb-13">Q13</a> Playfair (matches Jan 2026 Q1b)</li>
+<li><a href="#qb-14">Q14</a> and <a href="#qb-15">Q15</a> Hill (matches Q2b; know encryption and decryption)</li>
+<li><a href="#qb-16">Q16</a> Vigenère and Vernam (matches Q1c)</li>
+<li><a href="#qb-17">Q17</a> transposition and double transposition (matches Q2c)</li>
+<li><a href="#qb-1">Q1</a> services and <a href="#qb-2">Q2</a> mechanisms (match Q1a and Q2a)</li>
+<li><a href="#qb-3">Q3</a> active vs passive attacks</li>
+<li><a href="#qb-4">Q4</a>, <a href="#qb-5">Q5</a>, <a href="#qb-6">Q6</a> the three diagrams (network security, network access, symmetric model)</li>
+<li><a href="#qb-9">Q9</a> attack types, <a href="#qb-10">Q10</a> unconditional vs computational, <a href="#qb-8">Q8</a> two approaches</li>
+<li><a href="#qb-7">Q7</a> block vs stream, <a href="#qb-11">Q11</a> Caesar</li></ol>
+
+<h3 id="tested">E5 · Commonly tested concepts</h3>
+<ul><li>Counts: X.800 has <b>5 categories, 14 services</b>; <b>8 specific and 5 pervasive</b> mechanisms; <b>2 passive and 4 active</b> attacks.</li>
+<li>Prevention for passive attacks, detection and recovery for active attacks.</li>
+<li>Services against mechanisms table (<a href="#t6a">1.6</a>): digital signature appears in authentication, integrity and nonrepudiation.</li>
+<li>Five ingredients of symmetric encryption and the two requirements.</li>
+<li>Five cryptanalytic attack types by knowledge, and why ciphertext-only is hardest.</li>
+<li>Why Caesar is easy to break (25 keys), why monoalphabetic is also easy (frequencies), why Playfair is better (676 digrams), why Vigenère leaks (key repeats).</li>
+<li>Hill: invertibility condition $\gcd(\det K, 26) = 1$ and the known-plaintext break.</li>
+<li>Transposition keeps letter frequencies; double transposition has no simple pattern.</li></ul>
+
+<h3 id="mistakes">E6 · Common mistakes</h3>
+<ol><li><b>Playfair:</b> forgetting that I and J share a cell; forgetting the X between doubled letters; forgetting the last X for an odd length; for the rectangle using the wrong corner (take the letter in <b>your own row</b>).</li>
+<li><b>Playfair decryption:</b> shifting right/down instead of left/up, or leaving the X fillers in without saying they are padding.</li>
+<li><b>Hill:</b> multiplying $K P$ instead of $P K$ (use row vectors and say so); forgetting to reduce mod 26; not checking $\gcd(\det K, 26) = 1$; a negative entry in $K^{-1}$ not corrected (add 26).</li>
+<li><b>Hill break:</b> picking two plaintext blocks whose matrix has an even determinant (here AT and CK, or TA and CK) and then getting stuck. Try another pair.</li>
+<li><b>Vigenère:</b> using the key letter number off by one (A = 0, not 1); not repeating the keyword to cover the whole plaintext; counting spaces in the key alignment.</li>
+<li><b>Rail fence:</b> reading the zig-zag instead of the rails; wrong number of letters on the middle rail.</li>
+<li><b>Transposition:</b> reading columns left to right instead of in the key-number order.</li>
+<li><b>Theory:</b> mixing up "service" and "mechanism"; saying active attacks are prevented by encryption; forgetting that the one-time pad is the only unconditionally secure cipher.</li>
+<li>Giving the final ciphertext in lower case, or not stating the conventions you used.</li></ol>
+
+<h3 id="quick">E7 · Quick revision notes (one screen)</h3>
+<div class="grid2"><div class="card"><b>Theory</b><ul><li>CIA + authenticity + accountability.</li><li>Attack = action; service = what; mechanism = how.</li><li>Passive: contents release, traffic analysis → prevent.</li><li>Active: masquerade, replay, modification, DoS → detect.</li><li>X.800: 5 categories, 14 services; 8 specific + 5 pervasive mechanisms.</li><li>Network security model: transformation + secret + TTP; 4 tasks.</li><li>Access model: gatekeeper + internal controls.</li><li>Symmetric: X → E(K) → Y → D(K) → X; 5 ingredients.</li><li>Attacks: ciphertext only, known plaintext, chosen plaintext, chosen ciphertext, chosen text.</li></ul></div>
+<div class="card"><b>Ciphers</b><ul><li>Caesar: add $k$; 25 keys.</li><li>Playfair: 5×5, I/J, X for doubles; row right, column down, rectangle swap.</li><li>Hill: $C = PK$, $K^{-1}$ via det and adj; break with $K = X^{-1}Y$.</li><li>Vigenère: add key letters, repeat the key.</li><li>Autokey: key + plaintext.</li><li>Vernam: XOR; OTP = random, one use.</li><li>Rail fence: zig-zag, read rails.</li><li>Row transposition: rows in, columns out by key.</li><li>Double: apply twice; no pattern left.</li></ul></div></div>
+
+<h3 id="checklist">E8 · Final checklist</h3>
+<ul><li>☐ I can write all 14 X.800 services in 5 categories and say what each category assures (Q1a).</li>
+<li>☐ I can list 8 specific and 5 pervasive mechanisms with a line each, plus reversible and irreversible encipherment (Q2a).</li>
+<li>☐ I can draw the CIA pentagon, passive/active attack figure, network security model, network access model and symmetric model, all labelled.</li>
+<li>☐ I can do a Playfair encryption and decryption with a new key in under 6 minutes (N1, N6, N15).</li>
+<li>☐ I can do a Vigenère encryption with the key aligned under the text (N2).</li>
+<li>☐ I can encrypt with a 2×2 and 3×3 Hill key and find $K^{-1}$ (N8, N9).</li>
+<li>☐ I can break a 2×2 Hill cipher and check which plaintext pairs are invertible (N3).</li>
+<li>☐ I can do rail fence encryption and describe its decryption (N4).</li>
+<li>☐ I can do row transposition and double transposition and explain why it is harder (N12).</li>
+<li>☐ I can list the five attack types, and compare unconditional with computational security.</li>
+<li>☐ I have attempted at least four practice questions in D+ without looking.</li></ul>
+
+<h2 class="sec" id="sources">8. Source notes and gaps</h2>
+<div class="tw"><table><tbody><tr><th>Source</th><th>Used for</th><th>Status</th></tr>
+<tr><td>Jan 2026 paper (22AMG73), Unit I</td><td>Q1a, Q1b, Q1c, Q2a, Q2b, Q2c: wording, marks, CO</td><td>Fully legible; all 6 answered.</td></tr>
+<tr><td>Faculty slides, Unit 1</td><td>The syllabus: terms, attacks, services, mechanisms, models, symmetric model, ciphers</td><td>The slide text has gaps where the slides are pictures (the CIA triad, passive/active figures, Caesar and Hill worked tables, Vigenère and Vernam slides). I filled these from your class notes and Stallings, marked as such.</td></tr>
+<tr><td>Question bank (Units 1–3 answers), Unit 1 Q1–Q17</td><td>All 17 questions and model answers</td><td>Rechecked. <b>Q17:</b> the QB's second-pass ciphertext for double transposition is wrong (it has more than 28 letters and wrong third column); the correct one is <b>NSCYAUOPTTWLTMDNAOIEPAXTTOKZ</b> (matches Stallings). Q12, Q13, Q14, Q15, Q16 results all match the Python recomputation.</td></tr>
+<tr><td>Your handwritten notes hw1–hw7</td><td>Pentagon figure, Bob/Alice/Darth diagrams, Playfair and Hill examples</td><td><b>Two corrections:</b> MOSQUE: SQ → TS (not ST), ciphertext ONTSML; decrypt ciphertext GATLMZCLRQTX (written like RO) gives INSTRUMENTSZ.</td></tr>
+<tr><td>Stallings, 7th ed. (Ch 1 and Ch 3)</td><td>X.800 tables, services × mechanisms table, brute-force and frequency facts, attack types</td><td>Table 1.4 was reconstructed from the book and X.800 (the PDF text layer of the table is garbled); letter-frequency figures from Fig 3.5.</td></tr>
+<tr><td><code>cns/tools/u1_calc.py</code></td><td>Recomputes every cipher numerical (Playfair, Vigenère, Hill, rail fence, transposition, autokey, Vernam, key-space and brute-force numbers)</td><td>Run: <code>py cns/tools/u1_calc.py</code>. Every number in Part C and D+ matches it.</td></tr>
+<tr><td>D+ practice (my own)</td><td>14 practice questions (12 numericals, 2 theory)</td><td><b>Extra · not from any paper.</b></td></tr></tbody></table></div>
+<div class="box extra"><span class="tag">Extra (not prescribed)</span><p>Mine, not from your sources: the everyday examples (UPI, college Wi-Fi, student portal), the memory hooks in the formula cards, the exam-tip mnemonics, the Hill column-vector note and the practice section.</p></div>
+<p class="small" style="margin-top:30px">Unit 1 of 5 · Built for Anirudha.</p>
+</main>

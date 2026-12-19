@@ -931,6 +931,7 @@ a.extra-row:hover { background: #f7f8f9; text-decoration: none; }
 
 /* ---------- home: unit notes on the left, overview and tools on the right ---------- */
 .home-grid { display: grid; gap: var(--s6); grid-template-areas: "story" "units" "tools"; }
+.home-grid.no-story { grid-template-areas: "units" "tools"; }
 .hg-units { grid-area: units; min-width: 0; }
 .hg-story { grid-area: story; min-width: 0; }
 .hg-tools { grid-area: tools; min-width: 0; }
@@ -954,6 +955,7 @@ a.extra-row:hover { background: #f7f8f9; text-decoration: none; }
 
 @media (min-width: 1000px) {
   .home-grid { grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr); grid-template-areas: "units story" "units tools"; grid-template-rows: auto 1fr; align-items: start; column-gap: var(--s6); row-gap: var(--s6); }
+  .home-grid.no-story { grid-template-areas: "units tools"; grid-template-rows: auto; }
 }
 @media (max-width: 640px) {
   .home-grid .line-link, .home-grid .line-row.soon { padding: var(--s4); }

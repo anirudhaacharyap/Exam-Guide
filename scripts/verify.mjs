@@ -4,10 +4,14 @@ import fs from 'node:fs';
 import { load } from 'cheerio';
 const strip = (s) => s.replace(/\s+/g, '');
 let failed = false;
-for (const f of fs.readdirSync('source').filter((f) => /^unit-\d+\.html$/.test(f))) {
+// Each subject: its guides and where the build puts its pages.
+for (const [NAME, SRC, PUB] of [['RL', 'source', 'public'], ['CNS', 'cns/source', 'public/cns']]) {
+if (!fs.existsSync(SRC) || !fs.readdirSync(SRC).some((x) => /^unit-\d+\.html$/.test(x))) continue;
+console.log(`— ${NAME}`);
+for (const f of fs.readdirSync(SRC).filter((f) => /^unit-\d+\.html$/.test(f))) {
   const n = f.match(/\d+/)[0];
-  const src = load(fs.readFileSync(`source/${f}`, 'utf8'));
-  const out = load(fs.readFileSync(`public/unit-${n}/index.html`, 'utf8'));
+  const src = load(fs.readFileSync(`${SRC}/${f}`, 'utf8'));
+  const out = load(fs.readFileSync(`${PUB}/unit-${n}/index.html`, 'utf8'));
   // Site controls added inside sections (diagram zoom buttons, video cards) are not study content.
   out('.fig-zoom, .vids').remove();
   // The exam forecast stations are Claude's writing, kept apart from the guide.
@@ -31,10 +35,10 @@ for (const f of fs.readdirSync('source').filter((f) => /^unit-\d+\.html$/.test(f
   } else console.log('  ✓ every character of content is intact');
 }
 // Quiz: every question and answer matches its guide word for word, and every "Go to" link opens a real section.
-if (fs.existsSync('public/quiz/items.json')) {
-  const items = JSON.parse(fs.readFileSync('public/quiz/items.json', 'utf8'));
+if (fs.existsSync(`${PUB}/quiz/items.json`)) {
+  const items = JSON.parse(fs.readFileSync(`${PUB}/quiz/items.json`, 'utf8'));
   const src = {}, pages = {};
-  for (const n of [...new Set(items.map((x) => x.u))]) { src[n] = load(fs.readFileSync(`source/unit-${n}.html`, 'utf8')); pages[n] = fs.readFileSync(`public/unit-${n}/index.html`, 'utf8'); }
+  for (const n of [...new Set(items.map((x) => x.u))]) { src[n] = load(fs.readFileSync(`${SRC}/unit-${n}.html`, 'utf8')); pages[n] = fs.readFileSync(`${PUB}/unit-${n}/index.html`, 'utf8'); }
   const want = {};
   for (const n in src) {
     const $ = src[n];
@@ -63,12 +67,12 @@ if (fs.existsSync('public/quiz/items.json')) {
   if (bad || dead) failed = true; else console.log('  ✓ every question and answer matches its guide, and every "Go to" link opens its section');
 }
 // Formula sheet: every formula card of every unit, with the same formula and shortcut as the guide.
-if (fs.existsSync('public/formulas/index.html')) {
-  const sheet = load(fs.readFileSync('public/formulas/index.html', 'utf8'));
+if (fs.existsSync(`${PUB}/formulas/index.html`)) {
+  const sheet = load(fs.readFileSync(`${PUB}/formulas/index.html`, 'utf8'));
   let bad = 0, total = 0;
-  for (const f of fs.readdirSync('source').filter((f) => /^unit-\d+\.html$/.test(f))) {
+  for (const f of fs.readdirSync(SRC).filter((f) => /^unit-\d+\.html$/.test(f))) {
     const n = f.match(/\d+/)[0];
-    const src = load(fs.readFileSync(`source/${f}`, 'utf8'));
+    const src = load(fs.readFileSync(`${SRC}/${f}`, 'utf8'));
     src('main .card[id^="F"]').each((_, c) => {
       total++;
       const id = src(c).attr('id');
@@ -79,5 +83,6 @@ if (fs.existsSync('public/formulas/index.html')) {
   }
   console.log(`Formula sheet: ${sheet('.fs-card').length} of ${total} formulas`);
   if (bad || sheet('.fs-card').length !== total) failed = true; else console.log('  ✓ every formula is on the sheet exactly as in its guide');
+}
 }
 process.exit(failed ? 1 : 0);

@@ -27,8 +27,9 @@ npm run dev        # builds, then serves on http://localhost:4173
 
 | Path | What it is |
 |---|---|
-| `/` and `/rl/` (built) | `/` is the Subjects page (one row per subject; `subjectsPage()` in `build.mjs`). Reinforcement Learning's home is `/rl/`; its unit pages stay at `/unit-N/` so shared links keep working. To add a subject, add a row there and give it its own home page. |
-| `source/` | The original study guides. Never edited by the build. |
+| `/`, `/rl/`, `/cns/` (built) | `/` is the Subjects page, one row per subject. Subjects are listed in `SUBJECTS` at the top of `build.mjs` (names, exam date, source and forecast folders, URL base); the build runs once per subject with `S` set to it. Reinforcement Learning keeps its original URLs (home `/rl/`, units `/unit-N/`, tools `/quiz/`, `/revise/` …). Cryptography and Network Security lives under `/cns/` (`/cns/unit-N/`, `/cns/quiz/` …). Progress is kept per subject in localStorage (`rl:*`, `cns:*`). |
+| `source/` | The original RL study guides. Never edited by the build. |
+| `cns/draft/unit-N.html` → `cns/source/unit-N.html` | CNS guides, written by Claude from the faculty slides, question banks, the Jan 2026 paper and Stallings. Drafts use `$…$` maths; `node cns/tools/make-source.mjs N` renders the maths, checks the structure and writes the source the build reads. `cns/tools/uN_calc.py` recomputes every numerical; `cns/forecast/unit-N.mjs` is checked with `cd cns/forecast && node check.mjs N`. |
 | `build.mjs` | Splits each guide into stations and writes the site into `public/` |
 | `story.mjs` | The text of "The whole story" page (`/story/`): new writing, separate from the guides. Each stop links into a unit section by id. |
 | `videos.mjs` | YouTube video for each topic: which unit section it sits under, start time, and a short caveat if any. Add or swap a video here and rebuild. |

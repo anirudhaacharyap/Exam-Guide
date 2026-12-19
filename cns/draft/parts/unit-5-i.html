@@ -1,0 +1,123 @@
+
+<h2 class="sec" id="prac">D+ · Exam-style practice (Unit 5)</h2>
+<div class="box flag"><span class="tag">Read this first</span><p>Every question here is practice I wrote in the paper's style (8, 8 and 4 marks). None is from a paper. Cover the answer, write yours in 8 or 4 minutes, then compare.</p></div>
+<div class="card" id="p5-q1"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 4 marks</span><span class="wording">Differentiate between the Authentication Header (AH) and Encapsulating Security Payload (ESP) in IPsec.</span></div>
+<div class="ans"><p><b>Definitions (1 mark).</b> AH (RFC 4302) provides message authentication (integrity, origin authentication, anti-replay) but no encryption. ESP (RFC 4303) provides encryption and, optionally, authentication and anti-replay.</p>
+<p><b>Comparison (3 marks).</b></p>
+<div class="tw"><table><tbody><tr><th>Point</th><th>AH</th><th>ESP</th></tr><tr><td>Confidentiality</td><td>No</td><td>Yes</td></tr><tr><td>Integrity / origin authentication</td><td>Yes</td><td>Yes, if the ICV is used</td></tr><tr><td>Covers IP header?</td><td>Yes, selected (immutable) parts of the IP header</td><td>No in transport mode; whole inner packet in tunnel mode</td></tr><tr><td>Traffic-flow confidentiality</td><td>No</td><td>Limited (tunnel mode, padding)</td></tr><tr><td>Use today</td><td>Largely replaced by ESP (slides: deprecated)</td><td>The usual choice</td></tr></tbody></table></div>
+<p class="small">Total: 4 marks.</p></div></div>
+<div class="card" id="p5-q2"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 8 marks</span><span class="wording">Describe the functions of S/MIME and explain how an envelopedData and a signedData entity are prepared. List the algorithms S/MIME uses.</span></div>
+<div class="ans"><p><b>Definition (1 mark).</b> S/MIME is a security enhancement to MIME (RFCs 3370, 3850, 3851, 3852) that adds signing and encryption to e-mail using PKCS objects.</p>
+<p><b>Functions (2 marks).</b> Enveloped data (encrypted content plus encrypted keys for each recipient); signed data (digest encrypted with the signer's private key, content and signature base64-encoded); clear-signed data (only the signature is base64-encoded, so any client can read the text); signed and enveloped data (nesting).</p>
+<p><b>envelopedData (2 marks).</b> Generate a session key (RC2/40 or triple DES); encrypt it with each recipient's RSA public key; make a RecipientInfo block per recipient (certificate id, algorithm id, encrypted key); encrypt the content with the session key.</p>
+<p><b>signedData (2 marks).</b> Choose a digest algorithm (SHA or MD5); compute the digest; encrypt it with the signer's private key; make a SignerInfo block (certificate, digest algorithm id, signature algorithm id, encrypted digest).</p>
+<p><b>Algorithms (1 mark).</b> DSS preferred for signatures, Diffie-Hellman (ElGamal) preferred for session-key encryption, RSA for both; the same as PGP.</p>
+<p class="small">Total: 8 marks.</p></div></div>
+<div class="card" id="p5-q3"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 4 marks</span><span class="wording">What are selectors in the Security Policy Database? List them and state the three possible policies.</span></div>
+<div class="ans"><p><b>Selectors (2 marks).</b> Selectors are the IP and upper-layer field values that define an SPD entry and are matched against each packet: remote IP address, local IP address, next-layer protocol (Protocol/Next Header), name (OS user id) and local and remote ports. Each may be a single value, a list or range, or a wildcard.</p>
+<p><b>Policies (2 marks).</b> The first matching entry decides: <b>DISCARD</b> (drop the packet), <b>BYPASS</b> (forward without IPsec), <b>PROTECT</b> (apply AH/ESP using an SA from the SAD, starting IKE if none exists). No match: the packet is discarded.</p>
+<p class="small">Total: 4 marks.</p></div></div>
+<div class="card" id="p5-q4"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 8 marks</span><span class="wording">Explain how security associations can be combined. Describe the transport adjacency and the transport-tunnel bundle, and state the four basic combinations with a diagram.</span></div>
+<div class="ans"><p><b>Need and bundles (2 marks).</b> One SA can implement AH or ESP, not both, and a flow may need different protection between hosts and between gateways. A bundle is a sequence of SAs the traffic passes through. Two ways: transport adjacency (more than one protocol on one packet, one level only) and iterated tunnelling (nested tunnels, many levels).</p>
+<p><b>Transport adjacency (2 marks).</b> Two transport SAs: inner ESP without authentication (encrypts the payload), outer AH (authenticates ESP plus the original IP header except mutable fields, so addresses are covered). Drawback: two SAs of overhead.</p>
+<p><b>Transport-tunnel bundle (2 marks).</b> Inner AH transport SA authenticates the payload and header first; an outer ESP tunnel SA then encrypts the whole authenticated packet and adds a new outer header. Authenticating first protects the authentication data by encryption and lets it be stored with the plaintext.</p>
+<p><b>Four cases and diagram (2 marks).</b> Case 1 end-to-end between hosts; case 2 gateway to gateway only; case 3 case 2 plus end-to-end; case 4 remote host to firewall (tunnel only) and on to a server (<a href="#fig-sa-cases">figure</a>).</p>
+<p class="small">Total: 8 marks.</p></div></div>
+<div class="card" id="p5-q5"><div class="q"><span class="meta">Practice (exam-style, not from a paper) · 4 marks</span><span class="wording">List the five MIME header fields and the transfer encodings MIME defines.</span></div>
+<div class="ans"><p><b>Header fields (2 marks).</b> MIME-Version (must be 1.0); Content-Type (type/subtype of the body); Content-Transfer-Encoding (the transformation used for transport); Content-ID (unique identifier of an entity); Content-Description (text description, useful for unreadable objects).</p>
+<p><b>Transfer encodings (2 marks).</b> 7bit, 8bit, binary (no transformation); quoted-printable (only non-ASCII bytes encoded); base64 (6 bits per printable character, for any binary data); x-token (vendor-defined).</p>
+<p class="small">Total: 4 marks.</p></div></div>
+
+<h2 class="sec" id="partE">Part E · Exam-oriented revision</h2>
+<h3 id="sheet">E1 · Consolidated formula sheet</h3>
+<div class="tw"><table><tbody><tr><th>#</th><th>Name</th><th>Formula</th></tr>
+<tr><td><a href="#F1">F1</a></td><td>Radix-64 length</td><td>$n_{out}=4\lceil n/3\rceil$ (33% growth)</td></tr>
+<tr><td><a href="#F2">F2</a></td><td>PGP pipeline</td><td>$R64(E(PU_b,K_s)\,\|\,E(K_s,Z(E(PR_a,H(M))\,\|\,M)))$</td></tr>
+<tr><td><a href="#F3">F3</a></td><td>ESP padding</td><td>$\text{pad}=(-(L+2))\bmod B$</td></tr>
+<tr><td><a href="#F4">F4</a></td><td>ESP packet length</td><td>$8+|IV|+(L+\text{pad}+2)+|ICV|$ (+20 tunnel)</td></tr>
+<tr><td><a href="#F5">F5</a></td><td>Anti-replay window</td><td>$[N-W+1,N]$</td></tr>
+<tr><td><a href="#F6">F6</a></td><td>Sequence range</td><td>$1\le\text{seq}\le2^{32}-1$</td></tr>
+<tr><td><a href="#F7">F7</a></td><td>Diffie-Hellman</td><td>$Y=\alpha^X\bmod q$, $K=Y^X\bmod q$</td></tr>
+<tr><td><a href="#F8">F8</a></td><td>Number of SAs</td><td>2 per communicating pair</td></tr></tbody></table></div>
+
+<h3 id="defs">E2 · Definitions and terminology</h3>
+<div class="tw"><table><tbody><tr><th>Term</th><th>One-line definition</th></tr>
+<tr><td>PGP</td><td>Free e-mail security package: signature, encryption, ZIP compression, radix-64, segmentation.</td></tr>
+<tr><td>Session key K<sub>s</sub></td><td>Random one-time symmetric key (128 bits) for one message.</td></tr>
+<tr><td>Radix-64</td><td>3 octets to 4 printable ASCII characters (33% growth) with a CRC.</td></tr>
+<tr><td>Segmentation</td><td>Splitting a long message into e-mailable pieces after radix-64.</td></tr>
+<tr><td>RFC 5322</td><td>Internet message format: header lines, blank line, text body.</td></tr>
+<tr><td>MIME</td><td>Extension of RFC 5322 for multimedia: five header fields, content types, transfer encodings.</td></tr>
+<tr><td>S/MIME</td><td>MIME plus signing and encryption using PKCS objects and certificates.</td></tr>
+<tr><td>Clear signing</td><td>multipart/signed: readable text plus a separate base64 signature.</td></tr>
+<tr><td>IPsec</td><td>Security at the IP layer: AH, ESP, SAs, IKE.</td></tr>
+<tr><td>AH</td><td>Authentication header: integrity and origin authentication, no encryption.</td></tr>
+<tr><td>ESP</td><td>Encapsulating Security Payload: encryption and optional authentication.</td></tr>
+<tr><td>Transport mode</td><td>Protects the IP payload; original header kept; host to host.</td></tr>
+<tr><td>Tunnel mode</td><td>Protects the whole IP packet inside a new outer packet; gateways.</td></tr>
+<tr><td>Security association</td><td>One-way logical connection giving security services; identified by SPI, destination address, protocol.</td></tr>
+<tr><td>SPI</td><td>32-bit index chosen by the receiver that selects the SA.</td></tr>
+<tr><td>SAD / SPD</td><td>Database of SAs (keys, counters) / database of policies (selectors to DISCARD, BYPASS, PROTECT).</td></tr>
+<tr><td>Selector</td><td>A packet field (address, port, protocol, name) used to match an SPD entry.</td></tr>
+<tr><td>ICV</td><td>Integrity check value: the authentication data of ESP/AH.</td></tr>
+<tr><td>Anti-replay window</td><td>Receiver's window of W sequence numbers that rejects old and duplicate packets.</td></tr>
+<tr><td>SA bundle</td><td>Sequence of SAs applied to a flow (transport adjacency or iterated tunnelling).</td></tr>
+<tr><td>IKE / ISAKMP / Oakley</td><td>Automated key management for IPsec / its message framework / its DH-based key-determination protocol.</td></tr>
+<tr><td>Cookie</td><td>Pseudorandom value exchanged first to stop clogging attacks.</td></tr>
+<tr><td>Nonce</td><td>Locally generated random number that protects against replay.</td></tr>
+<tr><td>Clogging attack</td><td>DoS that makes the victim waste CPU on useless DH exponentiations.</td></tr></tbody></table></div>
+
+<h3 id="repeat">E3 · Most-asked topics</h3>
+<div class="tw"><table><tbody><tr><th>Theme</th><th>Where asked</th><th>Priority</th></tr>
+<tr><td>PGP transmission and reception, services (auth, conf, compression, radix-64)</td><td>Jan 2026 Q9a, Q10a; QB 1 (and internals)</td><td>⭐⭐⭐</td></tr>
+<tr><td>ESP format, features, transport and tunnel ESP</td><td>Jan 2026 Q10b; QB 3, 5, 6, 7, 9 (internals twice)</td><td>⭐⭐⭐</td></tr>
+<tr><td>IKE header and payloads, IKEv2</td><td>Jan 2026 Q9b</td><td>⭐⭐⭐</td></tr>
+<tr><td>Transport vs tunnel mode</td><td>QB 4, 8, 20 to 24; internals twice</td><td>⭐⭐⭐</td></tr>
+<tr><td>SA, SPI, SAD, SPD, traffic processing</td><td>QB 2, 16 to 19, 25 to 29; internals 4 times</td><td>⭐⭐⭐</td></tr>
+<tr><td>IPsec benefits</td><td>Jan 2026 Q9c</td><td>⭐⭐</td></tr>
+<tr><td>SMTP / RFC 5322 limitations, MIME</td><td>Jan 2026 Q10c</td><td>⭐⭐</td></tr>
+<tr><td>Anti-replay window, sequence counter</td><td>QB 10, 11; internals</td><td>⭐⭐</td></tr>
+<tr><td>DH weaknesses, cookies, nonces, Oakley</td><td>QB 12 to 15; internals weak-group</td><td>⭐⭐</td></tr>
+<tr><td>S/MIME functions and algorithms</td><td>Slides only (not asked yet)</td><td>⭐</td></tr>
+<tr><td>Combining SAs</td><td>Slides only</td><td>⭐</td></tr></tbody></table></div>
+
+<h3 id="impqb">E4 · Important bank questions</h3>
+<p>Ranked by closeness to the Jan 2026 paper (Unit 5 is 8 + 8 + 4, one of two options):</p>
+<ol><li><a href="#qb-1">QB 1</a> PGP transmission and reception flow (= Q9a)</li><li><a href="#qb-9">QB 9</a> ESP features and <a href="#qb-7">QB 7</a> transport-mode ESP (near Q10b)</li><li><a href="#qb-27">QB 27</a> SAD and SPD, <a href="#qb-28">QB 28</a> traffic processing</li><li><a href="#qb-4">QB 4</a> transport vs tunnel (asked three times)</li><li><a href="#qb-14">QB 14</a>, <a href="#qb-13">QB 13</a> IKE features and DH weaknesses (near Q9b)</li><li><a href="#qb-2">QB 2</a>, <a href="#qb-26">QB 26</a> SPI and SAD parameters</li><li><a href="#qb-10">QB 10</a>, <a href="#qb-11">QB 11</a> anti-replay and sequence counter</li><li><a href="#qb-5">QB 5</a>, <a href="#qb-3">QB 3</a>, <a href="#qb-6">QB 6</a> tunnel ESP, IPv6 ESP</li><li>The rest (QB 12, 15 to 19, 21 to 24, 29) are scenario wordings of the same themes.</li></ol>
+
+<h3 id="tested">E5 · Commonly tested concepts</h3>
+<ul><li>Redrawing the three PGP figures and the transmission/reception flow with every box labelled (Figures in 5.2 to 5.6).</li><li>The ESP packet format with encrypted and authenticated parts marked.</li><li>The IKE header and generic payload header with bit sizes.</li><li>The four items that identify things: SA = SPI + destination + protocol; SPD selectors (5); SAD fields (9); IKE features (5).</li><li>Outbound and inbound steps (SPD first, then SAD; discard if no match).</li><li>Why: signature before compression, ICV after encryption, authentication before encryption in bundles.</li></ul>
+
+<h3 id="mistakes">E6 · Common mistakes</h3>
+<ol><li>Writing the PGP order as "compress, sign, encrypt": it is sign, compress, encrypt, radix-64.</li><li>Using the sender's public key to sign, or the receiver's private key to encrypt K<sub>s</sub>: sign with PR<sub>a</sub>, encrypt K<sub>s</sub> with PU<sub>b</sub>.</li><li>Saying radix-64 gives 33% compression: it <b>expands</b> by 33%; ZIP does the compressing.</li><li>Saying one SA is two-way: an SA is one-way, so two SAs are needed for two-way traffic.</li><li>Saying ESP authenticates the IP header in transport mode: it does not (AH covers selected IP header fields).</li><li>Forgetting that the ICV is computed over the ciphertext, after encryption.</li><li>Mixing up SPD (policy, selectors) and SAD (SA parameters).</li><li>Saying the anti-replay window slides on any high number: only after the ICV passes.</li><li>Calling tunnel mode "stronger encryption": the cipher is the same; tunnel mode protects the header and changes the endpoints.</li></ol>
+
+<h3 id="quick">E7 · Quick revision notes (one screen)</h3>
+<div class="grid2"><div class="card"><b>E-mail</b><ul><li>PGP: auth (SHA-1 + RSA signature), conf (K<sub>s</sub> + CAST/IDEA/3DES + RSA on K<sub>s</sub>), ZIP, radix-64 (3 → 4, +33%), segmentation.</li><li>Order: sign, Z, encrypt, R64.</li><li>SMTP limits: no binary, 7-bit only, size limits, EBCDIC, X.400, CR/LF and 76-char problems.</li><li>MIME: 5 headers; types; base64, quoted-printable.</li><li>S/MIME: enveloped, signed, clear-signed, signed+enveloped.</li></ul></div>
+<div class="card"><b>IPsec</b><ul><li>Benefits: perimeter, no internal overhead, below TCP, transparent, per-user option.</li><li>Transport = payload, host to host. Tunnel = whole packet + new header, gateways.</li><li>SA = SPI + dest + protocol, one-way. SPD: selectors → DISCARD / BYPASS / PROTECT.</li><li>ESP: SPI, seq, payload, padding, pad len, next hdr, ICV. ICV after encryption.</li><li>Window W=64: left drop, inside check/mark, right validate and slide.</li><li>Combine SAs: adjacency, iterated tunnel; 4 cases.</li><li>IKE: cookies, groups, nonces, DH values, authentication. IKEv2: IKE_SA_INIT, IKE_AUTH, CREATE_CHILD_SA, INFORMATIONAL.</li></ul></div></div>
+
+<h3 id="checklist">E8 · Final checklist (ticks are saved on this device)</h3>
+<ul class="check"><li><label><input type="checkbox" data-k="c0"> I can draw the PGP transmission and reception flow and say what each box does (Q9a).</label></li>
+<li><label><input type="checkbox" data-k="c1"> I can explain authentication, confidentiality, compression and radix-64 in PGP with the three figures (Q10a).</label></li>
+<li><label><input type="checkbox" data-k="c2"> I can list five IPsec benefits with one-line reasons (Q9c).</label></li>
+<li><label><input type="checkbox" data-k="c3"> I can list the SMTP / RFC 5322 limitations and the five MIME fields (Q10c).</label></li>
+<li><label><input type="checkbox" data-k="c4"> I can draw the ESP format and mark encrypted and authenticated parts (Q10b).</label></li>
+<li><label><input type="checkbox" data-k="c5"> I can draw the IKE header and generic payload header and explain each field (Q9b).</label></li>
+<li><label><input type="checkbox" data-k="c6"> I can compare transport and tunnel mode with a table, figure and scenarios (QB 4).</label></li>
+<li><label><input type="checkbox" data-k="c7"> I can list the SA identifiers, SAD fields and SPD selectors from memory.</label></li>
+<li><label><input type="checkbox" data-k="c8"> I can write the outbound and inbound IP traffic processing steps.</label></li>
+<li><label><input type="checkbox" data-k="c9"> I can run the anti-replay window on a sequence of numbers (N1).</label></li>
+<li><label><input type="checkbox" data-k="c10"> I can compute ESP padding and packet size (N2) and radix-64 size (N3).</label></li>
+<li><label><input type="checkbox" data-k="c11"> I can explain DH weaknesses, cookies, nonces and group negotiation (QB 13, 14).</label></li>
+<li><label><input type="checkbox" data-k="c12"> I can describe the four basic SA combinations.</label></li></ul>
+
+<h2 class="sec" id="sources">8. Source notes and gaps</h2>
+<div class="tw"><table><tbody><tr><th>Source</th><th>Used for</th><th>Status</th></tr>
+<tr><td>Jan 2026 paper (22AMG73)</td><td>Q9a to Q10c: wording, marks, CO</td><td>Fully used; the only past paper.</td></tr>
+<tr><td>Unit 5 slides (two decks)</td><td>The whole of Part A; wording of definitions, lists and steps</td><td>The text layer is complete, but many figures are images, so the figures here are redrawn from Stallings (Figures 19.1, 19.2, 20.1, 20.2 to 20.5, 20.7, 20.8, 20.10 to 20.12). The two decks overlap; they agree except for a few items noted in the text.</td></tr>
+<tr><td>Unit 5 question bank (29 questions) and internals bank (10 Unit 5 questions)</td><td>Part D</td><td>Every question answered; bank gives no marks, so answers are written for 8.</td></tr>
+<tr><td>Earlier model answers (units 3 to 5 answer file)</td><td>Checked and rewritten</td><td>Used as material only.</td></tr>
+<tr><td>Stallings, 7th ed., Ch 19 and 20</td><td>Notation, tables, IKE payloads and notify messages, SPD example, window rules</td><td>Teaches the same content; S/MIME algorithm table is newer than the slides (noted).</td></tr>
+<tr><td>Python check (<code>cns/tools/u5_calc.py</code>)</td><td>N1 to N5, F6, F8</td><td>All numbers recomputed (base64 verified with Python's library).</td></tr>
+<tr><td>Extra (marked)</td><td>Security limitations of SMTP, PGP vs S/MIME, key rings, weak-DH detail, AH/ESP service split</td><td>Not in the slides.</td></tr></tbody></table></div>
+<p class="small"><b>Gaps and doubtful facts:</b> (1) The slide figures (PGP flow, ESP layouts, SA cases, IKEv2 exchanges) are images; they were redrawn from Stallings and may differ in drawing style. (2) Stallings' SPD example has host address 1.2.3.101 in the table but 1.2.3.10 in one sentence; the table value is used. (3) The BYPASS action for port 443 in that table was read from a garbled text layer; it matches the comment "TLS: avoid double encryption". (4) The slides call AH "deprecated in favour of ESP".</p>
+</main>
